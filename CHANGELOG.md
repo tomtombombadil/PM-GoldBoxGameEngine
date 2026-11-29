@@ -3,6 +3,12 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.30.1] - 2026-11-29
+
+- **Android: Your Games showed a red cross for every game's music** (Tom, 2026-11-29, his phone: the scan had made
+  the songs). The check compared 20 letters of the 19 in "Found and processed"; each prefix is now matched by its own
+  length.
+
 ## [0.30.0] - 2026-11-29
 
 Built on the CYD engine 0.233.0.

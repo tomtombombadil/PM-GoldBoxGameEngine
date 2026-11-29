@@ -3630,11 +3630,14 @@ std::string android_scan_text()
                 }
                 if (!in_games || title.empty()) continue;
                 const std::string& v = r.second;
+                // (Device Info's words, by how they begin - each prefix's own length, never a count typed by hand:
+                // 0.30.0 compared 20 letters of the 19 in "Found and processed", and every music line said no)
+                auto begins = [&v](const char* p) { return v.compare(0, strlen(p), p) == 0; };
                 if (r.first == "Version") version = v;
-                else if (r.first == "Art") art = !v.compare(0, 7, "Box art") ? "A" : !v.compare(0, 4, "Logo") ? "L" : "0";
-                else if (r.first == "Journal") journal = !v.compare(0, 16, "Found, recognise") ? "1" : "0";
-                else if (r.first == "Cluebook") clue = !v.compare(0, 16, "Found, recognise") ? "1" : "0";
-                else if (r.first == "Music") music = !v.compare(0, 20, "Found and processed") ? "1" : "0";
+                else if (r.first == "Art") art = begins("Box art") ? "A" : begins("Logo") ? "L" : "0";
+                else if (r.first == "Journal") journal = begins("Found, recognised") ? "1" : "0";
+                else if (r.first == "Cluebook") clue = begins("Found, recognised") ? "1" : "0";
+                else if (r.first == "Music") music = begins("Found and processed") ? "1" : "0";
             }
             flush();
             made = true;
