@@ -22,8 +22,9 @@ constexpr char kList[] = "CLUEMAPS.TXT";
 // "4" (0.25.0): maps drawn in pieces put together, each piece's name with its squares - a list made before is made
 // again (its Tilverton / Sewers had no picture). "5" (0.26.0, engine 0.229.0): pieces inside other maps (Zhentil
 // Keep's Shrine of Bane, Throtl's Temple ...) and Secret's Dungeon. "6" (0.27.0, engine 0.231.0): Pools of Darkness's
-// maps, the blank squares drawn from the game's map. A change to the engine's cluebook tables moves it.
-constexpr char kStamp[] = "6";
+// maps, the blank squares drawn from the game's map. "7" (0.28.0, engine 0.233.0): 153 of the 199 maps. A change to
+// the engine's cluebook tables moves it.
+constexpr char kStamp[] = "7";
 std::string names_key, names_text;      // (CLUEMAPS.TXT as last read: name())
 
 // A PDF on the device's own disc (jour::documents gives the host's paths)

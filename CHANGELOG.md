@@ -3,6 +3,16 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.28.0] - 2026-11-29
+
+Built on the CYD engine 0.233.0.
+
+- **More cluebook maps** (Tom: "Solve those maps!"): 153 of the games' 199 maps now show their cluebook's picture
+  (139 before) - Pools of Darkness's Tower of Marcus (all twelve levels), the Overland Minis, the Temple of Tyr and
+  Zhentil Keep with Mulmaster; Secret's Dungeon Levels 7 - 10; Pool of Radiance's Valjevo inner tower and the Nomad
+  Camp; Champions' Gargath Keep; Death Knights' Vingaard Keep and Fun House; Gateway's Port Llast and Secomber.
+  Cluebook maps are made again once at the next start.
+
 ## [0.27.0] - 2026-11-28
 
 Built on the CYD engine 0.231.0.
