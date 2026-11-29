@@ -115,7 +115,7 @@ bool draw_clue_map(int zx, int zy, int zw, int zh, bool square)
     if (block < 0) return false;
     const cluemaps::Picture* pic = cluemaps::picture(clue_cache, file, block);
     if (!pic) return false;
-    const std::string name = cluemaps::name(clue_cache, file, block);
+    const std::string name = cluemaps::name(clue_cache, file, block, play::pos_x(), play::pos_y());
     const int head = name.empty() ? 0 : 11;
     // (beside the game the buffer's pixels are 1.2 times as tall as wide on the screen - the drawn map's 12 x 10
     // squares: the picture 1.2 times as wide as tall here; under the game the pixels are square)
@@ -190,7 +190,7 @@ void draw_map(int zx, int zy, int zw, int zh, bool square)
     if (!clue_cache.empty()) {
         char file[16];
         const int block = play::map_source(file, sizeof file);
-        if (block >= 0) area = cluemaps::name(clue_cache, file, block);
+        if (block >= 0) area = cluemaps::name(clue_cache, file, block, play::pos_x(), play::pos_y());
     }
     const int head = area.empty() ? 0 : 11;
     if (head) {

@@ -32,7 +32,8 @@ struct Picture {
 };
 // The picture of map (file, block) of the game whose cache this is - nullptr: none (kept: the last one asked)
 const Picture* picture(const std::string& cache, const char* file, int block);
-// The area's name the cluebook prints for that map ("" when none)
-std::string name(const std::string& cache, const char* file, int block);
+// The area's name the cluebook prints for that map ("" when none) - for a map the book draws in pieces (Curse's
+// Tilverton City and Thieves' Guild), the piece's that square (x, y) is in
+std::string name(const std::string& cache, const char* file, int block, int x = -1, int y = -1);
 
 } // namespace cluemaps

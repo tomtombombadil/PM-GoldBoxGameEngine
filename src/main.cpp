@@ -3046,7 +3046,7 @@ void android_report(int game)
             char file[16] = "";
             const int block = play::map_source(file, sizeof file);
             if (block >= 0) {
-                area = cluemaps::name(cur_cache, file, block);
+                area = cluemaps::name(cur_cache, file, block, play::pos_x(), play::pos_y());
                 if (area.empty()) area = std::string(file) + " map " + std::to_string(block);
             }
             char sq[48];

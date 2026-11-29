@@ -17,7 +17,9 @@ constexpr char kList[] = "CLUEMAPS.TXT";
 // The list's first word and the way it was made: a list by another (an older engine's tables - a cluebook it didn't
 // know may be known now; the narrow margin of "maps 1") is made again once (Tom, 2026-11-28: Gateway's cluebook,
 // "unknown edition" to 0.20, stayed so after 0.21 knew it)
-constexpr char kStamp[] = "3";
+// "4" (0.25.0): maps drawn in pieces put together, each piece's name with its squares - a list made before is made
+// again (its Tilverton / Sewers had no picture)
+constexpr char kStamp[] = "4";
 std::string names_key, names_text;      // (CLUEMAPS.TXT as last read: name())
 
 // A PDF on the device's own disc (jour::documents gives the host's paths)
@@ -83,6 +85,14 @@ struct Writer : cluebook::Sink {
     }
     void name(const cluebook::Map& m, const char* text) override
     {
+        if (!m.whole()) {
+            // (a piece of a map drawn in pieces: a line of its own - the name and the squares it is for)
+            char line[160];
+            snprintf(line, sizeof line, "%s\t%d\t%s\t%d %d %d %d\n", geo_name(m).c_str(), m.block, text, m.x0, m.y0, m.x1,
+                     m.y1);
+            list += line;
+            return;
+        }
         // (the name goes on the picture's line, written just before)
         char key[48];
         snprintf(key, sizeof key, "%s\t%d\t\n", geo_name(m).c_str(), m.block);
@@ -188,7 +198,7 @@ const Picture* picture(const std::string& cache, const char* file, int block)
     return pic.rgb.empty() ? nullptr : &pic;
 }
 
-std::string name(const std::string& cache, const char* file, int block)
+std::string name(const std::string& cache, const char* file, int block, int x, int y)
 {
     std::string& key = names_key;
     std::string& text = names_text;
@@ -204,15 +214,31 @@ std::string name(const std::string& cache, const char* file, int block)
     }
     char want[48];
     snprintf(want, sizeof want, "%s\t%d\t", file, block);
+    // (a map drawn in pieces has a line a piece with the squares it draws: the one the party is in; the map's own
+    // line, nameless, or the first piece's when the square is in none)
+    std::string plain, first;
+    bool any = false;
     size_t at = 0;
     while ((at = text.find(want, at)) != std::string::npos) {
         if (at == 0 || text[at - 1] == '\n') {
             const size_t s = at + strlen(want), e = text.find('\n', s);
-            return text.substr(s, e == std::string::npos ? std::string::npos : e - s);
+            const std::string rest = text.substr(s, e == std::string::npos ? std::string::npos : e - s);
+            const size_t tab = rest.find('\t');
+            if (tab == std::string::npos) {
+                if (!any) plain = rest;
+                any = true;
+            } else {
+                const std::string nm = rest.substr(0, tab);
+                int x0 = 0, y0 = 0, x1 = 0, y1 = 0;
+                if (sscanf(rest.c_str() + tab + 1, "%d %d %d %d", &x0, &y0, &x1, &y1) == 4 && x >= x0 && x < x1 &&
+                    y >= y0 && y < y1)
+                    return nm;
+                if (first.empty()) first = nm;
+            }
         }
         ++at;
     }
-    return "";
+    return plain.empty() ? first : plain;
 }
 
 } // namespace cluemaps

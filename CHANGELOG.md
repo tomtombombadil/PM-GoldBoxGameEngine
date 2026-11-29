@@ -3,6 +3,18 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.25.0] - 2026-11-28
+
+Built on the CYD engine 0.228.0.
+
+- **Cluebook maps drawn in pieces** (Tom): where the cluebook draws one of the game's maps in pieces, the pieces are
+  put together into the one map - Curse's Tilverton City and Thieves' Guild (its two halves), the Tilverton Sewers
+  (three strips), the Pit of Moander's two levels, Haptooth and the Cave of the Dracolich, the Wizard's Tower's five
+  levels, the Dagger Falls Dungeon and Caverns. The row and column numbers round them are the map's own (the
+  book's ran on down the Sewers' strips), and the area's name above the map is the piece the party is in. Curse's
+  cluebook now gives 13 maps (7 before); a games folder scanned before makes its cluebook maps again at the next
+  start.
+
 ## [0.24.0] - 2026-11-28
 
 Built on the CYD engine 0.226.6.
