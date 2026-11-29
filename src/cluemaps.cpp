@@ -5,6 +5,8 @@
 #include <strings.h>
 
 #include "engine/cluebook.h"
+#include "engine/games.h"
+#include "engine/geo.h"
 #include "jour.h"
 #include "platform/file.h"
 #include "platform/platform.h"
@@ -19,8 +21,9 @@ constexpr char kList[] = "CLUEMAPS.TXT";
 // "unknown edition" to 0.20, stayed so after 0.21 knew it)
 // "4" (0.25.0): maps drawn in pieces put together, each piece's name with its squares - a list made before is made
 // again (its Tilverton / Sewers had no picture). "5" (0.26.0, engine 0.229.0): pieces inside other maps (Zhentil
-// Keep's Shrine of Bane, Throtl's Temple ...) and Secret's Dungeon. A change to the engine's cluebook tables moves it.
-constexpr char kStamp[] = "5";
+// Keep's Shrine of Bane, Throtl's Temple ...) and Secret's Dungeon. "6" (0.27.0, engine 0.231.0): Pools of Darkness's
+// maps, the blank squares drawn from the game's map. A change to the engine's cluebook tables moves it.
+constexpr char kStamp[] = "6";
 std::string names_key, names_text;      // (CLUEMAPS.TXT as last read: name())
 
 // A PDF on the device's own disc (jour::documents gives the host's paths)
@@ -65,8 +68,20 @@ std::string pic_path(const std::string& cache, const char* file, int block)
 struct Writer : cluebook::Sink {
     std::string cache;
     std::string list;
+    std::string data_dir;   // (the game's files, under games/: its GEO files for the squares a book leaves blank)
     Say say;
     int last = -1;
+    bool map(uint8_t geo_n, uint8_t block, geo::Map& out) override
+    {
+        char path[320];
+        if (geo_n) snprintf(path, sizeof path, "%s/%s/GEO%d.DAX", games::kRootDir, data_dir.c_str(), geo_n);
+        else snprintf(path, sizeof path, "%s/%s/GEO.DAX", games::kRootDir, data_dir.c_str());
+        plat::File f = plat::open(path);
+        if (!f) return false;
+        plat::FileSource src(f);
+        dax::Index idx;
+        return dax::read_index(src, idx) == dax::Status::Ok && geo::load(src, idx, block, out);
+    }
     bool picture(const cluebook::Map& m, int square, int w, int h, const uint8_t* rgb) override
     {
         const std::string g = geo_name(m);
@@ -161,6 +176,7 @@ void make(const library::GameDir& g, const std::string& cache, Say say)
     HostSource src(pdf);
     Writer w;
     w.cache = cache;
+    w.data_dir = g.data_dir;
     w.say = say;
     w.list = std::string("maps ") + kStamp + "\n";
     const int made = src.f ? cluebook::make(src, g.game, w) : -1;

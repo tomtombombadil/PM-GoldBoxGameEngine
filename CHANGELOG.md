@@ -3,6 +3,16 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.27.0] - 2026-11-28
+
+Built on the CYD engine 0.231.0.
+
+- **Cluebook maps fixed** (Tom: "They need to be right"): Pools of Darkness's cluebook now gives 19 maps (2 before);
+  Secret's Dungeon Levels 3 - 6 and the Temple of Tyr; Pool of Radiance's Valjevo Castle (its four quarters), Valhingen
+  Graveyard and the Lizard Men Keep; Champions' Jelek, the Temples of Huerzyd and Duerghast and the Throtl Catacombs.
+  Where a cluebook leaves part of a map blank (the castle's mazes, a tower's far side), those squares are drawn from the
+  game's own map in the cluebook's ink. Cluebook maps are made again once at the next start.
+
 ## [0.26.0] - 2026-11-28
 
 Built on the CYD engine 0.229.0.
