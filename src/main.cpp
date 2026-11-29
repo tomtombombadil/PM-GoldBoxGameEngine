@@ -3585,16 +3585,61 @@ std::string android_chooser_text()
     return t;
 }
 
-// The scan's page: "scan", its title, done (1 / 0); then its lines. "off": not up.
+// The scan's page: "scan", its title, done (1 / 0), its button's word; then its lines. "off": not up.
+// A game scan done (not Clean Up): then the nine games' state (Tom, 2026-11-29, the first-start screens' last page -
+// Device Info's, compact), a line a game after 0x02: title, version, art (A box art, L logo, 0 none), journal,
+// cluebook (1 / 0), music (1 / 0; empty where the game has none) - Not Present: the version alone.
 std::string android_scan_text()
 {
     if (screen != Screen::Scan) return "off";
     std::string t = "scan\t";
     field(t, scan_title);
-    t += scan_done ? "\t1" : "\t0";
+    t += scan_done ? "\t1\t" : "\t0\t";
+    t += scan_from_menu ? "Continue" : "Play";
     for (const std::string& l : scan_log) {
         t += '\n';
         field(t, l.c_str());
+    }
+    static std::string results;              // (made once a scan: device_lines reads the games' files)
+    static bool made = false;
+    if (!scan_done) made = false;
+    if (scan_done && !strcmp(scan_title, SCAN_TITLE)) {
+        if (!made) {
+            results.clear();
+            device_lines_cache.clear();
+            const auto rows = device_lines();
+            device_lines_cache.clear();
+            bool in_games = false;
+            std::string title, version, art, journal, clue, music;
+            auto flush = [&]() {
+                if (title.empty()) return;
+                results += "\n\x02";
+                field(results, title.c_str());
+                results += '\t' + version + '\t' + art + '\t' + journal + '\t' + clue + '\t' + music;
+                title.clear();
+            };
+            for (const auto& r : rows) {
+                if (!r.first.empty() && r.first[0] == '\x01') {
+                    flush();
+                    const std::string h = r.first.substr(1);
+                    if (h == "This Device") continue;
+                    in_games = true;
+                    title = h;
+                    version = art = journal = clue = music = "";
+                    continue;
+                }
+                if (!in_games || title.empty()) continue;
+                const std::string& v = r.second;
+                if (r.first == "Version") version = v;
+                else if (r.first == "Art") art = !v.compare(0, 7, "Box art") ? "A" : !v.compare(0, 4, "Logo") ? "L" : "0";
+                else if (r.first == "Journal") journal = !v.compare(0, 16, "Found, recognise") ? "1" : "0";
+                else if (r.first == "Cluebook") clue = !v.compare(0, 16, "Found, recognise") ? "1" : "0";
+                else if (r.first == "Music") music = !v.compare(0, 20, "Found and processed") ? "1" : "0";
+            }
+            flush();
+            made = true;
+        }
+        t += results;
     }
     return t;
 }

@@ -3,6 +3,15 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.30.0] - 2026-11-29
+
+Built on the CYD engine 0.233.0.
+
+- **The Android app's scan page ends on the nine games' state** (Tom, 2026-11-29 - the app's new first-start screens,
+  their last page): a game scan done, `android_scan_text` adds a line a game after 0x02 - title, version, art (box
+  art / logo / none), journal, cluebook, music (where the game has it) - from Device Info's lines; and its button's
+  word ("Play", or "Continue" back to the menu after Rescan). The handhelds are unchanged.
+
 ## [0.29.0] - 2026-11-29
 
 Built on the CYD engine 0.233.0.
