@@ -3,6 +3,17 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.26.0] - 2026-11-28
+
+Built on the CYD engine 0.229.0.
+
+- **More cluebook maps put together** (Tom): pieces the cluebooks draw on their own that belong inside another map -
+  Curse's Shrine of Bane (in Zhentil Keep), the Grand Ruined Temple's Level 2, Oxam's Tower's seven levels (round the
+  Dagger Falls Dungeon); Champions' Throtl Temple (in Throtl) and Kernen Base (in Kernen Square); Death Knights'
+  Cekos (a corner drawn apart); Pool of Radiance's Sorcerer's Island Level 3; Secret's Dungeon Levels 2 and 1 (a map
+  more). The row and column numbers round them are in the cluebook's own ink. Cluebook maps are made again once at
+  the next start.
+
 ## [0.25.0] - 2026-11-28
 
 Built on the CYD engine 0.228.0.

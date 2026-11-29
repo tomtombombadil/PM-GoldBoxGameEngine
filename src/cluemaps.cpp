@@ -18,8 +18,9 @@ constexpr char kList[] = "CLUEMAPS.TXT";
 // know may be known now; the narrow margin of "maps 1") is made again once (Tom, 2026-11-28: Gateway's cluebook,
 // "unknown edition" to 0.20, stayed so after 0.21 knew it)
 // "4" (0.25.0): maps drawn in pieces put together, each piece's name with its squares - a list made before is made
-// again (its Tilverton / Sewers had no picture)
-constexpr char kStamp[] = "4";
+// again (its Tilverton / Sewers had no picture). "5" (0.26.0, engine 0.229.0): pieces inside other maps (Zhentil
+// Keep's Shrine of Bane, Throtl's Temple ...) and Secret's Dungeon. A change to the engine's cluebook tables moves it.
+constexpr char kStamp[] = "5";
 std::string names_key, names_text;      // (CLUEMAPS.TXT as last read: name())
 
 // A PDF on the device's own disc (jour::documents gives the host's paths)
