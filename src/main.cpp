@@ -320,6 +320,51 @@ void android_report_call(const std::string& info)
 
 // Start - System - Games Folder: the app's folder screen (Java,
 // GoldBoxActivity.chooseFolder) opens; this program then ends
+// Check for Updates and Change Log (Tom, 2026-11-29 - the app's own: GoldBoxActivity.canUpdate / checkUpdate /
+// showChangeLog). canUpdate: the GitHub build signed with the release key - the F-Droid build has no updater
+bool android_can_update()
+{
+    static int known = -1;
+    if (known >= 0) return known == 1;
+    known = 0;
+    JNIEnv* env = static_cast<JNIEnv*>(SDL_AndroidGetJNIEnv());
+    jobject act = static_cast<jobject>(SDL_AndroidGetActivity());
+    if (!env || !act) return false;
+    jclass c = env->GetObjectClass(act);
+    jmethodID m = env->GetMethodID(c, "canUpdate", "()Z");
+    if (m) known = env->CallBooleanMethod(act, m) ? 1 : 0;
+    if (env->ExceptionCheck()) env->ExceptionClear();
+    env->DeleteLocalRef(c);
+    env->DeleteLocalRef(act);
+    return known == 1;
+}
+
+void android_check_update(bool in_game)
+{
+    JNIEnv* env = static_cast<JNIEnv*>(SDL_AndroidGetJNIEnv());
+    jobject act = static_cast<jobject>(SDL_AndroidGetActivity());
+    if (!env || !act) return;
+    jclass c = env->GetObjectClass(act);
+    jmethodID m = env->GetMethodID(c, "checkUpdate", "(Z)V");
+    if (m) env->CallVoidMethod(act, m, static_cast<jboolean>(in_game));
+    if (env->ExceptionCheck()) env->ExceptionClear();
+    env->DeleteLocalRef(c);
+    env->DeleteLocalRef(act);
+}
+
+void android_change_log()
+{
+    JNIEnv* env = static_cast<JNIEnv*>(SDL_AndroidGetJNIEnv());
+    jobject act = static_cast<jobject>(SDL_AndroidGetActivity());
+    if (!env || !act) return;
+    jclass c = env->GetObjectClass(act);
+    jmethodID m = env->GetMethodID(c, "showChangeLog", "()V");
+    if (m) env->CallVoidMethod(act, m);
+    if (env->ExceptionCheck()) env->ExceptionClear();
+    env->DeleteLocalRef(c);
+    env->DeleteLocalRef(act);
+}
+
 void android_choose_folder()
 {
     JNIEnv* env = static_cast<JNIEnv*>(SDL_AndroidGetJNIEnv());
@@ -735,7 +780,7 @@ enum MenuItem : uint8_t {
     MHealer, MMerchant, MSanctuary, MTrainer, MMaxHp, MNoRace,   // Cheats
     MQuickOn, MQuick,                       // Quick Actions
     MControls, MPadMoves, MSwap, MTouchPad, MPadSize, MPadAlpha,   // Controls (the last three: a touch screen's)
-    MRescan, MClean, MDevice, MUpdate, MSendLogs, MReplyAddr, MFolder, MAbout,   // System (MFolder, MAbout: Android's)
+    MRescan, MClean, MDevice, MUpdate, MSendLogs, MReplyAddr, MFolder, MAbout, MChangeLog,   // System (MFolder, MAbout, MChangeLog: Android's)
     MBack
 };
 enum class Page : uint8_t { Top, Display, Audio, Play, Enhance, Rules, FixGames, Fixes, Cheats, Quick, Controls, System };
@@ -946,6 +991,8 @@ void menu_build()
 #endif
         add(MDevice);
 #ifdef __ANDROID__
+        if (android_can_update()) add(MUpdate);     // (the GitHub build's alone)
+        add(MChangeLog);
         add(MAbout);
 #endif
         add(MSendLogs);         // (the app's: Report a Problem - its dialog and the player's email; no reply address)
@@ -1048,6 +1095,7 @@ void menu_label(const MItem& it, char* out, size_t cap)
     case MClean: snprintf(out, cap, "Clean Up Game Files"); break;
     case MDevice: snprintf(out, cap, "Device Info"); break;
     case MAbout: snprintf(out, cap, "About"); break;
+    case MChangeLog: snprintf(out, cap, "Change Log"); break;
     case MJFont: {
         static const char* const kFont[4] = {"Journal", "Book", "Serif", "Plain"};
         snprintf(out, cap, "Journal Font: %s", kFont[cfg.journal_font % 4]);
@@ -1084,7 +1132,10 @@ const char* menu_help(const MItem& it)
     case MQuickPg: return "What Quick may do for each member of the party in a fight.";
     case MControlsPg: return "What each button does, and the buttons' settings.";
 #ifdef __ANDROID__
-    case MSystemPg: return "The games folder, Rescan and Clean Up, Device Info, About, Report a Problem.";
+    case MSystemPg: return android_can_update()
+                               ? "The games folder, Rescan and Clean Up, Device Info, Check for Updates, Change Log, About, "
+                                 "Report a Problem."
+                               : "The games folder, Rescan and Clean Up, Device Info, Change Log, About, Report a Problem.";
 #else
     case MSystemPg: return "Device Info, Send Logs and its reply address.";
 #endif
@@ -1184,7 +1235,12 @@ const char* menu_help(const MItem& it)
     case MJFont:
         return "The type the journal's text is shown in: Journal - like the printed Adventurer's Journal's hand; Book - "
                "an italic book face; Serif - like Times; Plain - the app's own.";
+#ifdef __ANDROID__
+    case MUpdate: return "Looks on GitHub for a newer version of the app and offers to install it (needs the internet).";
+    case MChangeLog: return "What each version of the app has added and fixed, newest first.";
+#else
     case MUpdate: return "Looks for a newer version of the port and installs it (needs Wi-Fi).";
+#endif
 #ifdef __ANDROID__
     case MSendLogs: return "Tell the developer what went wrong: your email app opens with your answers and the logs - "
                            "no personal information.";
@@ -2974,7 +3030,12 @@ void menu_press(int b)
 #endif
             clean_up();
             break;
+#ifdef __ANDROID__
+        case MUpdate: android_check_update(playing); break;
+        case MChangeLog: android_change_log(); break;
+#else
         case MUpdate: update_check(); break;
+#endif
         case MFolder:
 #ifdef __ANDROID__
             if (playing) leave_game();

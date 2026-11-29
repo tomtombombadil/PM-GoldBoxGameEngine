@@ -3,6 +3,15 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.29.0] - 2026-11-29
+
+Built on the CYD engine 0.233.0.
+
+- **The Android app's System page: Check for Updates and Change Log** (Tom, 2026-11-29). Check for Updates is the
+  app's own (GoldBoxActivity.checkUpdate - GitHub's latest release), shown only when the app says it can update
+  (`canUpdate`: its GitHub build, signed with the release key; never F-Droid's). Change Log shows every version's
+  release notes (the app's `showChangeLog`). The handhelds are unchanged.
+
 ## [0.28.0] - 2026-11-29
 
 Built on the CYD engine 0.233.0.
