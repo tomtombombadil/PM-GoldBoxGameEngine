@@ -119,7 +119,8 @@ bool draw_clue_map(int zx, int zy, int zw, int zh, bool square)
     const int head = name.empty() ? 0 : 11;
     // (beside the game the buffer's pixels are 1.2 times as tall as wide on the screen - the drawn map's 12 x 10
     // squares: the picture 1.2 times as wide as tall here; under the game the pixels are square)
-    const double stretch = square ? 1.0 : 1.2;
+    // (the Dark Queen's maps aren't square: the picture's own shape)
+    const double stretch = (square ? 1.0 : 1.2) * pic->w / pic->h;
     int ph = square ? zh - 4 - head : zh - 6 - head;
     if ((square ? zw - 4 : zw - 6) < ph * stretch) ph = static_cast<int>((square ? zw - 4 : zw - 6) / stretch);
     const int pw = static_cast<int>(ph * stretch);

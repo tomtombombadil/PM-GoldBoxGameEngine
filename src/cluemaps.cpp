@@ -7,6 +7,7 @@
 #include "engine/cluebook.h"
 #include "engine/games.h"
 #include "engine/geo.h"
+#include "engine/hlib.h"
 #include "jour.h"
 #include "platform/file.h"
 #include "platform/platform.h"
@@ -23,8 +24,8 @@ constexpr char kList[] = "CLUEMAPS.TXT";
 // again (its Tilverton / Sewers had no picture). "5" (0.26.0, engine 0.229.0): pieces inside other maps (Zhentil
 // Keep's Shrine of Bane, Throtl's Temple ...) and Secret's Dungeon. "6" (0.27.0, engine 0.231.0): Pools of Darkness's
 // maps, the blank squares drawn from the game's map. "7" (0.28.0, engine 0.233.0): 153 of the 199 maps. A change to
-// the engine's cluebook tables moves it.
-constexpr char kStamp[] = "7";
+// the engine's cluebook tables moves it. "8" (0.31.0, engine 0.239.0): the Dark Queen's maps.
+constexpr char kStamp[] = "8";
 std::string names_key, names_text;      // (CLUEMAPS.TXT as last read: name())
 
 // A PDF on the device's own disc (jour::documents gives the host's paths)
@@ -51,7 +52,8 @@ struct HostSource : dax::ByteSource {
 std::string geo_name(const cluebook::Map& m)
 {
     char b[16];
-    if (m.geo) snprintf(b, sizeof b, "GEO%d.DAX", m.geo);
+    if (m.geo == cluebook::kGlb) snprintf(b, sizeof b, "GEO.GLB");      // (the Dark Queen's)
+    else if (m.geo) snprintf(b, sizeof b, "GEO%d.DAX", m.geo);
     else snprintf(b, sizeof b, "GEO.DAX");
     return b;
 }
@@ -75,6 +77,18 @@ struct Writer : cluebook::Sink {
     bool map(uint8_t geo_n, uint8_t block, geo::Map& out) override
     {
         char path[320];
+        if (geo_n == cluebook::kGlb) {      // (the Dark Queen's GEO.GLB, in DISK1 - 3 as the engine looks: its map of that id)
+            plat::File f;
+            for (int disk = 1; disk <= 4 && !f; ++disk) {
+                if (disk <= 3) snprintf(path, sizeof path, "%s/%s/DISK%d/GEO.GLB", games::kRootDir, data_dir.c_str(), disk);
+                else snprintf(path, sizeof path, "%s/%s/GEO.GLB", games::kRootDir, data_dir.c_str());
+                f = plat::open(path);
+            }
+            if (!f) return false;
+            plat::FileSource src(f);
+            uint32_t pos, n;
+            return hlib::find_entry(src, block, pos, n) && geo::load_hlib(src, pos, n, out);
+        }
         if (geo_n) snprintf(path, sizeof path, "%s/%s/GEO%d.DAX", games::kRootDir, data_dir.c_str(), geo_n);
         else snprintf(path, sizeof path, "%s/%s/GEO.DAX", games::kRootDir, data_dir.c_str());
         plat::File f = plat::open(path);

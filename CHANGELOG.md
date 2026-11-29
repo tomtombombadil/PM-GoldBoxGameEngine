@@ -3,6 +3,21 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.31.0] - 2026-11-29
+
+Built on the CYD engine 0.239.0.
+
+- **The Dark Queen of Krynn's cluebook maps** (Tom, 2026-11-29: "go ahead with #1"): with Cluebook Maps on, the
+  Crystal Ball shows the Steam cluebook's own map pictures for 15 of the game's 20 maps (Caergoth, the Draconian
+  Caves, Celanost Ruin, Hamlet of Hizden, Luminari's levels, Kristophan, the Tombs, New Aurim, the Palace of the
+  Thenol King, Hawkbluff, Bai'or, Blackwater Glade, Aldinanachru, the Tower of Flame), each area's name above it.
+  `cluemaps.cpp`: GEO.GLB's maps (`cluebook::kGlb` - CM_GEO_<id>.IMG; the squares the book leaves blank drawn from
+  GEO.GLB, in DISK1 - 3 as the engine looks); its list's stamp 8 (made again once). `panel.cpp`: a picture not square
+  (the Queen's maps are up to 39 x 20) keeps its shape.
+- From the engine since 0.233.0: Treasures' training costs and messages as the original, its journal map cleaned
+  up; Champions' Coin Exchange; the Dark Queen's Resist Fire / Cold and its colour cycling; Game Fix Blink's Words
+  (Death Knights).
+
 ## [0.30.1] - 2026-11-29
 
 - **Android: Your Games showed a red cross for every game's music** (Tom, 2026-11-29, his phone: the scan had made
