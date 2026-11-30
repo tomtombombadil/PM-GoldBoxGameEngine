@@ -386,7 +386,10 @@ on screen the overlay is 320 again.
     `play::edit_choice_word`) and the app's ops by `nativeEditor(op, arg, text)` -> `android_editor_op` (0 close, 1
     member, 2 tab, 3 step, 4 a value typed, 5 the name, 6 limits, 7 Undo All, 8 an item's action, 9 Magic / All,
     10 give, 11 learn, 12 an effect off, 13 a value to type - the app's box, 14 the box cancelled), each done by the
-    page's own button presses; a controller drives the page as on a handheld. The item list it adds from is made by the scan (`play::prepare_game`:
+    page's own button presses; a controller drives the page as on a handheld. v0.38.0 (engine 0.249.0): More / Less
+    a pile's only (a count of 1 or more), never below one; the item line's pile / bonus / plus; op 8's actions 6 / 7
+    the magic bonus (Android only); the Spells tab's "b" lines (the book); the key titled "Map Markers: <area>" on
+    Android. Script steps edop:OP:ARG[:TEXT], edtext. The item list it adds from is made by the scan (`play::prepare_game`:
     "  Its item list is ready."; a folder scanned before gets it at the next start, quietly, once: `_CYD/<folder>/PMPREP.TXT` marks it done,
     made or not).
   - **Quick Actions**: one screen (`play::quick_*`; Tom, 2026-11-17 - no

@@ -649,3 +649,5 @@ a finished one moves to Done.
 - [x] v0.35.0: the Character Editor's page and the scan's item list line (engine 0.246.0).
 - [x] v0.37.0: the Character Editor on Android (app 0.27.0's own page; channel 6 and nativeEditor's ops; engine 0.248.0's
       `edit_choice_word`) - the Cheats line on Android too.
+- [x] v0.38.0: piles, the magic bonus, the spell book on Android's page (engine 0.249.0). [ ] The handhelds' page has no
+      magic bonus action yet - if Tom wants it there.
