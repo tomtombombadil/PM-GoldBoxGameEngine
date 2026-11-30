@@ -3,6 +3,16 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.39.0] - 2026-11-30
+
+Built on the CYD engine 0.251.0 (0.250.0's `play::map_portal` - stairs and portal sides - in it, not used yet).
+
+- **The Character Editor's items on Android: charges and Duplicate** (Tom, 2026-11-30, from goldbox.robotlions.com's
+  editor): the item line on channel 6 carries charged and charges; op 8's arg is item * 16 + action now (6 / 7 the
+  magic bonus, 8 / 9 the charges, 10 Duplicate - a copy, not readied). Checked in PoolRad (Steam): a Wand of Lightning
+  given, its charges 56 -> 57; the Broad Sword duplicated; "It has no charges" for a sword. The handhelds' page has
+  neither yet.
+
 ## [0.38.0] - 2026-11-30
 
 Built on the CYD engine 0.249.0.

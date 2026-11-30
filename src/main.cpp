@@ -3575,7 +3575,8 @@ std::string android_editor_text()
             if (!play::edit_item(ed_m, k, it)) break;
             t += "i\t" + clean(it.name) + "\t" + (it.readied ? "1" : "0") + "\t" + (it.cursed ? "1" : "0") + "\t" +
                  (it.unknown ? "1" : "0") + "\t" + std::to_string(it.count) + "\t" + (it.pile ? "1" : "0") + "\t" +
-                 (it.bonus ? "1" : "0") + "\t" + std::to_string(it.plus) + "\n";
+                 (it.bonus ? "1" : "0") + "\t" + std::to_string(it.plus) + "\t" + (it.charged ? "1" : "0") + "\t" +
+                 std::to_string(it.charges) + "\n";
         }
         break;
     case ETAdd:
@@ -3608,7 +3609,7 @@ std::string android_editor_text()
 
 // The page's ops: 0 close (the changes kept: back to the Cheats page), 1 member arg, 2 tab arg, 3 a step (field arg,
 // text "-1" / "1"), 4 a value typed (field arg, text the number), 5 the name typed (text), 6 limits (arg 1 the game's),
-// 7 Undo All, 8 an item's action (arg: item * 8 + kEdAct's index), 9 Add Item's list (arg 1 magic only), 10 give
+// 7 Undo All, 8 an item's action (arg: item * 16 + action - below), 9 Add Item's list (arg 1 magic only), 10 give
 // catalogue item arg, 11 learn spell arg, 12 take effect arg off, 13 a value to type (field arg, -2 the name: the
 // app's box shows), 14 the box cancelled
 void android_editor_op(int op, int arg, const char* text)
@@ -3658,29 +3659,37 @@ void android_editor_op(int op, int arg, const char* text)
         ed_row = 0;
         ed_act = 0;
         break;
-    case 8:
-        if (ed_tab == ETItems && arg >= 0 && arg % 8 < kEdActs) {
-            ed_row = arg / 8;
-            ed_act = arg % 8;
+    case 8: {
+        // (arg: item * 16 + action - 0 - 5 the handhelds' kEdAct, 6 / 7 the magic bonus up / down, 8 / 9 the charges
+        // up / down, 10 Duplicate: the app's alone)
+        const int k = arg >> 4, a = arg & 15;
+        if (ed_tab != ETItems || arg < 0) break;
+        if (a < kEdActs) {
+            ed_row = k;
+            ed_act = a;
             editor_press(BA);
-        } else if (ed_tab == ETItems && arg >= 0 && (arg % 8 == 6 || arg % 8 == 7)) {
-            // (the magic bonus - the app's alone: the handhelds' page has no such action yet)
-            ed_row = arg / 8;
-            play::EditItem it{};
-            char why[96] = "", line[120];
-            const bool had = play::edit_item(ed_m, ed_row, it);
-            if (play::edit_item_act(ed_m, ed_row, arg % 8 == 6 ? play::ItemAct::PlusUp : play::ItemAct::PlusDown, why,
-                                    sizeof why)) {
-                play::EditItem now{};
-                if (play::edit_item(ed_m, ed_row, now)) snprintf(line, sizeof line, "%s: magic bonus %+d.", now.name, now.plus);
-                else snprintf(line, sizeof line, "Magic bonus changed.");
-                ed_say(line);
-            } else {
-                snprintf(line, sizeof line, "%s", why[0] ? why : had ? "Its bonus can't change." : "No such item.");
-                ed_say(line, true);
-            }
+            break;
+        }
+        static const play::ItemAct kMore[5] = {play::ItemAct::PlusUp, play::ItemAct::PlusDown, play::ItemAct::ChargeUp,
+                                               play::ItemAct::ChargeDown, play::ItemAct::Duplicate};
+        if (a > 10) break;
+        ed_row = k;
+        play::EditItem it{};
+        char why[96] = "", line[120];
+        const bool had = play::edit_item(ed_m, k, it);
+        if (play::edit_item_act(ed_m, k, kMore[a - 6], why, sizeof why)) {
+            play::EditItem now{};
+            const bool still = play::edit_item(ed_m, k, now);
+            if (a <= 7) snprintf(line, sizeof line, "%s: magic bonus %+d.", still ? now.name : it.name, still ? now.plus : 0);
+            else if (a <= 9) snprintf(line, sizeof line, "%s: %d charges.", it.name, still ? now.charges : 0);
+            else snprintf(line, sizeof line, "%s duplicated.", it.name);
+            ed_say(line);
+        } else {
+            snprintf(line, sizeof line, "%s", why[0] ? why : had ? "That can't be done to it." : "No such item.");
+            ed_say(line, true);
         }
         break;
+    }
     case 9:
         if ((arg != 0) != ed_magic) {
             ed_tab = ETAdd;
