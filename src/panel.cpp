@@ -13,7 +13,9 @@
 #include "video.h"
 
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
+#include <strings.h>
 
 namespace panel {
 namespace {
@@ -88,6 +90,18 @@ View first() { return play::fighting() ? View::Battle : View::Map; }
 std::string clue_cache;
 bool clue_on = false;
 bool clue_dark = true;
+games::Game clue_game = games::Game::Unknown;
+
+// The map in hand's layout as the cluebook draws it (Tom, 2026-11-30: "lay out the maps the way the cluebook has
+// them"): its squares on the book's grid; nullptr - square for square
+const cluebook::Layout* layout_now()
+{
+    char file[16];
+    const int block = play::map_source(file, sizeof file);
+    if (block < 0 || strncasecmp(file, "GEO", 3) != 0 || strcasecmp(file, "GEO.GLB") == 0) return nullptr;
+    const int geo_n = file[3] >= '0' && file[3] <= '9' ? atoi(file + 3) : 0;
+    return cluebook::layout(clue_game, static_cast<uint8_t>(geo_n), static_cast<uint8_t>(block));
+}
 
 // The party's arrowhead in a square at (sx, sy), cw x ch: fitted between its walls a pixel clear of each (Tom,
 // 2026-11-27: balanced every way round) - its tip two pixels wide where the room across is even
@@ -116,6 +130,11 @@ bool draw_clue_map(int zx, int zy, int zw, int zh, bool square)
     if (block < 0) return false;
     const cluemaps::Picture* pic = cluemaps::picture(clue_cache, file, block);
     if (!pic) return false;
+    // (a map laid out as the book draws it: the party's square on the book's grid; a square the book doesn't draw
+    // there - the drawn map)
+    int pu = play::pos_x(), pv = play::pos_y();
+    if (const cluebook::Layout* l = layout_now())
+        if (!cluebook::laid(*l, play::pos_x(), play::pos_y(), &pu, &pv)) return false;
     const std::string name = cluemaps::name(clue_cache, file, block, play::pos_x(), play::pos_y());
     const int head = name.empty() ? 0 : 11;
     // (beside the game the buffer's pixels are 1.2 times as tall as wide on the screen - the drawn map's 12 x 10
@@ -164,8 +183,8 @@ bool draw_clue_map(int zx, int zy, int zw, int zh, bool square)
     }
     // The party: its square on the straightened grid (half a square round it)
     const double sqx = pic->square / kx, sqy = pic->square / ky;
-    const int ax = mx + static_cast<int>(cluebook::kMargin * sqx + play::pos_x() * sqx),
-              ay = my + static_cast<int>(cluebook::kMargin * sqy + play::pos_y() * sqy);
+    const int ax = mx + static_cast<int>(cluebook::kMargin * sqx + pu * sqx),
+              ay = my + static_cast<int>(cluebook::kMargin * sqy + pv * sqy);
     const int cw = static_cast<int>(sqx + 0.5) + 1, ch = static_cast<int>(sqy + 0.5) + 1;
     // (dark under the green so it shows on the paper)
     party_arrow(ax - 1, ay, cw, ch, 0xFF004000u);
@@ -200,19 +219,37 @@ void draw_map(int zx, int zy, int zw, int zh, bool square)
         zy += head;
         zh -= head;
     }
-    int cw = square ? (zh - 6) / m->h : (zw - 10) / m->w, ch = square ? cw : (zh - 24) / m->h;
+    // (a map the cluebook lays out as the place really is - Curse's Teshwave ruins, 24 x 15 - drawn so: each square
+    // where the book has it, those it doesn't draw left out; the party on one of those - square for square)
+    const cluebook::Layout* lay = layout_now();
+    {
+        int u, v;
+        if (lay && !cluebook::laid(*lay, play::pos_x(), play::pos_y(), &u, &v)) lay = nullptr;
+    }
+    const int gw = lay ? lay->w : m->w, gh = lay ? lay->h : m->h;
+    int cw = square ? (zh - 6) / gh : (zw - 10) / gw, ch = square ? cw : (zh - 24) / gh;
+    if (square && cw * gw > zw - 8) cw = ch = (zw - 8) / gw;
     const int cap_w = square ? 9 : 12, cap_h = square ? 9 : 10;
     if (cw > cap_w) cw = cap_w;
     if (ch > cap_h) ch = cap_h;
     if (cw < 2) cw = 2;
     if (ch < 2) ch = 2;
-    const int mx = square ? zx + 4 : zx + (zw - cw * m->w) / 2, my = zy + (square ? (zh - ch * m->h) / 2 : 4);
+    const int mx = square ? zx + 4 : zx + (zw - cw * gw) / 2, my = zy + (square ? (zh - ch * gh) / 2 : 4);
+    // (a game square's place on the screen; false: not drawn)
+    auto spot = [&](int x, int y, int* sx, int* sy) {
+        int u = x, v = y;
+        if (lay && !cluebook::laid(*lay, x, y, &u, &v)) return false;
+        *sx = mx + u * cw;
+        *sy = my + v * ch;
+        return true;
+    };
     const uint16_t plain = geo::plain_walls(*m);
     static const uint8_t kS[7] = {0x0E, 0x11, 0x10, 0x0E, 0x01, 0x11, 0x0E};
     for (int pass = 0; pass < 2; ++pass)
         for (int y = 0; y < m->h; ++y)
             for (int x = 0; x < m->w; ++x) {
-                const int sx = mx + x * cw, sy = my + y * ch;
+                int sx, sy;
+                if (!spot(x, y, &sx, &sy)) continue;
                 for (int d = 0; d < 8; d += 2) {
                     const int w = geo::wall(*m, x, y, d);
                     if (!w) continue;
@@ -248,7 +285,12 @@ void draw_map(int zx, int zy, int zw, int zh, bool square)
                     // A one-way door (Tom, 2026-11-27): passable from this square, the same wall solid from the
                     // next - half a door on this side, an arrow into the next square pointing away from the wall
                     const int nx = x + geo::dx(d), ny = y + geo::dy(d), back = (d + 4) & 7;
-                    const bool oneway = nx >= 0 && ny >= 0 && nx < m->w && ny < m->h && geo::wall(*m, nx, ny, back) &&
+                    // (laid out: only a door to the square drawn beside it - a door that moves the party elsewhere
+                    // on the game's map joins the book's parts, never one-way)
+                    int nsx = 0, nsy = 0;
+                    const bool beside = !lay || (spot(nx, ny, &nsx, &nsy) && nsx == sx + geo::dx(d) * cw &&
+                                                 nsy == sy + geo::dy(d) * ch);
+                    const bool oneway = beside && nx >= 0 && ny >= 0 && nx < m->w && ny < m->h && geo::wall(*m, nx, ny, back) &&
                                         !geo::door(*m, nx, ny, back);
                     // (which side of the line this square is: +1 below / right of it, -1 above / left)
                     const int here = d == 0 || d == 6 ? 1 : -1;
@@ -302,17 +344,23 @@ void draw_map(int zx, int zy, int zw, int zh, bool square)
         for (int x = 0; x < m->w; ++x)
             if (play::map_place(x, y)) {
                 const int pw = cw / 2 > 2 ? cw / 2 : 2, ph = ch / 2 > 2 ? ch / 2 : 2;
-                put(mx + x * cw + (cw - pw + 1) / 2, my + y * ch + (ch - ph + 1) / 2, pw, ph, kPlace);
+                int sx, sy;
+                if (!spot(x, y, &sx, &sy)) continue;
+                put(sx + (cw - pw + 1) / 2, sy + (ch - ph + 1) / 2, pw, ph, kPlace);
                 places = true;
             }
-    party_arrow(mx + play::pos_x() * cw, my + play::pos_y() * ch, cw, ch, 0xFF28FF28u);
+    {
+        int sx = mx, sy = my;
+        spot(play::pos_x(), play::pos_y(), &sx, &sy);
+        party_arrow(sx, sy, cw, ch, 0xFF28FF28u);
+    }
     if (square) {
-        const int lx = mx + m->w * cw + 10;
+        const int lx = mx + gw * cw + 10;
         if (places) letters(lx, my, "Place", kPlace);
     } else {
-        const int ly = my + m->h * ch + 6;
+        const int ly = my + gh * ch + 6;
         // (no words for the doors - Tom, 2026-11-27: the symbols say it; an overland's places keep theirs)
-        map_rows = places ? ly + 10 : my + m->h * ch + 3;
+        map_rows = places ? ly + 10 : my + gh * ch + 3;
         if (places) letters(zx + 4, ly, "Place", kPlace);
     }
 }
@@ -455,8 +503,9 @@ void leave()
     side_shown = false;
 }
 
-void clue(const std::string& cache, bool on, bool dark)
+void clue(const std::string& cache, bool on, bool dark, games::Game game)
 {
+    clue_game = game;
     clue_cache = cache;
     clue_on = on;
     clue_dark = dark;

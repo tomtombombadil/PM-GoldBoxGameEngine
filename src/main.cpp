@@ -103,6 +103,7 @@ struct JRef {
 };
 std::vector<JRef> journal_queue;
 std::string       cur_cache;            // the game's folder in games/_CYD (a card path)
+games::Game       cur_game = games::Game::Unknown;    // the game played (its cluebook maps' layouts)
 bool key_entries(std::vector<std::pair<std::string, std::string>>* out, std::string* area);   // (below)
 bool              jlist_open = false;
 int               jlist_sel = 0;
@@ -2026,7 +2027,7 @@ void draw_frame()
         // (Save Slot Info: with the Companion beside or under the game its Party view shows the
         // highlighted slot's party; without, the engine draws it in the game screen's right half)
         play::set_side_panel(panel::docked_on());
-        panel::clue(cur_cache, cfg.clue_maps, cfg.clue_dark);
+        panel::clue(cur_cache, cfg.clue_maps, cfg.clue_dark, cur_game);
         panel::has_key(key_entries(nullptr, nullptr));
         panel::draw(SDL_GetTicks());
         if (!menu_open && !prompt_open) draw_keys();
@@ -2680,6 +2681,7 @@ void start_game()
     memset(pixels.data(), 0, pixels.size());
     const std::string cache = library::cache_dir(g);
     cur_cache = cache;
+    cur_game = here;
     const char* err = play::open(g.data_dir.c_str(), here, cv, cache.c_str());
     if (err) {
         play::close();

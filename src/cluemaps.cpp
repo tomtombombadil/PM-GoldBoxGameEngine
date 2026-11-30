@@ -28,8 +28,9 @@ constexpr char kList[] = "CLUEMAPS.TXT";
 // 0.241.0): the maps' keys (lines "K\t<file>\t<block>\t<label>\t<words>"). "10" (0.33.0, engine 0.242.0): a key
 // for part of a map - "K\t<file>\t<block>\t<x0 y0 x1 y1>\t<label>\t<words>" (all 0: the whole map). "11"
 // (0.34.0, engine 0.246.0): Death Knights', Pool of Radiance's and Treasures' keys. "12" (0.35.0, engine 0.247.0):
-// Secret's, Curse's and Gateway's keys.
-constexpr char kStamp[] = "12";
+// Secret's, Curse's and Gateway's keys. "13" (0.40.0, engine 0.252.0): Curse's Teshwave ruins laid out as its
+// cluebook draws them (24 x 15).
+constexpr char kStamp[] = "13";
 std::string names_key, names_text;      // (CLUEMAPS.TXT as last read: name())
 
 // A PDF on the device's own disc (jour::documents gives the host's paths)

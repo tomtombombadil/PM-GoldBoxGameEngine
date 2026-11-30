@@ -3,6 +3,17 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.40.0] - 2026-11-30
+
+Built on the CYD engine 0.252.0.
+
+- **A map laid out as its cluebook draws it** (Tom, 2026-11-30: "Let's try to lay out the maps the way the cluebook
+  has them"): the games pack a place's parts into one 16 x 16 map joined by doors that move the party; Curse's
+  Teshwave ruins are drawn by the book as they lie, 24 x 15. Its cluebook picture is the book's whole drawing with
+  the party's arrow placed by the engine's layout (`cluebook::layout` / `laid`); the drawn map takes the same
+  layout (a door to a square not drawn beside it is never one-way). A square the book doesn't draw there: the
+  drawn map as before. CLUEMAPS.TXT "13" - the scan makes the maps again. `panel::clue` takes the game.
+
 ## [0.39.0] - 2026-11-30
 
 Built on the CYD engine 0.251.0 (0.250.0's `play::map_portal` - stairs and portal sides - in it, not used yet).

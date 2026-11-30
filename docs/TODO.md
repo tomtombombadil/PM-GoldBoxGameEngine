@@ -78,6 +78,10 @@ a finished one moves to Done.
       the changes there? Anything awkward on the buttons? (Checked here by script in Curse at 640 x 480 and 1280 x
       720 - not on a device.)
 ## Claude
+- [ ] **Maps laid out as the cluebooks lay them out** (Tom, 2026-11-30 09:39): 0.40.0 - Curse's Teshwave ruins (the
+      engine's `cluebook::layout`; the picture and the drawn map). Checked on the PC: the arrow on the book's
+      rubbled room (game 9,10 -> book 5,14), the drawn map in the book's shape. Next (the engine's TODO): the Flying
+      Citadel, the other packed maps; the stairs' rungs (a real-size sample to Tom first); exits.
 - [x] (done 2026-11-26, see v0.14.1's section) **Treasures play-through** (Tom, 2026-11-17; scratch `/tmp/claude-0/tplay`,
       the finished Gateway party brought over). Started: the party added
       from Gateway, the opening story, Llorkh's first fixed fight (the old

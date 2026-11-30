@@ -20,6 +20,8 @@
 #include <cstdint>
 #include <string>
 
+#include "engine/games.h"
+
 namespace panel {
 
 // Y: closed -> the first view -> the next ... -> closed. Exploring: Map,
@@ -42,8 +44,9 @@ void draw(uint32_t now_ms);
 // until the game's party menu (Begin Adventuring) is reached
 void hold(bool on);
 // The Companion's map from the cluebook (Tom, 2026-11-27: Cluebook Maps): the open game's _CYD folder (the
-// scan's pictures there) and whether the switch is on - each frame
-void clue(const std::string& cache, bool on, bool dark);
+// scan's pictures there) and whether the switch is on - each frame; the game (a map the cluebook lays out as the
+// place really is - Curse's Teshwave ruins - is drawn so, the picture's and ours: engine's cluebook::layout)
+void clue(const std::string& cache, bool on, bool dark, games::Game game);
 // The map shown has a key (main.cpp says, each frame) - for the Android app's legend button
 void has_key(bool on);
 
