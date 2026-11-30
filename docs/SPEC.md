@@ -233,6 +233,8 @@ controller". All three, any mix; nothing is touch's alone (the rule above stands
   game list's next game; a journal page). The game list: its sides = Left / Right, the middle = A, the title
   bar = Start. A notice: tapped = A; a Yes / No one: its foot's left = Yes, right = No, outside = No. The
   journal: the left third a page back, else A. Quick Actions: a member; a switch (flipped); the top line.
+  The Character Editor: its name's sides = L1 / R1; Limits / Undo All tapped = done; a tab; a row = A (a Stats
+  value's right side = - / +); an Items action word = done on the chosen item; a swipe across = the member.
   Two fingers tapped together = Start. Android's Back = B. In the game a tap is the game's (pointer_tap: the
   highlight, the on-screen keyboard), as on the CYD boards.
 - **The on-screen D-Pad's diagonals** (Tom, 2026-11-23): while `play::fight_pad()` (a fighter moving or aiming)
@@ -366,6 +368,22 @@ on screen the overlay is 320 again.
   - **Cheats**: Healer, Merchant, Sanctuary, Trainer (`play::cheat_open` -
     the game's own screens; only at the exploring menu, else a message says
     so), Max Hit Points, Disable Race Level Limits (v0.12.9: no race stops a class's levels). Always there (no switch).
+  - **Character Editor** (v0.34.0; Tom, 2026-11-29 - the CYD's editor, engine 0.243.0+: `play::edit_*`, the brief
+    cyd/docs/character_editor.md): the Cheats page's line "Character Editor (Save First)", in a game, opened only
+    where the other cheats open (`play::edit_ready`, else a notice). One page over the game (`draw_editor`,
+    `editor_press`): the member's name at the top (< >), a row with Limits (Game's / None) and Undo All, five tabs -
+    Stats (the name, the six stats, 18/xx with no limits, hit points, the most, experience, each class's level,
+    the game's coins, age, condition), Items (the member's; an action row Ready / Remove / Id / Uncurse / -1 / +1),
+    Add Item (the game's items, magic ones or all), Spells (learn into the book), Effects (take off). Buttons:
+    L1 / R1 the member, L2 / R2 the tab, Up / Down a row (above the first: the Limits / Undo All row, Left / Right
+    between them), Left / Right the row's - / + (Stats), the action (Items), the next / last letter (Add Item), a
+    page (Spells, Effects); A does it (Stats: a number or the name typed on the page's keyboard - A a key, B
+    delete, X cancel, Y done; a condition steps to its next word); X Add Item's Magic / All; B back to the Cheats
+    page, the changes kept (they're in the party: the next save keeps them); Start closes the menu too. The line
+    above the hints says what each press did, or the game's words when it refuses. Not on Android (its page is
+    the Android chat's - Tom, 2026-11-29). The item list it adds from is made by the scan (`play::prepare_game`:
+    "  Its item list is ready."; a folder scanned before v0.34.0 gets it at the next start - "Preparing the item
+    list for ..." - once: `_CYD/<folder>/PMPREP.TXT` marks it done, made or not).
   - **Quick Actions**: one screen (`play::quick_*`; Tom, 2026-11-17 - no
     page in between): the top line Quick Actions On / Off, under it the
     party down the left (NPCs marked) and the chosen member's eight

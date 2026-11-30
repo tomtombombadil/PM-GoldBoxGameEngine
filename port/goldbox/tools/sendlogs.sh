@@ -41,7 +41,7 @@ add "$game/conf/settings.cfg" "settings.cfg" 8000
 for f in "$game"/games/_CYD/*.TXT "$game"/games/_CYD/*/*.TXT; do
   [ -f "$f" ] || continue
   # (a journal's text is the player's game, the scan's marks say nothing: not logs)
-  case "$f" in */BOOK.TXT|*/PMSCAN.TXT) continue ;; esac
+  case "$f" in */BOOK.TXT|*/PMSCAN.TXT|*/PMPREP.TXT) continue ;; esac
   rel="${f#"$game"/games/_CYD/}"
   add "$f" "engine_$(printf '%s' "$rel" | tr -c 'A-Za-z0-9._-' '_')" 60000
 done

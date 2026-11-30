@@ -3,6 +3,28 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.34.0] - 2026-11-29
+
+Built on the CYD engine 0.245.0.
+
+- **The Character Editor** (the CYD's new cheat, on the handhelds): Start - Cheats - Character Editor (Save First),
+  while the party is exploring. A member's name, stats, hit points, experience, levels, coins, age and condition;
+  their items (Ready, Remove, Id, Uncurse, more / fewer); any of the game's items added; spells learnt into the
+  book; effects taken off. Within the game's own limits, or none (Limits: None); Undo All puts the party back as
+  the editor found it; Back keeps the changes. Built for buttons: L1 / R1 the member, L2 / R2 the tab (Stats,
+  Items, Add Item, Spells, Effects), Up / Down a row, Left / Right a value's - / + (or an item's action, or Add
+  Item's next letter), A to do it or to type a value. Save your game first - every change acts at once.
+  Checked through the port's buttons in Curse (GOG): each tab used; the changes seen on the game's own View screen
+  (the name, Intelligence 18, 30,000 experience, a +1 battle axe readied); saved, the port started again, the save
+  loaded - the new name there; Limits None (Intelligence 20) and Undo All; at 640 x 480 and 1280 x 720; taps. The
+  Dark Queen: its item list made, the page not reached by the test (its save opens on a long conversation).
+  Not on the Android app yet - its own page is being built there.
+- **The scan makes each game's item list** (the editor's Add Item): "Its item list is ready." under each game
+  found; a folder found by an older version gets it once at the next start ("Preparing the item list for ...").
+  All nine GOG games: 86 - 285 items each. GOG Secret of the Silver Blades: the engine now makes its SAVE folder
+  as the original does and moves its saves into it (they load as before).
+- From the engine's other sessions (0.243.0 - 0.245.0): Pools of Darkness's saves load in the original again.
+
 ## [0.33.0] - 2026-11-29
 
 Built on the CYD engine 0.242.0.

@@ -93,6 +93,12 @@ and maintains it; it is the primary output of the Claude Project
   as an alias is unknown as a bare word; and after pm_finish the hotkey
   helper (gptokeyb) is ended by hand in any case. The smoke test's
   PortMaster stand-in gives pm_finish as an alias.
+- **Character Editor** (Tom, 2026-11-29; v0.34.0, engine 0.245.0): the CYD's editor (`play::edit_*`; its brief
+  `cyd/docs/character_editor.md` - read it when the engine's calls change) as the port's own page on the Cheats page
+  (`draw_editor` / `editor_press` in main.cpp, SPEC 6) - a controller's page: L1 / R1 member, L2 / R2 tab, Left /
+  Right the row's - / + or action, A does it. The handhelds' only: **the Android app's page is the Android chat's**
+  (Tom: "step 4"), so its menu line is `#ifndef __ANDROID__` until that chat builds its own. Its item list is made
+  by the scan (`prepare_game_files`: `play::prepare_game`, then the PMPREP.TXT mark - never on demand, never twice).
 - **Clean Up Game Files** (Tom, 2026-11-24: "a function ... to cleanup the files copied to the device ...
   except I want to leave all the PDFs"): the engine's `game/tidy.*` (its rules in tidy.h), on the Start menu
   beside Rescan Game Files (v0.13.0). The rules live in the CYD repo - change them there; the port only calls

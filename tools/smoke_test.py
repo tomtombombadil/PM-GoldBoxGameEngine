@@ -284,6 +284,10 @@ def main():
             r"\[scan\] (Searching|Found |Done\.|Preparing |  \S|    \S)", l)], "a scan line out of the layout"
         assert (g / "_CYD" / "curse of the azure bonds" / "PMSCAN.TXT").is_file(), "the scan's mark"
         assert (g / "_CYD" / "curse of the azure bonds" / "ART.BIN").is_file(), "the scan's picture file"
+        # (v0.34.0: the engine's prepare_game ran for each game - the Character Editor's item list, or its line saying
+        #  there is none - and its mark, so a copy without item files isn't tried again at every start)
+        assert out.count("[scan]   No item list: its item files couldn't be read.") == 2, "the scan's item list line"
+        assert (g / "_CYD" / "curse of the azure bonds" / "PMPREP.TXT").is_file(), "the item list step's mark"
         assert "3 game folder(s) found" in out, "expected 3 folders"
         assert "Pool of Radiance (1 files in games/Pool of Radiance/game)" in out
         assert "curse of the azure bonds: Curse of the Azure Bonds" in out

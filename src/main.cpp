@@ -778,7 +778,7 @@ enum MenuItem : uint8_t {
     MRule,                                  // AD&D 1E Rules (arg: rules::adnd_info's row)
     MFixGame,                               // Game Fixes (arg: games::Game; 0 Every Game)
     MFix,                                   // a game's fixes (arg: rules::Fix)
-    MHealer, MMerchant, MSanctuary, MTrainer, MMaxHp, MNoRace,   // Cheats
+    MHealer, MMerchant, MSanctuary, MTrainer, MEditor, MMaxHp, MNoRace,   // Cheats (MEditor: the Character Editor)
     MQuickOn, MQuick,                       // Quick Actions
     MControls, MPadMoves, MSwap, MTouchPad, MPadSize, MPadAlpha,   // Controls (the last three: a touch screen's)
     MRescan, MClean, MDevice, MUpdate, MSendLogs, MReplyAddr, MFolder, MAbout, MChangeLog,   // System (MFolder, MAbout, MChangeLog: Android's)
@@ -969,6 +969,10 @@ void menu_build()
     case Page::Cheats:
         if (playing)
             for (MenuItem m : {MHealer, MMerchant, MSanctuary, MTrainer}) add(m);
+#ifndef __ANDROID__
+        // (the Character Editor: the handhelds' page - the Android app's is its own chat's to build, Tom 2026-11-29)
+        if (playing) add(MEditor);
+#endif
         add(MMaxHp);
         add(MNoRace);
         break;
@@ -1112,6 +1116,7 @@ void menu_label(const MItem& it, char* out, size_t cap)
     case MLeaveGame: snprintf(out, cap, "Exit Game"); break;
     case MExit: snprintf(out, cap, "Quit"); break;
     case MHealer: snprintf(out, cap, "Healer"); break;
+    case MEditor: snprintf(out, cap, "Character Editor (Save First)"); break;
     case MMerchant: snprintf(out, cap, "Merchant"); break;
     case MSanctuary: snprintf(out, cap, "Sanctuary"); break;
     case MTrainer: snprintf(out, cap, "Trainer"); break;
@@ -1249,6 +1254,10 @@ const char* menu_help(const MItem& it)
     case MSendLogs: return "Sends the port's logs to the developer by the internet (needs Wi-Fi).";
 #endif
     case MHealer: return "The game's temple, wherever you are: cures, all free.";
+    case MEditor:
+        return "Change a member's stats, hit points, experience, levels, coins, age, condition and name; their items; "
+               "add any of the game's items; learn spells; take effects off. Within the game's own limits, or none. "
+               "Save your game first: every change acts at once (Undo All puts them back). No race or class changes.";
     case MMerchant: return "All the game's shops' goods in one shop; Id free.";
     case MSanctuary: return "The game's camp: rests are never interrupted.";
     case MTrainer: return "The game's training hall: every class, free; Modify for anyone.";
@@ -1757,6 +1766,206 @@ void draw_prompt()
     video::text(3, 23, line, video::kMuted);
 }
 
+// ---- The Character Editor (Tom, 2026-11-29; the engine's play::edit_*, cyd/docs/character_editor.md) --------
+// The Cheats page's line, where the other cheats open. One page over the game, by buttons: the member's name
+// at the top (L1 / R1 another member), its row of Limits and Undo All, five tabs (L2 / R2): Stats, Items, Add
+// Item, Spells, Effects; Up / Down a row (from the first row up to the Limits / Undo All row), Left / Right
+// what the tab's rows change (a value's - / +, an item's action, Add Item's next letter), Confirm does it,
+// Back keeps the changes and returns to the menu. A typed value or the name: the page's keyboard.
+enum EdTab : uint8_t { ETStats, ETItems, ETAdd, ETSpells, ETEffects, kEdTabs };
+const char* const kEdTab[kEdTabs] = {"Stats", "Items", "Add Item", "Spells", "Effects"};
+constexpr int kEdActs = 6;
+const char* const kEdActName[kEdActs] = {"Ready", "Remove", "Id", "Uncurse", "-1", "+1"};
+const play::ItemAct kEdAct[kEdActs] = {play::ItemAct::Ready, play::ItemAct::Remove, play::ItemAct::Identify,
+                                       play::ItemAct::Uncurse, play::ItemAct::Less, play::ItemAct::More};
+constexpr int kEdRows = 8;          // (rows on the page at once)
+bool  ed_open = false;
+int   ed_m = 0, ed_tab = ETStats;
+int   ed_row = 0;                   // the tab's row (-1: the Limits / Undo All row)
+int   ed_top = 0;                   // the first row shown
+int   ed_act = 0;                   // Items: the action; the top row: 0 Limits, 1 Undo All
+bool  ed_magic = true;              // Add Item: the magic items only
+int   ed_cat = 0;                   // Add Item: the list's length
+char  ed_msg[120] = {};             // what happened ("": the warning)
+bool  ed_bad = false;
+int   ed_kb = -1;                   // the keyboard: -2 the name, >= 0 the field typed, -1 none
+std::string ed_text;
+
+int ed_count()
+{
+    switch (ed_tab) {
+    case ETStats: return play::edit_fields(ed_m) + 1;      // (the name first)
+    case ETItems: return play::edit_items(ed_m);
+    case ETAdd: return ed_cat;
+    case ETSpells: return play::edit_spells(ed_m, false);
+    default: return play::edit_effects(ed_m);
+    }
+}
+
+void ed_say(const char* m, bool bad = false)
+{
+    snprintf(ed_msg, sizeof ed_msg, "%s", m);
+    ed_bad = bad;
+}
+
+void draw_editor_kb()
+{
+    // (over the editor's own page - its frame and the member's name - not over the menu)
+    video::fill(8, 2, 304, 196, video::kNavy);
+    video::frame(8, 2, 304, 196, video::kGold);
+    char who[24] = "";
+    if (!play::edit_member_name(ed_m, who, sizeof who)) who[0] = 0;
+    video::text_at(8 + (304 - static_cast<int>(strlen(who)) * 8) / 2, 7, who, video::kGold);
+    draw_keys();
+    box(2, 15, 36, 9);
+    char head[80] = "Name:";
+    if (ed_kb >= 0) {
+        play::EditField f{};
+        if (play::edit_field(ed_m, ed_kb, f)) snprintf(head, sizeof head, "%s (%ld - %ld):", f.label, static_cast<long>(f.lo),
+                                                       static_cast<long>(f.hi));
+    }
+    video::text(3, 15, head, video::kGold);
+    video::text(3, 17, (ed_text + "_").c_str(), video::kCream);
+    wrapped(3, 19, 34, ed_kb >= 0 ? "A number past the limits is held to them." : "15 letters at most.", video::kMuted);
+    char line[41];
+    snprintf(line, sizeof line, "%s: Type  %s: Del  X: Cancel  Y: Done", confirm_name(), back_name());
+    video::text(3, 23, line, video::kMuted);
+}
+
+void draw_editor()
+{
+    if (ed_kb != -1) {
+        draw_editor_kb();
+        return;
+    }
+    video::fill(8, 2, 304, 196, video::kNavy);
+    video::frame(8, 2, 304, 196, video::kGold);
+    // (the member: the page's title)
+    char nm[24] = "", head[48];
+    if (!play::edit_member_name(ed_m, nm, sizeof nm)) nm[0] = 0;
+    const int members = play::edit_members();
+    snprintf(head, sizeof head, "%s%s%s", members > 1 ? "< " : "", nm, members > 1 ? " >" : "");
+    video::text_at(8 + (304 - static_cast<int>(strlen(head)) * 8) / 2, 7, head, video::kGold);
+    // (the Limits / Undo All row)
+    const bool game = play::edit_game_limits();
+    char lim[24];
+    snprintf(lim, sizeof lim, "Limits: %s", game ? "Game's" : "None");
+    const bool top = ed_row < 0;
+    if (top) video::fill(ed_act == 0 ? 12 : 196, 18, ed_act == 0 ? 132 : 112, 11, video::kLit);
+    video::text_at(16, 20, lim, top && ed_act == 0 ? video::kCream : game ? video::kMuted : video::kWarn);
+    video::text_at(220, 20, "Undo All", top && ed_act == 1 ? video::kCream : video::kMuted);
+    // (the tabs)
+    int x = 16;
+    for (int i = 0; i < kEdTabs; ++i) {
+        const int w = static_cast<int>(strlen(kEdTab[i])) * 8;
+        if (i == ed_tab) video::fill(x - 3, 31, w + 6, 11, video::kKey);
+        video::text_at(x, 33, kEdTab[i], i == ed_tab ? video::kGold : video::kMuted);
+        x += w + 8;
+    }
+    video::fill(12, 44, 296, 1, video::kEdge);
+    // (the rows)
+    const int n = ed_count();
+    if (ed_row >= n) ed_row = n > 0 ? n - 1 : 0;
+    if (ed_row >= 0 && ed_row < ed_top) ed_top = ed_row;
+    if (ed_row >= ed_top + kEdRows) ed_top = ed_row - kEdRows + 1;
+    if (ed_top > n - kEdRows) ed_top = n > kEdRows ? n - kEdRows : 0;
+    if (ed_top < 0) ed_top = 0;
+    const int y0 = 48, pitch = 11;
+    if (ed_tab == ETAdd) {
+        video::text_at(16, y0, ed_magic ? "Magic items (X: all)" : "All items (X: magic only)", video::kMuted);
+    }
+    const int r0 = ed_tab == ETAdd ? 1 : 0;           // (Add Item: its first line says which list)
+    const int rows = kEdRows - r0 - (ed_tab == ETItems ? 1 : 0);
+    if (ed_top > n - rows && n > rows) ed_top = n - rows;
+    if (ed_row >= ed_top + rows) ed_top = ed_row - rows + 1;
+    for (int i = ed_top; i < n && i < ed_top + rows; ++i) {
+        const int y = y0 + (i - ed_top + r0) * pitch;
+        const bool sel = i == ed_row;
+        if (sel) video::fill(12, y - 2, 296, pitch, video::kLit);
+        const uint32_t ink = sel ? video::kCream : video::kMuted;
+        char line[64] = "";
+        switch (ed_tab) {
+        case ETStats: {
+            if (i == 0) {
+                video::text_at(16, y, "Name", ink);
+                video::text_at(176, y, nm, sel ? video::kGold : video::kCream);
+                break;
+            }
+            play::EditField f{};
+            if (!play::edit_field(ed_m, i - 1, f)) break;
+            snprintf(line, sizeof line, "%.19s", f.label);
+            video::text_at(16, y, line, ink);
+            // (the value; when chosen, < > where a step can go)
+            snprintf(line, sizeof line, "%.14s", f.shown);
+            video::text_at(176, y, line, sel ? video::kGold : video::kCream);
+            if (sel && f.value > f.lo) video::text_at(166, y, "<", video::kCream);
+            if (sel && f.value < f.hi) video::text_at(176 + static_cast<int>(strlen(line)) * 8 + 2, y, ">", video::kCream);
+            break;
+        }
+        case ETItems: {
+            play::EditItem it{};
+            if (!play::edit_item(ed_m, i, it)) break;
+            snprintf(line, sizeof line, "%s%s%s%s", it.readied ? "* " : "", it.name, it.cursed ? " (cursed)" : "",
+                     it.unknown ? " (?)" : "");
+            line[36] = 0;
+            video::text_at(16, y, line, ink);
+            break;
+        }
+        case ETAdd:
+            if (play::edit_catalogue_name(i, line, sizeof line)) line[36] = 0, video::text_at(16, y, line, ink);
+            break;
+        case ETSpells:
+            if (play::edit_spell_name(ed_m, false, i, line, sizeof line)) line[36] = 0, video::text_at(16, y, line, ink);
+            break;
+        default:
+            if (play::edit_effect_name(ed_m, i, line, sizeof line)) line[36] = 0, video::text_at(16, y, line, ink);
+            break;
+        }
+    }
+    // (more above / below: small arrowheads at the right)
+    for (int k = 0; k < 4 && n > rows; ++k) {
+        if (ed_top > 0) video::fill(300 - k, y0 + r0 * pitch - 1 + k, 2 * k + 1, 1, video::kCream);
+        if (ed_top + rows < n) video::fill(300 - k, y0 + (r0 + rows) * pitch - 5 - k, 2 * k + 1, 1, video::kCream);
+    }
+    if (n == 0) {
+        const char* none = ed_tab == ETItems ? "Nothing carried."
+                         : ed_tab == ETAdd ? "The game's items aren't prepared: Start - Rescan Game Files makes them."
+                         : ed_tab == ETSpells ? "No spells to learn just now: the levels with slots, the spells the classes may "
+                                                "use, not known yet."
+                                              : "No effects the game names.";
+        wrap_at(16, y0 + r0 * pitch, 36, none, video::kMuted, 4);
+    }
+    if (ed_tab == ETItems) {
+        // (the chosen item's actions: Left / Right)
+        const int y = y0 + (kEdRows - 1) * pitch;
+        int ax = 16;
+        for (int i = 0; i < kEdActs; ++i) {
+            const int w = static_cast<int>(strlen(kEdActName[i])) * 8;
+            const bool lit = i == ed_act && ed_row >= 0 && n > 0;
+            if (lit) video::fill(ax - 3, y - 2, w + 6, 11, video::kKey);
+            video::text_at(ax, y, kEdActName[i], n == 0 ? video::kEdge : lit ? video::kGold : video::kMuted);
+            ax += w + 16;
+        }
+    }
+    video::fill(12, 140, 296, 1, video::kEdge);
+    wrap_at(16, 144, 36, ed_msg[0] ? ed_msg : "Save your game first: every change acts at once. Undo All puts them back.",
+            ed_msg[0] && !ed_bad ? video::kCream : video::kWarn, 3);
+    // (what the buttons do here: the place's own, then the page's)
+    char hint[48];
+    if (ed_row < 0) snprintf(hint, sizeof hint, "< >: Limits / Undo All  %s: Do it", confirm_name());
+    else
+        switch (ed_tab) {
+        case ETStats: snprintf(hint, sizeof hint, "< >: - / +  %s: Type a value", confirm_name()); break;
+        case ETItems: snprintf(hint, sizeof hint, "< >: Action  %s: Do it", confirm_name()); break;
+        case ETAdd: snprintf(hint, sizeof hint, "< >: A-Z  %s: Add  X: Magic / All", confirm_name()); break;
+        case ETSpells: snprintf(hint, sizeof hint, "%s: Learn into the spell book", confirm_name()); break;
+        default: snprintf(hint, sizeof hint, "%s: Take the effect off", confirm_name()); break;
+        }
+    video::text_at((video::kW - static_cast<int>(strlen(hint)) * 8) / 2, 175, hint, video::kMuted);
+    snprintf(hint, sizeof hint, "L1 R1: Member  L2 R2: Tab  %s: Back", back_name());
+    video::text_at((video::kW - static_cast<int>(strlen(hint)) * 8) / 2, 186, hint, video::kMuted);
+}
+
 // The key nearest to the chosen one's middle, a row up (dy -1) or down
 void keys_move(int dx, int dy)
 {
@@ -1835,6 +2044,7 @@ void draw_frame()
     }
     if (menu_open && !app) draw_menu();
     if (quick_open && !app) draw_quick();
+    if (ed_open && !app) draw_editor();
     if (jlist_open && !app) draw_jlist();
     if (prompt_open) draw_prompt();
     if (notice.open && !app) draw_notice();
@@ -1976,6 +2186,20 @@ void apply_options()
 // lists what it does and stays until Continue.
 unsigned shape_seen = ~0u;      // (the picture shape the game list's pictures were last checked for: pictures_follow)
 constexpr char kScanMark[] = "PMSCAN.TXT";      // in the game's _CYD folder: found and its files made
+constexpr char kPrepMark[] = "PMPREP.TXT";      // ... and the engine's prepare_game run (made or not: never again at a start)
+
+// The engine's own made files for a game (play::prepare_game: the Character Editor's item list, GOG Secret's
+// save folder) - and the mark that it ran, so a copy without item files isn't tried at every start
+bool prepare_game_files(const library::GameDir& g, const std::string& cache)
+{
+    play::prepare_game(g.data_dir.c_str(), g.game, cache.c_str());
+    plat::File f = plat::open((cache + "/" + kPrepMark).c_str(), "w");
+    if (f) {
+        f.write(reinterpret_cast<const uint8_t*>("prepared\n"), 9);
+        f.close();
+    }
+    return play::game_prepared(cache.c_str());
+}
 constexpr char kScanTag[] = "scan 8";       // (2: engine 0.198.1 - journals read anew, music 16-bit; 3: 0.199 - Queen's and Champions' music; 4: 0.200.4 - journal sections read anew; 5: 0.200.6 / 0.201.0 - the Steam Treasures journal, GOG Secret entry 45: journals made anew; 6: 0.221.3 - the Steam journals' text: standard fonts' widths, word gaps; 7: 0.221.6 - the Steam journals' text corrected; 8: 0.221.7 - the Dark Queen's letter a picture)
 std::vector<std::string> scan_log;
 bool                     scan_done = false, scan_progress = false;
@@ -2271,6 +2495,14 @@ bool discover(bool all, bool pictures = true)
             // (and the Game Font list's picture of its font, before 0.23.3: made now, once - quick, no page)
             if (!plat::exists(font_pic_path(&g, 0).c_str())) font_pics_make(&g);
 #endif
+            // (found by a version before the Character Editor: the game's item list made now, once - and GOG
+            // Secret's save folder, which the engine's prepare_game makes as the original does)
+            if (!play::game_prepared(cache.c_str()) && !plat::exists((cache + "/" + kPrepMark).c_str())) {
+                scan_begin(any);
+                snprintf(line, sizeof line, "Preparing the item list for %s", games::title(g.game));
+                scan_say(line, false, nullptr);
+                prepare_game_files(g, cache);
+            }
             // (found by a version before the cluebook maps: made now, once)
             if (!cluemaps::ready(cache) && cluemaps::find(g).empty()) cluemaps::none(cache);
             if (!cluemaps::ready(cache)) {
@@ -2293,6 +2525,11 @@ bool discover(bool all, bool pictures = true)
         scan_say(line, false, nullptr);
         // Its program's tables, unpacked (the game's start reads this copy)
         if (!g.hlib) play::prepare_program(g.data_dir.c_str(), g.game, cache.c_str());
+        // Its own files the engine makes (Tom, 2026-11-29: once, here): the Character Editor's item list; GOG
+        // Secret's save folder with its saves moved in
+        scan_say(prepare_game_files(g, cache) ? "  Its item list is ready."
+                     : "  No item list: its item files couldn't be read.",
+                 false, nullptr);
         scan_picture(g, cache);
 #ifdef __ANDROID__
         font_pics_make(&g);         // (Game Font's list: its own font's name)
@@ -2382,9 +2619,12 @@ void leave_game()
     journal_queue.clear();
     jlist_open = false;
     audio_stop();
+    if (ed_open) play::edit_end(true);      // (the editor's session closed before the game: its changes kept)
     play::close();
     panel::leave();
     quick_open = false;
+    ed_open = false;
+    ed_kb = -1;
     playing = false;
     menu_open = false;
     keys_build(play::Input::None);
@@ -2998,6 +3238,288 @@ void quick_press(int b)
     }
 }
 
+// The Character Editor's session: opened by the Cheats page's line (only where the other cheats open), closed
+// by Back (the changes kept - they're in the party now; a save keeps them on the card)
+void editor_begin()
+{
+    if (!play::edit_ready()) {
+        show_notice("Character Editor", "The editor opens while the party is exploring, at the game's menu (Area, Cast, View "
+                                        "...) - not in a fight, a shop, a camp or a conversation.");
+        return;
+    }
+    if (!play::edit_begin()) {
+        show_notice("Character Editor", "The editor couldn't open here (the game's tables couldn't be read).");
+        return;
+    }
+    ed_open = true;
+    ed_kb = -1;
+    if (ed_m >= play::edit_members()) ed_m = 0;
+    ed_row = 0;
+    ed_top = 0;
+    ed_act = 0;
+    ed_msg[0] = 0;
+    if (ed_tab == ETAdd) ed_cat = play::edit_catalogue(ed_magic);
+    // (the menu stays open under it: Back returns to the Cheats page, Start closes both - as Quick Actions)
+}
+
+void editor_end(bool menu_too)
+{
+    if (ed_open) play::edit_end(true);
+    ed_open = false;
+    ed_kb = -1;
+    keys.clear();
+    keys_for = play::Input::None;       // (the game's own keyboard, if it was up, is built again)
+    if (menu_too) menu_open = false;
+    else menu_build();                  // (the Cheats page as it was)
+}
+
+void ed_tab_go(int t)
+{
+    ed_tab = (t + kEdTabs) % kEdTabs;
+    ed_msg[0] = 0;
+    ed_row = 0;
+    ed_top = 0;
+    ed_act = 0;
+    if (ed_tab == ETAdd) ed_cat = play::edit_catalogue(ed_magic);
+}
+
+// The page's keyboard: the name's letters, or a number's digits
+void ed_kb_begin(int field)
+{
+    keys.clear();
+    key_sel = 0;
+    int row = 2;
+    if (field == -2) {
+        static const char* const kRows[4] = {"ABCDEFGHIJ", "KLMNOPQRST", "UVWXYZ'-.,", "0123456789"};
+        for (int r = 0; r < 4; ++r, row += 2)
+            for (int i = 0; kRows[r][i]; ++i) keys.push_back(Key{kRows[r][i], nullptr, 5 + i * 3, row, 3});
+        keys.push_back(Key{' ', "Space", 5, row, 9});
+        keys.push_back(Key{'\b', "Delete", 15, row, 10});
+        keys.push_back(Key{'\n', "Done", 26, row, 9});
+        char nm[24] = "";
+        if (!play::edit_member_name(ed_m, nm, sizeof nm)) nm[0] = 0;
+        ed_text = nm;
+    } else {
+        row = 8;
+        for (int i = 0; i < 10; ++i) keys.push_back(Key{static_cast<char>('0' + i), nullptr, 5 + i * 3, row, 3});
+        row += 2;
+        keys.push_back(Key{'\b', "Delete", 5, row, 10});
+        keys.push_back(Key{'\n', "Done", 16, row, 9});
+        ed_text.clear();
+        key_sel = 0;
+    }
+    ed_kb = field;
+}
+
+void ed_kb_key(char ch)
+{
+    if (ch == '\x18') {
+        ed_kb = -1;
+        keys.clear();
+        return;
+    }
+    if (ch == '\b') {
+        if (!ed_text.empty()) ed_text.pop_back();
+        return;
+    }
+    if (ch != '\n') {
+        if (ed_kb == -2 ? ed_text.size() < 15 : ed_text.size() < 10) ed_text += ch;
+        return;
+    }
+    // Done
+    char line[120];
+    if (ed_kb == -2) {
+        if (ed_text.empty()) ed_say("A name needs a letter at least - the name was kept.", true);
+        else if (play::edit_set_name(ed_m, ed_text.c_str())) {
+            snprintf(line, sizeof line, "Name: %s.", ed_text.c_str());
+            ed_say(line);
+        } else ed_say("The name couldn't be changed.", true);
+    } else if (!ed_text.empty()) {
+        long long v = strtoll(ed_text.c_str(), nullptr, 10);
+        if (v > 2147483647LL) v = 2147483647LL;
+        play::EditField f{};
+        if (play::edit_set(ed_m, ed_kb, static_cast<int32_t>(v)) && play::edit_field(ed_m, ed_kb, f)) {
+            snprintf(line, sizeof line, "%s: %s%s", f.label, f.shown, f.value != v ? " (held to its limits)." : ".");
+            ed_say(line, f.value != v);
+        } else ed_say("That value couldn't be set.", true);
+    }
+    ed_kb = -1;
+    keys.clear();
+}
+
+void editor_press(int b)
+{
+    if (ed_kb != -1) {
+        if (b == BA && !keys.empty()) ed_kb_key(keys[key_sel].ch);
+        else if (b == BB) ed_kb_key('\b');
+        else if (b == BY || b == BStart) ed_kb_key('\n');
+        else if (b == BX) ed_kb_key('\x18');
+        else if (b <= BRight) keys_move(b == BLeft ? -1 : b == BRight ? 1 : 0, b == BUp ? -1 : b == BDown ? 1 : 0);
+        return;
+    }
+    const int n = ed_count();
+    char why[96] = "", line[120];
+    switch (b) {
+    case BUp: ed_row = ed_row < 0 ? (n > 0 ? n - 1 : 0) : ed_row > 0 && n > 0 ? ed_row - 1 : -1; break;
+    case BDown: ed_row = ed_row >= n - 1 ? (ed_row < 0 && n == 0 ? 0 : -1) : ed_row + 1; break;
+    case BL1:
+    case BR1: {
+        const int mm = play::edit_members();
+        if (mm > 1) {
+            ed_m = (ed_m + (b == BR1 ? 1 : mm - 1)) % mm;
+            if (ed_row >= ed_count()) ed_row = ed_count() > 0 ? ed_count() - 1 : 0;
+            ed_msg[0] = 0;
+        }
+        break;
+    }
+    case BL2: ed_tab_go(ed_tab - 1); break;
+    case BR2: ed_tab_go(ed_tab + 1); break;
+    case BX:
+        if (ed_tab == ETAdd) {
+            ed_magic = !ed_magic;
+            ed_cat = play::edit_catalogue(ed_magic);
+            ed_row = 0;
+            ed_top = 0;
+        }
+        break;
+    case BLeft:
+    case BRight: {
+        const int dir = b == BRight ? 1 : -1;
+        if (ed_row < 0) {
+            ed_act = 1 - ed_act;
+            break;
+        }
+        if (ed_tab == ETStats && ed_row > 0) {
+            if (!play::edit_step(ed_m, ed_row - 1, dir)) {
+                play::EditField f{};
+                if (play::edit_field(ed_m, ed_row - 1, f)) {
+                    snprintf(line, sizeof line, "%s: %s - %s.", f.label, dir > 0 ? "at its most" : "at its least",
+                             play::edit_game_limits() ? "the game's limit (Limits: None goes past it)" : "the most it can hold");
+                    ed_say(line, true);
+                }
+            } else ed_msg[0] = 0;
+        } else if (ed_tab == ETItems) {
+            ed_act = (ed_act + dir + kEdActs) % kEdActs;
+        } else if (ed_tab == ETAdd && n > 0) {
+            // (the next / last letter that has items)
+            char nm[64] = "";
+            if (!play::edit_catalogue_name(ed_row < 0 ? 0 : ed_row, nm, sizeof nm)) nm[0] = 'A';
+            int c = toupper(static_cast<unsigned char>(nm[0]));
+            if (c < 'A' || c > 'Z') c = dir > 0 ? 'A' - 1 : 'Z' + 1;
+            for (int k = 0; k < 26; ++k) {
+                c += dir;
+                if (c < 'A' || c > 'Z') break;
+                const int at = play::edit_catalogue_find(static_cast<char>(c));
+                if (at >= 0 && at != ed_row) {
+                    ed_row = at;
+                    ed_top = at;
+                    break;
+                }
+            }
+        } else if (n > 0) {
+            // (Spells, Effects: a page on)
+            ed_row += dir * (kEdRows - 1);
+            if (ed_row < 0) ed_row = 0;
+            if (ed_row >= n) ed_row = n - 1;
+        }
+        break;
+    }
+    case BA:
+        if (ed_row < 0) {
+            if (ed_act == 0) {
+                play::edit_set_limits(!play::edit_game_limits());
+                ed_say(play::edit_game_limits() ? "Limits: the game's own (Modify's bounds, its last level)."
+                                                : "Limits: none - each value up to what its place in the save holds.",
+                       !play::edit_game_limits());
+            } else {
+                // (Undo All: the party put back as the page found it, and a new session from there)
+                const bool game = play::edit_game_limits();
+                play::edit_end(false);
+                if (!play::edit_begin()) {
+                    ed_open = false;
+                    show_notice("Character Editor", "The party was put back, but the editor couldn't open again.");
+                    break;
+                }
+                play::edit_set_limits(game);
+                if (ed_m >= play::edit_members()) ed_m = 0;
+                if (ed_tab == ETAdd) ed_cat = play::edit_catalogue(ed_magic);
+                ed_say("Undo All: the party as it was when the editor opened.");
+            }
+            break;
+        }
+        if (n <= 0) break;
+        switch (ed_tab) {
+        case ETStats: {
+            if (ed_row == 0) {
+                ed_kb_begin(-2);
+                break;
+            }
+            play::EditField f{};
+            if (!play::edit_field(ed_m, ed_row - 1, f)) break;
+            if (f.kind == play::EditKind::Choice) {
+                // (a choice: its next word, round to the first)
+                if (!play::edit_step(ed_m, ed_row - 1, 1)) play::edit_set(ed_m, ed_row - 1, f.lo);
+                if (play::edit_field(ed_m, ed_row - 1, f)) {
+                    snprintf(line, sizeof line, "%s: %s.", f.label, f.shown);
+                    ed_say(line);
+                }
+            } else ed_kb_begin(ed_row - 1);
+            break;
+        }
+        case ETItems: {
+            play::EditItem it{};
+            const bool had = play::edit_item(ed_m, ed_row, it);
+            if (play::edit_item_act(ed_m, ed_row, kEdAct[ed_act], why, sizeof why)) {
+                play::EditItem now{};
+                const bool still = play::edit_item(ed_m, ed_row, now) && strcmp(now.name, it.name) == 0;
+                switch (kEdAct[ed_act]) {
+                case play::ItemAct::Ready: snprintf(line, sizeof line, "%s %s.", it.name, still && now.readied ? "readied" : "put away"); break;
+                case play::ItemAct::Remove: snprintf(line, sizeof line, "%s taken away.", it.name); break;
+                case play::ItemAct::Identify: snprintf(line, sizeof line, "Identified: %s.", still ? now.name : it.name); break;
+                case play::ItemAct::Uncurse: snprintf(line, sizeof line, "%s: no longer cursed.", it.name); break;
+                default: snprintf(line, sizeof line, "%s: %d.", it.name, still ? now.count : 0); break;
+                }
+                ed_say(line);
+            } else {
+                snprintf(line, sizeof line, "%s", why[0] ? why : had ? "That can't be done to it." : "No such item.");
+                ed_say(line, true);
+            }
+            break;
+        }
+        case ETAdd: {
+            char nm[64] = "", who[24] = "";
+            play::edit_catalogue_name(ed_row, nm, sizeof nm);
+            play::edit_member_name(ed_m, who, sizeof who);
+            if (play::edit_catalogue_add(ed_m, ed_row, why, sizeof why)) snprintf(line, sizeof line, "%s given to %s.", nm, who);
+            else snprintf(line, sizeof line, "%s", why[0] ? why : "It couldn't be given.");
+            ed_say(line, why[0] != 0);
+            break;
+        }
+        case ETSpells: {
+            char nm[64] = "";
+            play::edit_spell_name(ed_m, false, ed_row, nm, sizeof nm);
+            if (play::edit_spell_learn(ed_m, ed_row)) snprintf(line, sizeof line, "%s learnt: it is in the spell book now.", nm);
+            else snprintf(line, sizeof line, "%s couldn't be learnt.", nm);
+            ed_say(line, line[strlen(line) - 1] == '.' && strstr(line, "couldn't") != nullptr);
+            break;
+        }
+        default: {
+            char nm[64] = "";
+            play::edit_effect_name(ed_m, ed_row, nm, sizeof nm);
+            if (play::edit_effect_remove(ed_m, ed_row)) snprintf(line, sizeof line, "%s taken off.", nm);
+            else snprintf(line, sizeof line, "%s couldn't be taken off.", nm);
+            ed_say(line, strstr(line, "couldn't") != nullptr);
+            break;
+        }
+        }
+        if (ed_row >= ed_count()) ed_row = ed_count() > 0 ? ed_count() - 1 : 0;
+        break;
+    case BB: editor_end(false); break;                  // (back to the Cheats page; the changes kept)
+    case BStart: editor_end(true); break;
+    default: break;
+    }
+}
+
 void menu_press(int b)
 {
     if (help_open || device_open) {
@@ -3055,6 +3577,7 @@ void menu_press(int b)
         case MMerchant: cheat_go(1); break;
         case MSanctuary: cheat_go(2); break;
         case MTrainer: cheat_go(3); break;
+        case MEditor: editor_begin(); break;
         case MRescan:
             if (playing) leave_game();          // (in a game: leaves it first - the CYD's)
             menu_open = false;
@@ -3732,6 +4255,10 @@ void press(int b)
         jlist_press(b);
         return;
     }
+    if (ed_open) {
+        editor_press(b);
+        return;
+    }
     if (quick_open) {
         quick_press(b);
         return;
@@ -4020,6 +4547,74 @@ void touch_tap(int cx, int cy)
         }
         return;
     }
+    if (ed_open) {
+        // (every tap a button the page takes: the member's arrows, Limits / Undo All, a tab, a row, an action)
+        if (ed_kb != -1) {
+            for (size_t i = 0; i < keys.size(); ++i) {
+                const Key& k = keys[i];
+                if (cx >= k.col * 8 && cx < (k.col + k.w) * 8 && cy >= k.row * 8 - 4 && cy < k.row * 8 + 12) {
+                    key_sel = static_cast<int>(i);
+                    press(BA);
+                    return;
+                }
+            }
+            if (!in_page) press(BX);        // (outside the page: Cancel)
+            return;
+        }
+        if (!in_page) {
+            press(BB);
+            return;
+        }
+        if (cy < 17) {
+            if (cx < 110) press(BL1);
+            else if (cx >= 210) press(BR1);
+            return;
+        }
+        if (cy < 30) {
+            ed_row = -1;
+            ed_act = cx < 190 ? 0 : 1;
+            press(BA);
+            return;
+        }
+        if (cy < 44) {
+            int x = 16;
+            for (int i = 0; i < kEdTabs; ++i) {
+                const int w = static_cast<int>(strlen(kEdTab[i])) * 8;
+                if (cx >= x - 4 && cx < x + w + 4) {
+                    ed_tab_go(i);
+                    return;
+                }
+                x += w + 8;
+            }
+            return;
+        }
+        if (cy >= 140) return;
+        const int line = (cy - 46) / 11;
+        if (ed_tab == ETItems && line == kEdRows - 1) {
+            int ax = 16;
+            for (int i = 0; i < kEdActs; ++i) {
+                const int w = static_cast<int>(strlen(kEdActName[i])) * 8;
+                if (cx >= ax - 6 && cx < ax + w + 6 && ed_count() > 0) {
+                    ed_act = i;
+                    if (ed_row < 0) ed_row = 0;
+                    press(BA);
+                    return;
+                }
+                ax += w + 16;
+            }
+            return;
+        }
+        if (ed_tab == ETAdd && line == 0) {
+            press(BX);                      // (Add Item's first line: Magic / All)
+            return;
+        }
+        const int i = ed_top + line - (ed_tab == ETAdd ? 1 : 0);
+        if (line < 0 || i < 0 || i >= ed_count()) return;
+        ed_row = i;
+        if (ed_tab == ETStats && i > 0 && cx >= 160) press(cx < 232 ? BLeft : BRight);    // (the value's - / +)
+        else press(BA);
+        return;
+    }
     if (quick_open) {
         if (!in_page) {
             press(BB);
@@ -4092,6 +4687,11 @@ void touch_swipe(int dx, int dy)
     if (notice.open || prompt_open || screen == Screen::Scan) return;
     if (jlist_open) {
         if (!across) presses(dy < 0 ? BDown : BUp, ady / 8 > 0 ? ady / 8 : 1);
+        return;
+    }
+    if (ed_open && ed_kb == -1) {
+        if (across) press(dx < 0 ? BR1 : BL1);
+        else presses(dy < 0 ? BDown : BUp, ady / 11 > 0 ? ady / 11 : 1);
         return;
     }
     if (quick_open) {
@@ -4595,6 +5195,7 @@ void script_tick(Uint32 now)
     } else if (t.compare(0, 5, "type:") == 0) {
         for (const char* p = t.c_str() + 5; *p; ++p) {
             if (prompt_open) prompt_key(*p);
+            else if (ed_kb != -1) ed_kb_key(*p == '_' ? ' ' : *p);
             else if (playing) play::input_key(*p == '_' ? ' ' : *p, cv);
         }
     } else if (t.compare(0, 8, "journal:") == 0 && t.size() > 10 && playing) {
@@ -4865,7 +5466,7 @@ int main(int argc, char** argv)
         if (playing) {
             sync_palette(false);
             const play::Input in = play::input();
-            if (in != keys_for && !prompt_open) keys_build(in);
+            if (in != keys_for && !prompt_open && ed_kb == -1) keys_build(in);
             int y0, y1;
             play::take_dirty(y0, y1);       // (every frame shows the whole canvas)
         }
