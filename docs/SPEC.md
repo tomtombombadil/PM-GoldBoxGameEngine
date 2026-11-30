@@ -20,7 +20,7 @@ end presents. This port:
 | `plat::now_ms`, `log`, `random_seed` | SDL's clock, stdout (the launch script keeps it in `log.txt`), the time |
 | `plat::open / exists / remove / rename / mkdir` | stdio under `games/`, names matched ignoring case |
 | `plat::free_heap / largest_block`, `memlog::` | "can't tell" / plenty - no memory limits here |
-| `plat::vga_screen` | true: VGA games in 256 colours |
+| `plat::vga_screen` | true: VGA games in 256 colours (Darkness, Treasures, the Dark Queen, and Gateway in its VGA mode since 0.42.0 - engine 0.254.0) |
 | `audio_play / stop / hold ...` | an SDL audio device pulling from the engine's filler |
 | a front end: `play::open / tick / act / nav / tap / input_key ...` | `src/main.cpp` |
 

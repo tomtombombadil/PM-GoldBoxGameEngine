@@ -3,6 +3,19 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.42.0] - 2026-11-30
+
+Built on the CYD engine 0.254.0.
+
+- **Gateway in VGA** (the engine's VGA mode for Gateway, Tom: "finish it"): Gateway now draws in 256 colours on
+  every handheld and the app - each picture's own colours 16-31, the wilderness water flowing - as the original
+  with VGA chosen. Nothing new to set: the port's screen is already 256 colours (`plat::vga_screen()`).
+- A fight's colour swap is put back over the palette whenever the engine rewrites it (`fight_colours_apply` in
+  sync_palette) - Gateway's VGA mode rewrites colours 0 - 31 as each block is drawn, which would have undone a
+  fight's colour 8; the Dark Queen's 16-colour registers are no longer reset to EGA when a fight's colours change.
+- Checked on the PC port with Tom's Steam Gateway at 1280 x 720: the tavern's picture and the start's 3D view in
+  VGA colours; the smoke test.
+
 ## [0.41.0] - 2026-11-30
 
 Built on the CYD engine 0.253.0.

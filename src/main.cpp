@@ -416,24 +416,35 @@ void show_flash(int index, int colour)
     if (colour >= 0) video::set_palette(index, pic::kEga[colour]);
 }
 
+// (a fight's colours over the palette: again whenever the engine's palette
+// is written - Gateway's VGA mode rewrites 0 - 31 as each block is drawn)
+void fight_colours_apply()
+{
+    if (fight_colours == 1) {
+        video::set_palette(0, pic::kEga[8]);
+        video::set_palette(8, pic::kEga[0]);
+    } else if (fight_colours == 2) {
+        video::set_palette(8, pic::kEga[0]);
+    } else if (fight_colours == 3) {
+        video::set_palette(8, pic::kEga[1]);
+    }
+}
+
 void sync_palette(bool all)
 {
     const pic::Rgb* p = nullptr;
-    if (play::palette(&p, all))
+    const bool wrote = play::palette(&p, all);
+    if (wrote)
         for (int i = 0; i < 256; ++i) video::set_palette(i, p[i]);
     // A fight swaps colours 0 and 8 (the field's black shows dark grey);
     // Gateway's shows 8 black, under water blue
     if (play::fight_colours() != fight_colours) {
         fight_colours = play::fight_colours();
         video::set_ega_palette();
-        if (fight_colours == 1) {
-            video::set_palette(0, pic::kEga[8]);
-            video::set_palette(8, pic::kEga[0]);
-        } else if (fight_colours == 2) {
-            video::set_palette(8, pic::kEga[0]);
-        } else if (fight_colours == 3) {
-            video::set_palette(8, pic::kEga[1]);
-        }
+        if (wrote) for (int i = 0; i < 16; ++i) video::set_palette(i, p[i]);
+        fight_colours_apply();
+    } else if (wrote) {
+        fight_colours_apply();
     }
     int index = 0;
     const int colour = play::flash(index);
