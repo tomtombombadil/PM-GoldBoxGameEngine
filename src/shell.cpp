@@ -9,6 +9,7 @@
 #include <cstring>
 
 #include <atomic>
+#include <deque>
 #include <mutex>
 #include <string>
 
@@ -28,9 +29,13 @@ bool       lay_new = false;
 int        pics[28] = {};
 int        pics_n = 0;
 
-enum : Sint32 { kButton = 1, kLayout = 2, kMenu = 3 };
+enum : Sint32 { kButton = 1, kLayout = 2, kMenu = 3, kEditor = 4 };
 
 void (*menu_fn)(int, int, int) = nullptr;
+void (*editor_fn)(int, int, const char*) = nullptr;
+// The editor's texts, in the order their events were pushed (any thread writes, the game's thread takes)
+std::mutex              ed_mu;
+std::deque<std::string> ed_texts;
 
 void push(Sint32 code, intptr_t a, intptr_t b)
 {
@@ -86,6 +91,18 @@ bool take(const SDL_Event& e, void (*press)(int, bool))
         if (menu_fn)
             menu_fn(static_cast<int>(reinterpret_cast<intptr_t>(e.user.data1)), static_cast<int>(packed >> 16),
                     static_cast<int16_t>(packed & 0xFFFF));
+    } else if (e.user.code == kEditor) {
+        std::string t;
+        {
+            std::lock_guard<std::mutex> g(ed_mu);
+            if (!ed_texts.empty()) {
+                t = ed_texts.front();
+                ed_texts.pop_front();
+            }
+        }
+        if (editor_fn)
+            editor_fn(static_cast<int>(reinterpret_cast<intptr_t>(e.user.data1)),
+                      static_cast<int>(reinterpret_cast<intptr_t>(e.user.data2)), t.c_str());
     } else if (e.user.code == kLayout) {
         int v[9], p[28], pn;
         {
@@ -114,6 +131,7 @@ void state(State s)
 void companion() { call("onShellCompanion", "()V", 0, false); }
 
 void set_menu(void (*fn)(int, int, int)) { menu_fn = fn; }
+void set_editor(void (*fn)(int, int, const char*)) { editor_fn = fn; }
 
 void pad_style(int size, int alpha)
 {
@@ -235,6 +253,25 @@ JNIEXPORT void JNICALL Java_io_github_tomtombombadil_goldbox_GoldBoxActivity_nat
     shell::push(shell::kMenu, op, (static_cast<intptr_t>(index) << 16) | (static_cast<intptr_t>(value) & 0xFFFF));
 }
 
+// The Character Editor page's taps (main.cpp's android_editor_op): an op, a number, a text (null: "")
+JNIEXPORT void JNICALL Java_io_github_tomtombombadil_goldbox_GoldBoxActivity_nativeEditor(JNIEnv* env, jclass, jint op,
+                                                                                         jint arg, jstring text)
+{
+    if (!shell::ev_type.load()) return;
+    std::string t;
+    if (text) {
+        if (const char* c = env->GetStringUTFChars(text, nullptr)) {
+            t = c;
+            env->ReleaseStringUTFChars(text, c);
+        }
+    }
+    {
+        std::lock_guard<std::mutex> g(shell::ed_mu);
+        shell::ed_texts.push_back(t);
+    }
+    shell::push(shell::kEditor, op, arg);
+}
+
 } // extern "C"
 
 #else // not Android: nothing
@@ -247,6 +284,7 @@ bool take(const SDL_Event&, void (*)(int, bool)) { return false; }
 void state(State) {}
 void companion() {}
 void set_menu(void (*)(int, int, int)) {}
+void set_editor(void (*)(int, int, const char*)) {}
 void pad_style(int, int) {}
 void text(int, const std::string&) {}
 bool save_art(const std::string&, const uint8_t*, int, int, const std::string&) { return false; }

@@ -3,6 +3,18 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.37.0] - 2026-11-30
+
+Built on the CYD engine 0.248.0.
+
+- **The Character Editor on Android** (the app's own page, app 0.27.0): Cheats - Character Editor now on the Android
+  menu too, its page drawn by the app in Android's views. The front end says what the editor holds on the app's
+  channel 6 (`android_editor_text`: the members, the limits, the tab, the chosen row, the message, the typing box, the
+  tab's rows - a Choice field with its words from the engine's new `edit_choice_word`), and the app's taps come back
+  through a new JNI call, `nativeEditor(op, arg, text)` (`shell::set_editor` - a text for typed values up to
+  2,147,483,647 and the name), each done as the handhelds' page's buttons do it (`android_editor_op`): the same words
+  and checks. A controller still drives the page as on a handheld. The handhelds are unchanged.
+
 ## [0.36.0] - 2026-11-29
 
 Built on the CYD engine 0.247.0.

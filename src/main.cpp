@@ -969,10 +969,8 @@ void menu_build()
     case Page::Cheats:
         if (playing)
             for (MenuItem m : {MHealer, MMerchant, MSanctuary, MTrainer}) add(m);
-#ifndef __ANDROID__
-        // (the Character Editor: the handhelds' page - the Android app's is its own chat's to build, Tom 2026-11-29)
+        // (the Character Editor: the handhelds' page, or the Android app's own over it - Tom, 2026-11-30)
         if (playing) add(MEditor);
-#endif
         add(MMaxHp);
         add(MNoRace);
         break;
@@ -3522,6 +3520,160 @@ void editor_press(int b)
     }
 }
 
+// The Android app's Character Editor page (Tom, 2026-11-30): the editor's state as text (channel 6, "" closed) and its
+// taps as ops - each done as the handhelds' page's own buttons do it, so its words and checks are the same
+std::string android_editor_text()
+{
+    if (!ed_open) return "";
+    std::string t = "editor\n";
+    auto clean = [](const char* v) {
+        std::string o;
+        for (const char* p = v; *p; ++p) o += *p == '\n' || *p == '\t' ? ' ' : *p;
+        return o;
+    };
+    char nm[64];
+    const int members = play::edit_members();
+    std::string names;
+    for (int m = 0; m < members; ++m) {
+        if (!play::edit_member_name(m, nm, sizeof nm)) nm[0] = 0;
+        names += (m ? "\x1f" : "") + clean(nm);
+    }
+    t += "who\t" + std::to_string(ed_m) + "\t" + std::to_string(members) + "\t" + names + "\n";
+    t += std::string("limits\t") + (play::edit_game_limits() ? "1" : "0") + "\n";
+    t += "tab\t" + std::to_string(ed_tab) + "\n";
+    t += "row\t" + std::to_string(ed_row) + "\t" + std::to_string(ed_act) + "\n";
+    t += std::string("magic\t") + (ed_magic ? "1" : "0") + "\n";
+    t += std::string("msg\t") + (ed_msg[0] && ed_bad ? "1" : "0") + "\t" + clean(ed_msg) + "\n";
+    t += "kb\t" + std::to_string(ed_kb) + "\t" + clean(ed_text.c_str()) + "\n";
+    const int n = ed_count();
+    char line[96];
+    switch (ed_tab) {
+    case ETStats:
+        for (int f = 0; f + 1 < n; ++f) {
+            play::EditField e{};
+            if (!play::edit_field(ed_m, f, e)) break;
+            t += "f\t" + clean(e.label) + "\t" + clean(e.shown) + "\t" + std::to_string(e.value) + "\t" + std::to_string(e.lo) +
+                 "\t" + std::to_string(e.hi) + "\t" + (e.kind == play::EditKind::Choice ? "1" : "0") + "\t" +
+                 std::to_string(e.big) + "\t";
+            if (e.kind == play::EditKind::Choice)
+                for (int32_t v = e.lo; v <= e.hi && v - e.lo < 32; ++v) {
+                    if (!play::edit_choice_word(ed_m, f, v, line, sizeof line)) line[0] = 0;
+                    t += (v > e.lo ? "\x1f" : "") + clean(line);
+                }
+            t += "\n";
+        }
+        break;
+    case ETItems:
+        for (int k = 0; k < n; ++k) {
+            play::EditItem it{};
+            if (!play::edit_item(ed_m, k, it)) break;
+            t += "i\t" + clean(it.name) + "\t" + (it.readied ? "1" : "0") + "\t" + (it.cursed ? "1" : "0") + "\t" +
+                 (it.unknown ? "1" : "0") + "\t" + std::to_string(it.count) + "\n";
+        }
+        break;
+    case ETAdd:
+        for (int k = 0; k < n; ++k) {
+            if (!play::edit_catalogue_name(k, line, sizeof line)) line[0] = 0;
+            t += "c\t" + clean(line) + "\n";
+        }
+        break;
+    case ETSpells:
+        for (int k = 0; k < n; ++k) {
+            if (!play::edit_spell_name(ed_m, false, k, line, sizeof line)) line[0] = 0;
+            t += "s\t" + clean(line) + "\n";
+        }
+        break;
+    default:
+        for (int k = 0; k < n; ++k) {
+            if (!play::edit_effect_name(ed_m, k, line, sizeof line)) line[0] = 0;
+            t += "e\t" + clean(line) + "\n";
+        }
+        break;
+    }
+    return t;
+}
+
+// The page's ops: 0 close (the changes kept: back to the Cheats page), 1 member arg, 2 tab arg, 3 a step (field arg,
+// text "-1" / "1"), 4 a value typed (field arg, text the number), 5 the name typed (text), 6 limits (arg 1 the game's),
+// 7 Undo All, 8 an item's action (arg: item * 8 + kEdAct's index), 9 Add Item's list (arg 1 magic only), 10 give
+// catalogue item arg, 11 learn spell arg, 12 take effect arg off, 13 a value to type (field arg, -2 the name: the
+// app's box shows), 14 the box cancelled
+void android_editor_op(int op, int arg, const char* text)
+{
+    if (!ed_open) return;
+    if (op != 13 && op != 4 && op != 5) {
+        ed_kb = -1;
+        keys.clear();
+    }
+    switch (op) {
+    case 0: editor_end(false); break;
+    case 1:
+        if (arg >= 0 && arg < play::edit_members()) {
+            ed_m = arg;
+            ed_row = 0;
+            ed_msg[0] = 0;
+        }
+        break;
+    case 2:
+        if (arg >= 0 && arg < kEdTabs) ed_tab_go(arg);
+        break;
+    case 3:
+        ed_tab = ETStats;
+        ed_row = arg + 1;
+        editor_press(atoi(text) < 0 ? BLeft : BRight);
+        break;
+    case 4:
+    case 5:
+        if (op == 4 && (arg < 0 || arg >= play::edit_fields(ed_m))) break;
+        ed_kb = op == 5 ? -2 : arg;
+        ed_text = text;
+        if (op == 5 && ed_text.size() > 15) ed_text.resize(15);
+        ed_kb_key('\n');
+        break;
+    case 6:
+        if ((arg != 0) != play::edit_game_limits()) {
+            ed_row = -1;
+            ed_act = 0;
+            editor_press(BA);
+            ed_row = 0;
+        }
+        break;
+    case 7:
+        ed_row = -1;
+        ed_act = 1;
+        editor_press(BA);
+        ed_row = 0;
+        ed_act = 0;
+        break;
+    case 8:
+        if (ed_tab == ETItems && arg >= 0 && arg % 8 < kEdActs) {
+            ed_row = arg / 8;
+            ed_act = arg % 8;
+            editor_press(BA);
+        }
+        break;
+    case 9:
+        if ((arg != 0) != ed_magic) {
+            ed_tab = ETAdd;
+            editor_press(BX);
+        }
+        break;
+    case 10:
+    case 11:
+    case 12:
+        if (ed_tab == (op == 10 ? ETAdd : op == 11 ? ETSpells : ETEffects) && arg >= 0 && arg < ed_count()) {
+            ed_row = arg;
+            editor_press(BA);
+        }
+        break;
+    case 13:
+        if (arg == -2) ed_kb_begin(-2);
+        else if (arg >= 0 && arg < play::edit_fields(ed_m)) ed_kb_begin(arg);
+        break;
+    default: break;          // (14: the box cancelled - done above)
+    }
+}
+
 void menu_press(int b)
 {
     if (help_open || device_open) {
@@ -4230,6 +4382,7 @@ void android_ui_tick()
     shell::text(shell::ChNotice, android_notice_text());
     shell::text(shell::ChChooser, android_chooser_text());
     shell::text(shell::ChScan, android_scan_text());
+    shell::text(shell::ChEditor, android_editor_text());
     shell::pad_style(cfg.pad_size % 4, 100);
 }
 
@@ -5360,6 +5513,7 @@ int main(int argc, char** argv)
     shell::begin();
     const Uint32 t_sdl = SDL_GetTicks();     // (the start's times, in the log: where a slow start goes)
     shell::set_menu(android_op);
+    shell::set_editor(android_editor_op);
 #ifdef __ANDROID__
     plat::log("[port] Gold Box Game Engine for Android: app %s, front end %s, engine %s; games in %s\n", PM_VERSION,
               PM_FRONT_VERSION, CYD_VERSION, pm::games_root().c_str());

@@ -44,14 +44,19 @@ void companion();
 // line i by value (-1 / +1), 3 back a page, 4 set line i to value (a level)
 enum MenuOp : int { MenuClose = 0, MenuChoose = 1, MenuChange = 2, MenuBack = 3, MenuSet = 4 };
 void set_menu(void (*fn)(int op, int index, int value));
+// The app's Character Editor page (Tom, 2026-11-30): its taps come here as ops for `fn` (main.cpp's android_editor_op) -
+// an op, a number and a text (a typed value or a name: more than the menu's 16 bits)
+void set_editor(void (*fn)(int op, int arg, const char* text));
 // Controls - Button Size (0 - 3) and Button Opacity (20 - 100 %) for the app's pad (sent when changed)
 void pad_style(int size, int alpha);
 // What the port's own screens show, as text for the app (each sent only when
 // it changed): 0 the drawer's page (the menu, Device Info, the Button Guide,
 // the journal list, Quick Actions), 1 a notice / message, 2 the game chooser,
 // 3 the scan's page - main.cpp's android_* say each one's lines
-// 4 the Companion's pictures' rows in use (the app lays them out), 5 an open journal entry (the app shows it)
-enum Channel : int { ChDrawer = 0, ChNotice = 1, ChChooser = 2, ChScan = 3, ChCompanion = 4, ChJournal = 5, ChCount = 6 };
+// 4 the Companion's pictures' rows in use (the app lays them out), 5 an open journal entry (the app shows it),
+// 6 the Character Editor's page (main.cpp's android_editor_text; "" closed)
+enum Channel : int { ChDrawer = 0, ChNotice = 1, ChChooser = 2, ChScan = 3, ChCompanion = 4, ChJournal = 5, ChEditor = 6,
+                     ChCount = 7 };
 void text(int channel, const std::string& t);
 
 // The app's picture of a game (the scan's step): the box art's JPEG decoded
