@@ -3,6 +3,14 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.36.0] - 2026-11-29
+
+Built on the CYD engine 0.247.0.
+
+- **The cluebook keys of Secret of the Silver Blades, Curse of the Azure Bonds and Gateway to the Savage Frontier** -
+  every game's Steam cluebook keyed (the GOG cluebooks are the same scans, but GOG Secret's and GOG Gateway's, which
+  have no text); CLUEMAPS.TXT's stamp 12, made again once.
+
 ## [0.35.0] - 2026-11-29
 
 Built on the CYD engine 0.246.0.
