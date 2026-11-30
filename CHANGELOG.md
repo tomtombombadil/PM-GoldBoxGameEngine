@@ -3,6 +3,23 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.43.0] - 2026-11-30
+
+Built on the CYD engine 0.257.0.
+
+- **Champions' Flying Citadel in the Cluebook Maps** (engine 0.257.0; Tom, 2026-11-30: "Game's places"): the cluebook's
+  page of separate drawings put together at the game's places - the hall and the Main Tower, the Western / Eastern
+  Towers, the tower levels' boxes, the Wind Captain's Chamber, the Second Citadel's 2nd Sublevel, 1st Sublevel, Bottom
+  Sublevel and Courtyard - one picture, the party's arrow on it, each part's name; its Map Markers by part.
+  CLUEMAPS.TXT's stamp 14: a list made before is made again at the next start.
+- **Two new cheats** on the Cheats page (engine 0.256.0, the CYD's): **Auto-Identify** (items the party takes, buys or
+  is given come identified) and **Weak Enemies** (every foe at 1 hit point); off by default and under Original Games
+  (settings.cfg `auto_identify`, `weak_enemies`). The engine's 0.255.0 came with the pin: the Crystal Ball's party card
+  with an experience bar, two Game Fixes (Paladin's 15th Level - Secret; Paladin's Spells Past 18th - the Dark Queen).
+- Checked on the PC port (Steam Champions, saves made at the Citadel by the engine's test program): the Load list's
+  Crystal Ball shows the put-together picture, the arrow on the tower box, the Bottom Sublevel, the Courtyard; the
+  smoke test.
+
 ## [0.42.0] - 2026-11-30
 
 Built on the CYD engine 0.254.0.

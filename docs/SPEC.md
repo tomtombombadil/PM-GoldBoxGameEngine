@@ -386,7 +386,8 @@ on screen the overlay is 320 again.
     help from the engine's `rules::adnd_info` / `fix_info`.
   - **Cheats**: Healer, Merchant, Sanctuary, Trainer (`play::cheat_open` -
     the game's own screens; only at the exploring menu, else a message says
-    so), Max Hit Points, Disable Race Level Limits (v0.12.9: no race stops a class's levels). Always there (no switch).
+    so), Max Hit Points, Disable Race Level Limits (v0.12.9: no race stops a class's levels), Auto-Identify and Weak
+    Enemies (v0.43.0, engine 0.256.0). Always there (no switch).
   - **Character Editor** (v0.35.0; Tom, 2026-11-29 - the CYD's editor, engine 0.243.0+: `play::edit_*`, the brief
     cyd/docs/character_editor.md): the Cheats page's line "Character Editor (Save First)", in a game, opened only
     where the other cheats open (`play::edit_ready`, else a notice). One page over the game (`draw_editor`,

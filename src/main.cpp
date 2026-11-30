@@ -843,7 +843,7 @@ enum MenuItem : uint8_t {
     MRule,                                  // AD&D 1E Rules (arg: rules::adnd_info's row)
     MFixGame,                               // Game Fixes (arg: games::Game; 0 Every Game)
     MFix,                                   // a game's fixes (arg: rules::Fix)
-    MHealer, MMerchant, MSanctuary, MTrainer, MEditor, MMaxHp, MNoRace,   // Cheats (MEditor: the Character Editor)
+    MHealer, MMerchant, MSanctuary, MTrainer, MEditor, MMaxHp, MNoRace, MAutoId, MWeak,   // Cheats (MEditor: the Character Editor)
     MQuickOn, MQuick,                       // Quick Actions
     MControls, MPadMoves, MSwap, MTouchPad, MPadSize, MPadAlpha,   // Controls (the last three: a touch screen's)
     MRescan, MClean, MDevice, MUpdate, MSendLogs, MReplyAddr, MFolder, MAbout, MChangeLog,   // System (MFolder, MAbout, MChangeLog: Android's)
@@ -1048,6 +1048,8 @@ void menu_build()
         if (playing) add(MEditor);
         add(MMaxHp);
         add(MNoRace);
+        add(MAutoId);
+        add(MWeak);
         break;
     case Page::Controls:
         add(MControls);
@@ -1190,6 +1192,8 @@ void menu_label(const MItem& it, char* out, size_t cap)
     case MFolder: snprintf(out, cap, "Games Folder..."); break;
     case MMaxHp: snprintf(out, cap, "Max Hit Points: %s", cfg.max_hp ? "On" : "Off"); break;
     case MNoRace: snprintf(out, cap, "Disable Race Level Limits: %s", cfg.no_race_limits ? "On" : "Off"); break;
+    case MAutoId: snprintf(out, cap, "Auto-Identify: %s", cfg.auto_identify ? "On" : "Off"); break;
+    case MWeak: snprintf(out, cap, "Weak Enemies: %s", cfg.weak_enemies ? "On" : "Off"); break;
     case MClueMaps: snprintf(out, cap, "Cluebook Maps: %s", cfg.clue_maps ? "On" : "Off"); break;
     case MClueDark: snprintf(out, cap, "Cluebook Map Colors: %s", cfg.clue_dark ? "Dark" : "As Printed"); break;
     case MRescan: snprintf(out, cap, "Rescan Game Files"); break;
@@ -1330,6 +1334,12 @@ const char* menu_help(const MItem& it)
     case MNoRace:
         return "No race stops a class's levels: an elf fighter trains past 7, a new character starts at the levels its "
                "experience gives. Each game's own last level stays. A cheat: off unless you turn it on.";
+    case MAutoId:
+        return "Items the party takes, buys or is given come identified, their full names shown, and join a "
+               "known pile of the same. What is already carried stays as it is. A cheat: off unless you turn it on.";
+    case MWeak:
+        return "Every foe in a fight has 1 hit point, so a blow that lands fells it; experience and treasure as "
+               "the game gives. Your party and its allies are left alone. A cheat: off unless you turn it on.";
     case MClueDark:
         return "Dark: a cluebook map printed on white paper is shown light on dark, as the game's screens are. "
                "As Printed: as the book has it.";
@@ -2307,6 +2317,8 @@ void apply_options()
     o.add_info = !(off & kOffAddInfo);
     o.max_hp = cfg.max_hp;
     o.no_race_limits = cfg.no_race_limits;
+    o.auto_identify = cfg.auto_identify;
+    o.weak_enemies = cfg.weak_enemies;
     o.font = cfg.font;
     play::set_options(o);
 }
@@ -3098,12 +3110,16 @@ void toggle_original()
         cfg.saved_fixes_off = cfg.fixes_off;
         cfg.saved_max_hp = cfg.max_hp;
         cfg.saved_no_race_limits = cfg.no_race_limits;
+        cfg.saved_auto_identify = cfg.auto_identify;
+        cfg.saved_weak_enemies = cfg.weak_enemies;
         cfg.saved_font = cfg.font;
         cfg.comforts_off = kOffSwitches;
         cfg.rules_off = rules::kAdndAll;
         cfg.fixes_off = ~0ull;
         cfg.max_hp = false;
         cfg.no_race_limits = false;
+        cfg.auto_identify = false;
+        cfg.weak_enemies = false;
         cfg.font = 0;
         cfg.original = true;
     } else {
@@ -3112,6 +3128,8 @@ void toggle_original()
         cfg.fixes_off = cfg.saved_fixes_off;
         cfg.max_hp = cfg.saved_max_hp;
         cfg.no_race_limits = cfg.saved_no_race_limits;
+        cfg.auto_identify = cfg.saved_auto_identify;
+        cfg.weak_enemies = cfg.saved_weak_enemies;
         cfg.font = cfg.saved_font;
         cfg.original = false;
     }
@@ -3663,6 +3681,14 @@ void menu_change(int step)
         break;
     case MNoRace:
         cfg.no_race_limits = !cfg.no_race_limits;
+        if (playing) apply_options();
+        break;
+    case MAutoId:
+        cfg.auto_identify = !cfg.auto_identify;
+        if (playing) apply_options();
+        break;
+    case MWeak:
+        cfg.weak_enemies = !cfg.weak_enemies;
         if (playing) apply_options();
         break;
     case MClueMaps: cfg.clue_maps = !cfg.clue_maps; break;
