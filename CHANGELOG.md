@@ -3,6 +3,21 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.43.1] - 2026-11-30
+
+Built on the CYD engine 0.257.1.
+
+- **The Character Editor's Most Hit Points limit** (engine 0.257.1; Tom, 2026-11-30: "my 5th level fighter with an 18
+  constitution was limited to 54 hit points, when it should be (10+4)*5 = 70"): with game limits on, Most Hit Points
+  now goes up to every hit die at its highest - each level the member holds with its Constitution bonus. It had used
+  Modify Character's bound for a new character, which counts the Constitution bonus once. Checked in the engine's
+  test program on each game's save: PoolRad's 5th-level fighter with Constitution 18 - 70 (a higher number held to
+  70), Curse's 5th-level paladin with 17 - 65, the Dark Queen's 9th-level knight with 18 - 140.
+- **Ring of Protection in PoolRad**: no change. It adds to a magic shield and to ordinary armour; over magic armour it
+  adds nothing to AC - the original does the same (seen in DOSBox: banded mail +1, shield +2 and the ring +3 give
+  AC -3 in both), as the Dungeon Masters Guide says (p.130). Whether it should stack anyway is a question for Tom
+  (TODO).
+
 ## [0.43.0] - 2026-11-30
 
 Built on the CYD engine 0.257.0.

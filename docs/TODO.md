@@ -7,6 +7,11 @@ a finished one moves to Done.
 - [ ] **Developer Mode (0.41.0)** on a handheld: System › Device Info, press Select seven times, then System ›
       Developer - Developer Mode on (in a game, exploring), Jump to Map, Jump Here, a save (it should refuse),
       Developer Mode off (the game as it was).
+- [ ] **Ring of Protection over magic armour** (Tom, 2026-11-30: "Its bonuses should stack with magic armor and magic
+      shield"): it adds with a magic shield and with ordinary armour; over MAGIC armour PoolRad's original gives
+      nothing to AC (seen in DOSBox, v0.43.1), as DMG p.130 says ("does not add to armor value if magical armor is
+      worn, although it does add to saving throw die rolls"). Stacking it there too would be a change from the
+      original and the book: an Enhancement switch in the engine (off by default, every game) - or keep it as it is?
 - [ ] The Android app (APK-GoldBoxGameEngine) on your phone: the folder screen (default folder, then Choose
       Folder on one of your own), a game copied in over USB, the scan, then play by touch alone (On-Screen
       Buttons Auto), then with a Bluetooth controller (the buttons go away; a touch brings them back).
@@ -351,6 +356,9 @@ a finished one moves to Done.
       land, move the pin and bring `src/panel.*` along.
 
 ## Done
+- [x] v0.43.1 (Tom, 2026-11-30) **Character Editor: Most Hit Points' game limit** - Modify's new-character bound
+      (Constitution once: 54 for a 5th-level fighter with 18) replaced by every level's die at its highest (70);
+      engine 0.257.1, the engine's test program on every game's save A.
 - [x] (Tom, 2026-11-27: done) v0.13.0 **Tom: Clean Up Game Files** (Start menu, beside Rescan): run it on a handheld with GOG and Steam
       folders, then play a game of each; the report is games/_CYD/CLEANUP.TXT (also sent by Send Logs).
 - [x] Handhelds' Picture: Tom, 2026-11-23 - the Crystal Ball choices are Android's; the handhelds' three back (v0.12.20).
