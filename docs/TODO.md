@@ -72,7 +72,7 @@ a finished one moves to Done.
 - [ ] Tom, v0.12.1 on the RG40XX V (Knulli): does Quit come back to EmulationStation now? If it hangs again, Send Logs
       after the next start (the log's last lines say what the launch script did). Also the new menus: anything hard to
       find or read?
-- [ ] v0.34.0 **The Character Editor** on a handheld: Start - Cheats - Character Editor (Save First), at the
+- [ ] v0.35.0 **The Character Editor** on a handheld: Start - Cheats - Character Editor (Save First), at the
       exploring menu. Try L1 / R1 (member), L2 / R2 (tab), Left / Right on a stat, A on Experience (type a number,
       Y done), Add Item (X: Magic / All, Left / Right by letter), Items (Ready), then Back, Save, quit and load - are
       the changes there? Anything awkward on the buttons? (Checked here by script in Curse at 640 x 480 and 1280 x
@@ -335,7 +335,7 @@ a finished one moves to Done.
       app updates ports) and a word with them about Send Logs (a port
       that uploads logs) - ask in the testing thread; (5) the PR itself
       from Tom's fork of PortsMaster/PortMaster-New, branch `goldbox`.
-- [ ] Keep the `cyd` pin current (built on CYD 0.245.0). Tom, 2026-11-14:
+- [ ] Keep the `cyd` pin current (built on CYD 0.246.0). Tom, 2026-11-14:
       Crystal Ball map / party-info changes are in work in the CYD (small
       boards first; the party-info layout may be rearranged) - when they
       land, move the pin and bring `src/panel.*` along.
@@ -646,6 +646,6 @@ a finished one moves to Done.
       picture, the divider and the party each time (shots looked at). Left as is: after the Inn's camp the original's
       place line says "CAMPING" until the town is entered again; the engine's doesn't. Tom asked whether Clean Up
       Game Files caused it: no - the engine drew every outpost so, from a fresh copy as well.
-- [x] v0.34.0: the Character Editor's page and the scan's item list (engine 0.245.0). [ ] For the Android chat: its
+- [x] v0.35.0: the Character Editor's page and the scan's item list line (engine 0.246.0). [ ] For the Android chat: its
       own editor page (the menu line is `#ifndef __ANDROID__` in main.cpp's Cheats page until then); the scan's item
       list step is the shared front end's and already runs there.

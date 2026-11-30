@@ -93,7 +93,7 @@ and maintains it; it is the primary output of the Claude Project
   as an alias is unknown as a bare word; and after pm_finish the hotkey
   helper (gptokeyb) is ended by hand in any case. The smoke test's
   PortMaster stand-in gives pm_finish as an alias.
-- **Character Editor** (Tom, 2026-11-29; v0.34.0, engine 0.245.0): the CYD's editor (`play::edit_*`; its brief
+- **Character Editor** (Tom, 2026-11-29; v0.35.0, engine 0.246.0): the CYD's editor (`play::edit_*`; its brief
   `cyd/docs/character_editor.md` - read it when the engine's calls change) as the port's own page on the Cheats page
   (`draw_editor` / `editor_press` in main.cpp, SPEC 6) - a controller's page: L1 / R1 member, L2 / R2 tab, Left /
   Right the row's - / + or action, A does it. The handhelds' only: **the Android app's page is the Android chat's**

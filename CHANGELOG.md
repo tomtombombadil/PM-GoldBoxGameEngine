@@ -3,9 +3,9 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
-## [0.34.0] - 2026-11-29
+## [0.35.0] - 2026-11-29
 
-Built on the CYD engine 0.245.0.
+Built on the CYD engine 0.246.0.
 
 - **The Character Editor** (the CYD's new cheat, on the handhelds): Start - Cheats - Character Editor (Save First),
   while the party is exploring. A member's name, stats, hit points, experience, levels, coins, age and condition;
@@ -19,11 +19,23 @@ Built on the CYD engine 0.245.0.
   loaded - the new name there; Limits None (Intelligence 20) and Undo All; at 640 x 480 and 1280 x 720; taps. The
   Dark Queen: its item list made, the page not reached by the test (its save opens on a long conversation).
   Not on the Android app yet - its own page is being built there.
-- **The scan makes each game's item list** (the editor's Add Item): "Its item list is ready." under each game
-  found; a folder found by an older version gets it once at the next start ("Preparing the item list for ...").
+- **The scan's item list line** (the editor's Add Item; made since 0.34.0): "Its item list is ready." under each game
+  found; a folder found before gets it once, quietly, at the next start - a copy without item files is marked
+  (PMPREP.TXT) so it isn't tried again at every start.
   All nine GOG games: 86 - 285 items each. GOG Secret of the Silver Blades: the engine now makes its SAVE folder
   as the original does and moves its saves into it (they load as before).
-- From the engine's other sessions (0.243.0 - 0.245.0): Pools of Darkness's saves load in the original again.
+- From the engine's other sessions (0.243.0 - 0.246.0): Pools of Darkness's saves load in the original again.
+
+## [0.34.0] - 2026-11-29
+
+Built on the CYD engine 0.246.0.
+
+- **The cluebook keys of Death Knights of Krynn, Pool of Radiance and Treasures of the Savage Frontier** (the engine's
+  tables; CLUEMAPS.TXT's stamp 11 - made again once).
+- **The scan makes each game's own files** (engine 0.245.0's `play::prepare_game`: the Character Editor's item
+  catalogue, GOG Secret's SAVE folder) - a game found before gets it at the next start, quietly.
+- The Android app: a start that makes the cluebook maps again (after an update) stops at Your Games with its button,
+  as a scan does - it went straight to the game list (Tom, 2026-11-29). The handhelds' start is unchanged.
 
 ## [0.33.0] - 2026-11-29
 

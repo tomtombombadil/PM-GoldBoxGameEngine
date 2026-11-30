@@ -368,7 +368,7 @@ on screen the overlay is 320 again.
   - **Cheats**: Healer, Merchant, Sanctuary, Trainer (`play::cheat_open` -
     the game's own screens; only at the exploring menu, else a message says
     so), Max Hit Points, Disable Race Level Limits (v0.12.9: no race stops a class's levels). Always there (no switch).
-  - **Character Editor** (v0.34.0; Tom, 2026-11-29 - the CYD's editor, engine 0.243.0+: `play::edit_*`, the brief
+  - **Character Editor** (v0.35.0; Tom, 2026-11-29 - the CYD's editor, engine 0.243.0+: `play::edit_*`, the brief
     cyd/docs/character_editor.md): the Cheats page's line "Character Editor (Save First)", in a game, opened only
     where the other cheats open (`play::edit_ready`, else a notice). One page over the game (`draw_editor`,
     `editor_press`): the member's name at the top (< >), a row with Limits (Game's / None) and Undo All, five tabs -
@@ -382,8 +382,8 @@ on screen the overlay is 320 again.
     page, the changes kept (they're in the party: the next save keeps them); Start closes the menu too. The line
     above the hints says what each press did, or the game's words when it refuses. Not on Android (its page is
     the Android chat's - Tom, 2026-11-29). The item list it adds from is made by the scan (`play::prepare_game`:
-    "  Its item list is ready."; a folder scanned before v0.34.0 gets it at the next start - "Preparing the item
-    list for ..." - once: `_CYD/<folder>/PMPREP.TXT` marks it done, made or not).
+    "  Its item list is ready."; a folder scanned before gets it at the next start, quietly, once: `_CYD/<folder>/PMPREP.TXT` marks it done,
+    made or not).
   - **Quick Actions**: one screen (`play::quick_*`; Tom, 2026-11-17 - no
     page in between): the top line Quick Actions On / Off, under it the
     party down the left (NPCs marked) and the chosen member's eight

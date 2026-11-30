@@ -2484,6 +2484,8 @@ bool discover(bool all, bool pictures = true)
             // (found by a version whose scan didn't make these yet)
             if (!g.hlib && !plat::exists((cache + "/PROGRAM.BIN").c_str()))
                 play::prepare_program(g.data_dir.c_str(), g.game, cache.c_str());
+            // (and the game's own files a scan makes since engine 0.245 - the item catalogue, GOG Secret's SAVE
+            // folder: once, never at Play's start)
 #ifdef __ANDROID__
             // (found by a version before the app's own pictures: made now, once - none: an empty file says so)
             if (!plat::exists(app_art_path(g).c_str())) {
@@ -2495,18 +2497,18 @@ bool discover(bool all, bool pictures = true)
             // (and the Game Font list's picture of its font, before 0.23.3: made now, once - quick, no page)
             if (!plat::exists(font_pic_path(&g, 0).c_str())) font_pics_make(&g);
 #endif
-            // (found by a version before the Character Editor: the game's item list made now, once - and GOG
-            // Secret's save folder, which the engine's prepare_game makes as the original does)
-            if (!play::game_prepared(cache.c_str()) && !plat::exists((cache + "/" + kPrepMark).c_str())) {
-                scan_begin(any);
-                snprintf(line, sizeof line, "Preparing the item list for %s", games::title(g.game));
-                scan_say(line, false, nullptr);
+            // (found by a version before the Character Editor: the game's own files the engine makes - its item
+            // list, GOG Secret's save folder - made now, quietly, once: PMPREP.TXT marks it done, made or not)
+            if (!play::game_prepared(cache.c_str()) && !plat::exists((cache + "/" + kPrepMark).c_str()))
                 prepare_game_files(g, cache);
-            }
             // (found by a version before the cluebook maps: made now, once)
             if (!cluemaps::ready(cache) && cluemaps::find(g).empty()) cluemaps::none(cache);
             if (!cluemaps::ready(cache)) {
                 scan_begin(any);
+#ifdef __ANDROID__
+                found_new = true;       // (the cluebook's maps and keys made anew: their lines and Your Games waited
+                                        // at, as a scan's - Tom, 2026-11-29: an update's went straight to the list)
+#endif
                 snprintf(line, sizeof line, "Preparing the cluebook maps for %s", games::title(g.game));
                 scan_say(line, false, nullptr);
                 cluemaps::make(g, cache, scan_say);
