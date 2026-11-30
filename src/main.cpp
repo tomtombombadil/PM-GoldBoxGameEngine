@@ -2260,6 +2260,9 @@ bool discover(bool all, bool pictures = true)
             // (found by a version whose scan didn't make these yet)
             if (!g.hlib && !plat::exists((cache + "/PROGRAM.BIN").c_str()))
                 play::prepare_program(g.data_dir.c_str(), g.game, cache.c_str());
+            // (and the game's own files a scan makes since engine 0.245 - the item catalogue, GOG Secret's SAVE
+            // folder: once, never at Play's start)
+            if (!play::game_prepared(cache.c_str())) play::prepare_game(g.data_dir.c_str(), g.game, cache.c_str());
 #ifdef __ANDROID__
             // (found by a version before the app's own pictures: made now, once - none: an empty file says so)
             if (!plat::exists(app_art_path(g).c_str())) {
@@ -2275,6 +2278,10 @@ bool discover(bool all, bool pictures = true)
             if (!cluemaps::ready(cache) && cluemaps::find(g).empty()) cluemaps::none(cache);
             if (!cluemaps::ready(cache)) {
                 scan_begin(any);
+#ifdef __ANDROID__
+                found_new = true;       // (the cluebook's maps and keys made anew: their lines and Your Games waited
+                                        // at, as a scan's - Tom, 2026-11-29: an update's went straight to the list)
+#endif
                 snprintf(line, sizeof line, "Preparing the cluebook maps for %s", games::title(g.game));
                 scan_say(line, false, nullptr);
                 cluemaps::make(g, cache, scan_say);
@@ -2293,6 +2300,8 @@ bool discover(bool all, bool pictures = true)
         scan_say(line, false, nullptr);
         // Its program's tables, unpacked (the game's start reads this copy)
         if (!g.hlib) play::prepare_program(g.data_dir.c_str(), g.game, cache.c_str());
+        // Its own files made from it (engine 0.245: the item catalogue, GOG Secret's SAVE folder)
+        play::prepare_game(g.data_dir.c_str(), g.game, cache.c_str());
         scan_picture(g, cache);
 #ifdef __ANDROID__
         font_pics_make(&g);         // (Game Font's list: its own font's name)

@@ -3,6 +3,17 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.34.0] - 2026-11-29
+
+Built on the CYD engine 0.246.0.
+
+- **The cluebook keys of Death Knights of Krynn, Pool of Radiance and Treasures of the Savage Frontier** (the engine's
+  tables; CLUEMAPS.TXT's stamp 11 - made again once).
+- **The scan makes each game's own files** (engine 0.245.0's `play::prepare_game`: the Character Editor's item
+  catalogue, GOG Secret's SAVE folder) - a game found before gets it at the next start, quietly.
+- The Android app: a start that makes the cluebook maps again (after an update) stops at Your Games with its button,
+  as a scan does - it went straight to the game list (Tom, 2026-11-29). The handhelds' start is unchanged.
+
 ## [0.33.0] - 2026-11-29
 
 Built on the CYD engine 0.242.0.
