@@ -380,8 +380,13 @@ on screen the overlay is 320 again.
     page (Spells, Effects); A does it (Stats: a number or the name typed on the page's keyboard - A a key, B
     delete, X cancel, Y done; a condition steps to its next word); X Add Item's Magic / All; B back to the Cheats
     page, the changes kept (they're in the party: the next save keeps them); Start closes the menu too. The line
-    above the hints says what each press did, or the game's words when it refuses. Not on Android (its page is
-    the Android chat's - Tom, 2026-11-29). The item list it adds from is made by the scan (`play::prepare_game`:
+    above the hints says what each press did, or the game's words when it refuses. On Android (v0.37.0, Tom
+    2026-11-30) the app draws its own page (EditorView) over the same session: `android_editor_text` (channel 6: who,
+    limits, tab, row, magic, msg, kb lines, then the tab's f / i / c / s / e rows - a Choice field with its words from
+    `play::edit_choice_word`) and the app's ops by `nativeEditor(op, arg, text)` -> `android_editor_op` (0 close, 1
+    member, 2 tab, 3 step, 4 a value typed, 5 the name, 6 limits, 7 Undo All, 8 an item's action, 9 Magic / All,
+    10 give, 11 learn, 12 an effect off, 13 a value to type - the app's box, 14 the box cancelled), each done by the
+    page's own button presses; a controller drives the page as on a handheld. The item list it adds from is made by the scan (`play::prepare_game`:
     "  Its item list is ready."; a folder scanned before gets it at the next start, quietly, once: `_CYD/<folder>/PMPREP.TXT` marks it done,
     made or not).
   - **Quick Actions**: one screen (`play::quick_*`; Tom, 2026-11-17 - no

@@ -646,6 +646,6 @@ a finished one moves to Done.
       picture, the divider and the party each time (shots looked at). Left as is: after the Inn's camp the original's
       place line says "CAMPING" until the town is entered again; the engine's doesn't. Tom asked whether Clean Up
       Game Files caused it: no - the engine drew every outpost so, from a fresh copy as well.
-- [x] v0.35.0: the Character Editor's page and the scan's item list line (engine 0.246.0). [ ] For the Android chat: its
-      own editor page (the menu line is `#ifndef __ANDROID__` in main.cpp's Cheats page until then); the scan's item
-      list step is the shared front end's and already runs there.
+- [x] v0.35.0: the Character Editor's page and the scan's item list line (engine 0.246.0).
+- [x] v0.37.0: the Character Editor on Android (app 0.27.0's own page; channel 6 and nativeEditor's ops; engine 0.248.0's
+      `edit_choice_word`) - the Cheats line on Android too.
