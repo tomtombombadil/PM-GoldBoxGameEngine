@@ -25,8 +25,9 @@ constexpr char kList[] = "CLUEMAPS.TXT";
 // Keep's Shrine of Bane, Throtl's Temple ...) and Secret's Dungeon. "6" (0.27.0, engine 0.231.0): Pools of Darkness's
 // maps, the blank squares drawn from the game's map. "7" (0.28.0, engine 0.233.0): 153 of the 199 maps. A change to
 // the engine's cluebook tables moves it. "8" (0.31.0, engine 0.239.0): the Dark Queen's maps. "9" (0.32.0, engine
-// 0.241.0): the maps' keys (lines "K\t<file>\t<block>\t<label>\t<words>").
-constexpr char kStamp[] = "9";
+// 0.241.0): the maps' keys (lines "K\t<file>\t<block>\t<label>\t<words>"). "10" (0.33.0, engine 0.242.0): a key
+// for part of a map - "K\t<file>\t<block>\t<x0 y0 x1 y1>\t<label>\t<words>" (all 0: the whole map).
+constexpr char kStamp[] = "10";
 std::string names_key, names_text;      // (CLUEMAPS.TXT as last read: name())
 
 // A PDF on the device's own disc (jour::documents gives the host's paths)
@@ -131,14 +132,16 @@ struct Writer : cluebook::Sink {
         const size_t at = list.rfind(key);
         if (at != std::string::npos) list.insert(at + strlen(key) - 1, text);
     }
-    void key(uint8_t geo_n, uint8_t block, const char* label, const char* text) override
+    void key(uint8_t geo_n, uint8_t block, const uint8_t r[4], const char* label, const char* text) override
     {
         cluebook::Map m;
         m.geo = geo_n;
         std::string t = text;
         for (char& c : t)
             if (c == '\t' || c == '\n' || c == '\r') c = ' ';
-        list += "K\t" + geo_name(m) + "\t" + std::to_string(block) + "\t" + label + "\t" + t + "\n";
+        char rect[24];
+        snprintf(rect, sizeof rect, "%d %d %d %d", r[0], r[1], r[2], r[3]);
+        list += "K\t" + geo_name(m) + "\t" + std::to_string(block) + "\t" + rect + "\t" + label + "\t" + t + "\n";
     }
     void progress(int n, int total) override
     {
@@ -256,7 +259,7 @@ const std::string& list_text(const std::string& cache)
     return names_text;
 }
 
-std::vector<std::pair<std::string, std::string>> keys(const std::string& cache, const char* file, int block)
+std::vector<std::pair<std::string, std::string>> keys(const std::string& cache, const char* file, int block, int x, int y)
 {
     std::vector<std::pair<std::string, std::string>> out;
     const std::string& text = list_text(cache);
@@ -265,8 +268,14 @@ std::vector<std::pair<std::string, std::string>> keys(const std::string& cache, 
         if (at && text[at - 1] != '\n') continue;
         const size_t s = at + want.size(), e = text.find('\n', s);
         const std::string rest = text.substr(s, e == std::string::npos ? std::string::npos : e - s);
-        const size_t tab = rest.find('\t');
-        if (tab != std::string::npos) out.emplace_back(rest.substr(0, tab), rest.substr(tab + 1));
+        // (its squares: the whole map, or the part the party is in)
+        int x0 = 0, y0 = 0, x1 = 0, y1 = 0;
+        const size_t t1 = rest.find('\t');
+        if (t1 == std::string::npos || sscanf(rest.c_str(), "%d %d %d %d", &x0, &y0, &x1, &y1) != 4) continue;
+        if ((x0 || y0 || x1 || y1) && !(x >= x0 && x < x1 && y >= y0 && y < y1)) continue;
+        const std::string kv = rest.substr(t1 + 1);
+        const size_t t2 = kv.find('\t');
+        if (t2 != std::string::npos) out.emplace_back(kv.substr(0, t2), kv.substr(t2 + 1));
     }
     return out;
 }

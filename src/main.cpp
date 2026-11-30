@@ -2483,13 +2483,16 @@ bool key_entries(std::vector<std::pair<std::string, std::string>>* out, std::str
     if (block < 0) return false;
     // (asked each frame for the app's legend button: kept for the map in hand)
     static std::string last_cache, last_file;
-    static int last_block = -1;
+    static int last_block = -1, last_x = -1, last_y = -1;
     static std::vector<std::pair<std::string, std::string>> last;
-    if (last_cache != cur_cache || last_file != file || last_block != block) {
+    const int x = play::pos_x(), y = play::pos_y();
+    if (last_cache != cur_cache || last_file != file || last_block != block || last_x != x || last_y != y) {
         last_cache = cur_cache;
         last_file = file;
         last_block = block;
-        last = cluemaps::keys(cur_cache, file, block);
+        last_x = x;
+        last_y = y;
+        last = cluemaps::keys(cur_cache, file, block, x, y);
     }
     if (last.empty()) return false;
     if (out) *out = last;

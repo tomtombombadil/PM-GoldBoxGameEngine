@@ -38,7 +38,8 @@ const Picture* picture(const std::string& cache, const char* file, int block);
 std::string name(const std::string& cache, const char* file, int block, int x = -1, int y = -1);
 
 // The map's key (Tom, 2026-11-29: the cluebook's numbered entries, read from the player's own PDF at the scan):
-// each entry's number and words, in the book's order; empty when none
-std::vector<std::pair<std::string, std::string>> keys(const std::string& cache, const char* file, int block);
+// each entry's number and words, in the book's order - for square (x, y): a map of several places has a key for
+// each (Pools of Darkness's minis); empty when none
+std::vector<std::pair<std::string, std::string>> keys(const std::string& cache, const char* file, int block, int x, int y);
 
 } // namespace cluemaps

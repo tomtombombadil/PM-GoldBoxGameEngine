@@ -3,6 +3,15 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.33.0] - 2026-11-29
+
+Built on the CYD engine 0.242.0.
+
+- **The cluebook keys of Pools of Darkness and Champions of Krynn** (the engine's tables), and **a key for part of a
+  map**: a map holding several places (Pools of Darkness's minis, Zhentil Keep and Mulmaster, Throtl and its Temple)
+  shows the key of the place the party is in (`cluemaps::keys(..., x, y)`; CLUEMAPS.TXT's "K" lines carry the
+  squares - stamp 10, made again once).
+
 ## [0.32.0] - 2026-11-29
 
 Built on the CYD engine 0.241.0.
