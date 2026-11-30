@@ -25,6 +25,9 @@ namespace panel {
 // Y: closed -> the first view -> the next ... -> closed. Exploring: Map,
 // Party; in a fight: Battle, Party. Beside the game (a wide panel): on / off.
 void next();
+// The map is what Y moves on from now (the map view, or the panel beside the game): the next press shows the
+// map's key first (Tom, 2026-11-29: Map > Key > Party), then next()
+bool at_map();
 void close();
 bool open();
 // It stands beside the game (a wide panel) or under it (a square one) now
@@ -41,5 +44,7 @@ void hold(bool on);
 // The Companion's map from the cluebook (Tom, 2026-11-27: Cluebook Maps): the open game's _CYD folder (the
 // scan's pictures there) and whether the switch is on - each frame
 void clue(const std::string& cache, bool on, bool dark);
+// The map shown has a key (main.cpp says, each frame) - for the Android app's legend button
+void has_key(bool on);
 
 } // namespace panel

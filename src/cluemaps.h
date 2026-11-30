@@ -7,6 +7,7 @@
 
 #include <cstdint>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "library.h"
@@ -35,5 +36,9 @@ const Picture* picture(const std::string& cache, const char* file, int block);
 // The area's name the cluebook prints for that map ("" when none) - for a map the book draws in pieces (Curse's
 // Tilverton City and Thieves' Guild), the piece's that square (x, y) is in
 std::string name(const std::string& cache, const char* file, int block, int x = -1, int y = -1);
+
+// The map's key (Tom, 2026-11-29: the cluebook's numbered entries, read from the player's own PDF at the scan):
+// each entry's number and words, in the book's order; empty when none
+std::vector<std::pair<std::string, std::string>> keys(const std::string& cache, const char* file, int block);
 
 } // namespace cluemaps

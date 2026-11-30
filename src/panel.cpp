@@ -30,6 +30,7 @@ uint32_t* pixels = buf[0];                  // the one being drawn
 int      pw = kW, ph = kH;                  // (its size)
 uint32_t sig = 0, sig2 = 0;
 bool     side_wanted = true;                // beside the game on a wide panel (Y: off / on)
+bool     key_on = false;                    // (has_key)
 int      map_rows = kH;                     // the map's picture: its rows in use from the top (to the legend)
 bool     side_shown = false;
 bool     held = false;                      // the game's title screens: no Companion
@@ -390,7 +391,8 @@ void draw_side(uint32_t now_ms)
     // (the app lays the pictures out itself: what they hold - the map's rows, the party's members and their pitch,
     // a fight's field - Tom, 2026-11-25 evening)
     char comp[64];
-    snprintf(comp, sizeof comp, "comp\t%d\t%d\t%d\t%d", top == View::Map ? map_rows : kH, n, pitch, top == View::Map ? 0 : 1);
+    snprintf(comp, sizeof comp, "comp\t%d\t%d\t%d\t%d\t%d", top == View::Map ? map_rows : kH, n, pitch,
+             top == View::Map ? 0 : 1, top == View::Map && key_on ? 1 : 0);
     shell::text(shell::ChCompanion, comp);
     video::set_side(buf[0], buf[1]);
 }
@@ -458,6 +460,15 @@ void clue(const std::string& cache, bool on, bool dark)
     clue_cache = cache;
     clue_on = on;
     clue_dark = dark;
+}
+
+void has_key(bool on) { key_on = on; }
+
+bool at_map()
+{
+    if (held || play::fighting()) return false;
+    if (docked()) return side_wanted;
+    return view == View::Map;
 }
 
 void hold(bool on)

@@ -103,6 +103,7 @@ struct JRef {
 };
 std::vector<JRef> journal_queue;
 std::string       cur_cache;            // the game's folder in games/_CYD (a card path)
+bool key_entries(std::vector<std::pair<std::string, std::string>>* out, std::string* area);   // (below)
 bool              jlist_open = false;
 int               jlist_sel = 0;
 std::vector<jour::Document> jlist_docs;   // (Android: the game's PDFs, listed under its entries)
@@ -1819,6 +1820,7 @@ void draw_frame()
         // highlighted slot's party; without, the engine draws it in the game screen's right half)
         play::set_side_panel(panel::docked_on());
         panel::clue(cur_cache, cfg.clue_maps, cfg.clue_dark);
+        panel::has_key(key_entries(nullptr, nullptr));
         panel::draw(SDL_GetTicks());
         if (!menu_open && !prompt_open) draw_keys();
         if (ptr_on && !menu_open) video::pointer(static_cast<int>(ptr_x), static_cast<int>(ptr_y));
@@ -2471,6 +2473,47 @@ void journal_next()
     }
 }
 
+// The map's key (Tom, 2026-11-29: the cluebook's numbered entries - the markers' first step): the entries of the
+// map the party is on, from the scan's list (cluemaps::keys); its area's name over them
+bool key_entries(std::vector<std::pair<std::string, std::string>>* out, std::string* area)
+{
+    if (!playing || cur_cache.empty() || !play::map()) return false;
+    char file[16] = "";
+    const int block = play::map_source(file, sizeof file);
+    if (block < 0) return false;
+    // (asked each frame for the app's legend button: kept for the map in hand)
+    static std::string last_cache, last_file;
+    static int last_block = -1;
+    static std::vector<std::pair<std::string, std::string>> last;
+    if (last_cache != cur_cache || last_file != file || last_block != block) {
+        last_cache = cur_cache;
+        last_file = file;
+        last_block = block;
+        last = cluemaps::keys(cur_cache, file, block);
+    }
+    if (last.empty()) return false;
+    if (out) *out = last;
+    if (area) {
+        *area = cluemaps::name(cur_cache, file, block, play::pos_x(), play::pos_y());
+        const size_t colon = area->find(':');
+        if (colon != std::string::npos) area->resize(colon);     // ("Luminari: Level 3" - the key is Luminari's)
+    }
+    return true;
+}
+
+// Opens the key in the journal's viewer (a handheld: its text screen, Up / Down; the app: its own viewer)
+bool key_open()
+{
+    std::vector<std::pair<std::string, std::string>> ks;
+    std::string area;
+    if (!key_entries(&ks, &area)) return false;
+    std::string body;
+    for (const auto& k : ks) body += k.first + "  " + k.second + "\n\n";
+    if (!jour::open_text(area.empty() ? std::string("Map Key") : "Key: " + area, body, cv)) return false;
+    if (shell::on()) shell::text(shell::ChJournal, jour::app_entry(cfg.journal_font));
+    return true;
+}
+
 // The game mentioned journal entries (its screen stays up to be read; the
 // next press comes here): they open, one after the other
 bool journal_due()
@@ -3072,7 +3115,7 @@ void menu_press(int b)
 // The screens stay this front end's: a controller still drives each.
 
 constexpr int kOpChooserPlay = 10, kOpLookAgain = 11, kOpChooserSelect = 12, kOpChooserContinue = 13,
-              kOpChooserMode = 14, kOpJournalClose = 15, kOpReport = 18, kOpPick = 19;
+              kOpChooserMode = 14, kOpJournalClose = 15, kOpReport = 18, kOpPick = 19, kOpKey = 20;
 void menu_pick(int i, int k);
 void press(int b);
 
@@ -3164,6 +3207,11 @@ void android_op(int op, int index, int value)
         // (the chooser's own toggle - Tiles 1 / Cards 2; the Display page's line shows the same)
         cfg.chooser = static_cast<uint8_t>(value < 0 || value > 2 ? 0 : value);
         settings_save(conf_dir, cfg);
+        return;
+    }
+    if (op == kOpKey) {
+        // (the Crystal Ball's legend button: the map's key - Tom, 2026-11-29)
+        if (playing && !jour::active() && !menu_open) key_open();
         return;
     }
     if (op == kOpJournalClose) {
@@ -3764,7 +3812,11 @@ void press(int b)
     case BX: play::act(play::Act::Area, cv); break;
     case BY:
         if (shell::on()) shell::companion();        // (the Android app's Companion: out / away)
-        else panel::next();
+        else {
+            // (Map > Key > Party: the map's key in the journal's viewer on the way, when it has one)
+            if (panel::at_map() && !play::fighting()) key_open();
+            panel::next();
+        }
         break;
     // (Champions' / the Dark Queen's overland, walking: north-west / north-east, as in a fight)
     case BL1:

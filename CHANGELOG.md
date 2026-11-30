@@ -3,6 +3,17 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.32.0] - 2026-11-29
+
+Built on the CYD engine 0.241.0.
+
+- **The cluebook maps' keys** (Tom, 2026-11-29: the markers' first step): each map's numbered entries, read from the
+  player's own cluebook PDF at the scan (the engine's `cluebook::Sink::key`; CLUEMAPS.TXT's "K" lines, its stamp 9 -
+  made again once). The Dark Queen's first. **Y: Map > Key > Party** - the key in the journal's viewer (Up / Down,
+  L2 / R2 a page, B back - "like our other text windows", Tom), only when the map has one (`jour::open_text`,
+  `cluemaps::keys`, `panel::at_map`). Android: the Crystal Ball's "comp" line says the map has a key (its legend
+  button), op 20 opens it in the app's journal viewer.
+
 ## [0.31.0] - 2026-11-29
 
 Built on the CYD engine 0.239.0.

@@ -842,6 +842,32 @@ bool open(const std::string& cache_dir, char kind, int number, pic::Canvas& game
 
 bool active() { return on; }
 
+bool open_text(const std::string& title_text, const std::string& body, pic::Canvas& game)
+{
+    open_cache.clear();
+    open_kind = 'K';            // (app_entry: the text itself, no JOURNAL.DAT)
+    open_number = 0;
+    top = 0;
+    pan_x = 0;
+    snprintf(title, sizeof title, "%s", title_text.c_str());
+    text = body;
+    game_look = false;
+    if (shell::on()) {
+        game_look = true;
+        layout_text();
+    } else {
+        if (saved.empty()) {
+            saved.assign(game.px, game.px + static_cast<size_t>(video::kW) * video::kH);
+            saved_bpp = game.bpp;
+        }
+        game_look = play::text_screen(game);
+        if (game_look) layout_text();
+    }
+    on = game_look;
+    if (!on && !saved.empty()) close(game);
+    return on;
+}
+
 void close(pic::Canvas& game)
 {
     if (!saved.empty()) {
@@ -970,6 +996,13 @@ std::string app_entry(int font)
     std::string out = "journal\t";
     out += title;
     out += "\t" + std::to_string(font < 0 || font > 3 ? 0 : font) + "\n";
+    if (open_kind == 'K') {
+        // (open_text's own words: a paragraph a line)
+        out += "T\t";
+        for (char c : text) out += c == '\n' ? '\x1f' : c == '\t' ? ' ' : c == '\r' ? ' ' : c;
+        out += "\n";
+        return out;
+    }
     plat::File f = plat::open((open_cache + "/JOURNAL.DAT").c_str());
     if (!f) return out;
     plat::FileSource src(f);

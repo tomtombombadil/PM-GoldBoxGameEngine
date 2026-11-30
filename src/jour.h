@@ -38,6 +38,9 @@ void prepare(const library::GameDir& g, const std::string& cache_dir, Say say);
 bool open(const std::string& cache_dir, char kind, int number, pic::Canvas& game, std::string& why);
 bool active();
 void close(pic::Canvas& game);
+// Opens a text of our own in the same viewer (Tom, 2026-11-29: a map's cluebook key scrolls "like our other text
+// windows") - its title, its words ('\n' a line's end, a blank line a gap)
+bool open_text(const std::string& title, const std::string& text, pic::Canvas& game);
 
 // The viewer's keys
 void scroll(int lines);         // a line up / down (pictures: a few rows)
