@@ -3,6 +3,22 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.38.0] - 2026-11-30
+
+Built on the CYD engine 0.249.0.
+
+- **The Character Editor's items** (Tom, 2026-11-30, from the Android page): the engine tells piles apart - More /
+  Less (the handhelds' -1 / +1 too) only on a pile, never below one (a single item had become "1 Long Sword"); the
+  message reads "Quantity: n.". **An item's magic bonus** (weapons, shields, armour; the engine's PlusUp /
+  PlusDown, the name's plus word too - "Banded Mail" -> "Banded Mail +3"): the Android page's (op 8, actions 6 / 7);
+  the handhelds' page has no such action yet. The item line on channel 6 carries pile, bonus and plus.
+- **The Spells tab on Android shows the spell book too** ("b" lines on channel 6, after the spells to learn).
+- **The map key's title on Android: "Map Markers: <area>"** (Tom, 2026-11-30 - it says what the star button is for);
+  the handhelds' Key view keeps "Key: <area>".
+- Script steps `edop:OP:ARG[:TEXT]` (the app's editor op) and `edtext` (channel 6's text to the log) - the Android
+  page checked off the phone. Checked in PoolRad (Steam): the Flail to +5 and down to -3, Banded Mail +3 (AC 1 -> -2
+  on the party list), More refused on the Flail, Burning Hands learnt and in the book.
+
 ## [0.37.0] - 2026-11-30
 
 Built on the CYD engine 0.248.0.

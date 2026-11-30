@@ -2752,7 +2752,13 @@ bool key_open()
     if (!key_entries(&ks, &area)) return false;
     std::string body;
     for (const auto& k : ks) body += k.first + "  " + k.second + "\n\n";
-    if (!jour::open_text(area.empty() ? std::string("Map Key") : "Key: " + area, body, cv)) return false;
+#ifdef __ANDROID__
+    // (the app's star button opens it: its title says what it is - Tom, 2026-11-30, "Map Markers")
+    const std::string head = area.empty() ? std::string("Map Markers") : "Map Markers: " + area;
+#else
+    const std::string head = area.empty() ? std::string("Map Key") : "Key: " + area;
+#endif
+    if (!jour::open_text(head, body, cv)) return false;
     if (shell::on()) shell::text(shell::ChJournal, jour::app_entry(cfg.journal_font));
     return true;
 }
@@ -3477,7 +3483,7 @@ void editor_press(int b)
                 case play::ItemAct::Remove: snprintf(line, sizeof line, "%s taken away.", it.name); break;
                 case play::ItemAct::Identify: snprintf(line, sizeof line, "Identified: %s.", still ? now.name : it.name); break;
                 case play::ItemAct::Uncurse: snprintf(line, sizeof line, "%s: no longer cursed.", it.name); break;
-                default: snprintf(line, sizeof line, "%s: %d.", it.name, still ? now.count : 0); break;
+                default: snprintf(line, sizeof line, "Quantity: %d.", still ? now.count : 0); break;
                 }
                 ed_say(line);
             } else {
@@ -3568,7 +3574,8 @@ std::string android_editor_text()
             play::EditItem it{};
             if (!play::edit_item(ed_m, k, it)) break;
             t += "i\t" + clean(it.name) + "\t" + (it.readied ? "1" : "0") + "\t" + (it.cursed ? "1" : "0") + "\t" +
-                 (it.unknown ? "1" : "0") + "\t" + std::to_string(it.count) + "\n";
+                 (it.unknown ? "1" : "0") + "\t" + std::to_string(it.count) + "\t" + (it.pile ? "1" : "0") + "\t" +
+                 (it.bonus ? "1" : "0") + "\t" + std::to_string(it.plus) + "\n";
         }
         break;
     case ETAdd:
@@ -3581,6 +3588,12 @@ std::string android_editor_text()
         for (int k = 0; k < n; ++k) {
             if (!play::edit_spell_name(ed_m, false, k, line, sizeof line)) line[0] = 0;
             t += "s\t" + clean(line) + "\n";
+        }
+        // (and the spell book as it is - a spell learnt shows there: Tom, 2026-11-30, "the Spells tab doesn't appear
+        // to do anything")
+        for (int k = 0, nb = play::edit_spells(ed_m, true); k < nb; ++k) {
+            if (!play::edit_spell_name(ed_m, true, k, line, sizeof line)) line[0] = 0;
+            t += "b\t" + clean(line) + "\n";
         }
         break;
     default:
@@ -3650,6 +3663,22 @@ void android_editor_op(int op, int arg, const char* text)
             ed_row = arg / 8;
             ed_act = arg % 8;
             editor_press(BA);
+        } else if (ed_tab == ETItems && arg >= 0 && (arg % 8 == 6 || arg % 8 == 7)) {
+            // (the magic bonus - the app's alone: the handhelds' page has no such action yet)
+            ed_row = arg / 8;
+            play::EditItem it{};
+            char why[96] = "", line[120];
+            const bool had = play::edit_item(ed_m, ed_row, it);
+            if (play::edit_item_act(ed_m, ed_row, arg % 8 == 6 ? play::ItemAct::PlusUp : play::ItemAct::PlusDown, why,
+                                    sizeof why)) {
+                play::EditItem now{};
+                if (play::edit_item(ed_m, ed_row, now)) snprintf(line, sizeof line, "%s: magic bonus %+d.", now.name, now.plus);
+                else snprintf(line, sizeof line, "Magic bonus changed.");
+                ed_say(line);
+            } else {
+                snprintf(line, sizeof line, "%s", why[0] ? why : had ? "Its bonus can't change." : "No such item.");
+                ed_say(line, true);
+            }
         }
         break;
     case 9:
@@ -5363,6 +5392,17 @@ void script_tick(Uint32 now)
         const char* why = nullptr;
         const bool ok = slot && play::continue_game(slot, cv, &why);
         fprintf(stderr, "[continue] slot %c: %s%s\n", slot ? slot : '-', ok ? "in the game" : "not: ", ok ? "" : why ? why : "no save");
+    } else if (t.compare(0, 5, "edop:") == 0) {
+        // (edop:OP:ARG[:TEXT] - the Android app's Character Editor tap, as nativeEditor sends it; '_' a space)
+        int op = 0, arg = 0, n = 0;
+        if (sscanf(t.c_str() + 5, "%d:%d%n", &op, &arg, &n) >= 2) {
+            std::string tx = t.size() > 5u + n && t[5 + n] == ':' ? t.substr(6 + n) : "";
+            for (char& ch : tx)
+                if (ch == '_') ch = ' ';
+            android_editor_op(op, arg, tx.c_str());
+        }
+    } else if (t == "edtext") {
+        fprintf(stderr, "[edtext] %s\n[/edtext]\n", android_editor_text().c_str());
     } else if (t == "menutext") {
         // (the Android drawer's view of the open menu page, to the log - to check it off the phone)
         fprintf(stderr, "[menutext] %s\n[/menutext]\n", android_menu_text().c_str());
