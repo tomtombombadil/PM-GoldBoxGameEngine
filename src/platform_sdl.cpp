@@ -267,8 +267,13 @@ bool card_ready()
 
 File open(const char* card_path, const char* mode)
 {
-    const std::string hp = pm::host_path(card_path);
     const bool writing = mode && (mode[0] == 'w' || mode[0] == 'a');
+    // (Developer Mode's fence: the game's save folder written to by nothing - the engine's play::dev_begin)
+    if (writing && fenced(card_path)) {
+        plat::log("[fs] Developer Mode: no writing in %s\n", card_path);
+        return File();
+    }
+    const std::string hp = pm::host_path(card_path);
     struct stat st;
     if (!writing && stat(hp.c_str(), &st) == 0 && S_ISDIR(st.st_mode)) {
         auto list = listing(hp);
@@ -287,6 +292,7 @@ bool exists(const char* path)
 }
 bool remove(const char* path)
 {
+    if (fenced(path)) return false;
     listings_forget();
     return ::remove(pm::host_path(path).c_str()) == 0;
 }
@@ -324,18 +330,20 @@ bool file_time(const char* path, char* out, size_t cap)
 }
 bool rename(const char* from, const char* to)
 {
-    if (!exists(from)) return false;
+    if (fenced(from) || fenced(to) || !exists(from)) return false;
     if (exists(to) && !remove(to)) return false;
     listings_forget();
     return ::rename(pm::host_path(from).c_str(), pm::host_path(to).c_str()) == 0;
 }
 bool rmdir(const char* path)
 {
+    if (fenced(path)) return false;
     listings_forget();
     return ::rmdir(pm::host_path(path).c_str()) == 0;
 }
 bool mkdir(const char* path)
 {
+    if (fenced(path)) return false;
     listings_forget();
     ::mkdir(pm::host_path(path).c_str(), 0755);
     return exists(path);
