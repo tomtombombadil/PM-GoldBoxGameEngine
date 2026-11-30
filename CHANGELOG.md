@@ -3,6 +3,24 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.41.0] - 2026-11-30
+
+Built on the CYD engine 0.253.0.
+
+- **Developer Mode** (Tom, 2026-11-30: "a hidden Developer Mode ... a tool to jump between areas and locations";
+  mock-up approved 12:25). Unlocked by seven Selects in System › Device Info (the app: seven taps on its version;
+  or `developer=1` in settings.cfg); System › Developer: Developer Mode (on at the exploring menu - the game saved
+  into `_CYD/<folder>/_DEV`, the save folder fenced: every save refused, "No Saving In Developer Mode!"; off -
+  "Turn Off Developer Mode?", the game put back; `ON.TXT` keeps it on across a restart), Restore Now, Jump to Map
+  (the game's maps by cluebook / place name, then the square picker), Jump Here (the picker on this map - a
+  handheld's page: D-pad, L1 / R1 the facing, A; the app's own view on channel 7, op 21 / 22), Doors That Move You
+  (Go Through), Where Am I (the corner line), No Random Encounters (every fight skipped as if fled), Walk Through
+  Walls, Export Game State (a handheld: the state packed as text - `STATE.TXT` - by sendlogs.sh's new fourth
+  argument; the app: `exportState`, its dialog and the email app, with a screenshot), Import Game State
+  (games/IMPORT: a STATE.TXT or a save's files). The DEV MODE badge, bold white on red (the app's on channel 8).
+  Checked on the PC (Curse, Steam): on, the jump to Teshwave Ruins and a square, a save refused, Doors listed, off
+  - the game back as it was.
+
 ## [0.40.0] - 2026-11-30
 
 Built on the CYD engine 0.252.0.

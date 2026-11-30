@@ -257,6 +257,20 @@ controller". All three, any mix; nothing is touch's alone (the rule above stands
   from the activity's `cutoutInsets()`, asked about once a second by `safe_check`) are left black; the picture,
   the on-screen buttons and the Crystal Ball are laid out in the rest (`usable()` in video.cpp).
 
+### Developer Mode (Tom, 2026-11-30; 0.41.0, the engine's `play::dev_*`)
+Hidden: seven Selects in System › Device Info (the Android app: seven taps on its version - op 23), or `developer=1`
+in settings.cfg; then System › Developer. On (at the exploring menu): the game saved into `_CYD/<folder>/_DEV`, its
+save folder fenced (the platform layer's `plat::fenced` refuses writes, removals, renames there); `ON.TXT` keeps it
+on for that game across a restart; off (asked) puts the game back. Restore Now; Jump to Map (`play::dev_maps`, names
+from the cluebook / `places::name`) then the square picker; Jump Here (the picker on the map in hand: a handheld's
+page - D-pad, L1 / R1 the facing, A, B; the app's view - channel 7 "jump\t<name>\t<w>\t<h>\t<x>\t<y>\t<dir>\t
+<squares>", ops 21 (x + 256 y, facing) / 22 cancel, 24 its strip button); Doors That Move You (`play::dev_portals`);
+Where Am I (a handheld's corner line; the app's badge - channel 8 "dev\t<line>", "" off); No Random Encounters and
+Walk Through Walls (`play::dev_options`); Export Game State (a handheld: STATE.TXT - "GOLDBOX STATE 1", game, where,
+then each file's base64 - by sendlogs.sh's fourth argument; the app: `exportState` -> ExportDialog, a zip by
+email with screenshot.bmp); Import Game State (games/IMPORT: STATE.TXT or a save's files). The badge DEV MODE, bold
+white on red, top left.
+
 ## 5. The screen
 **Display - Picture** (Tom, 2026-11-23): the handhelds - Original 4:3 / Square Pixels / Stretch (`fit` 0 / 1 / 2),
 as always. **Android only**: 4:3 / **4:3 + Crystal Ball Right** / **4:3 + Crystal Ball Below** / Square Pixels / Stretch

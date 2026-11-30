@@ -26,6 +26,8 @@
 #include "engine/font.h"
 #include "engine/geo.h"
 #include "engine/journal.h"
+#include "engine/places.h"
+#include "engine/cluebook.h"
 #include "game/music_make.h"
 #include "engine/profile.h"
 #include "engine/quickacts.h"
@@ -302,6 +304,29 @@ std::string android_device_info()
 }
 
 void android_report(int game);     // (below, beside android_op: it reads the screens' state)
+
+// Developer Mode's Export Game State (Tom, 2026-11-30): the app's dialog (Java exportState -> ReportDialog in its
+// export look) asks what's wrong, then the email app with one zip - the save in `save` (a folder), Where Am I, the
+// log and the screenshot
+void android_export(const std::string& save, const std::string& where, const std::string& shot)
+{
+    std::string t = "export\ngame\t" + std::string(games::title(cur_game)) + "\nsave\t" + save + "\nwhere\t" + where + "\nshot\t" + shot + "\nfront\t" PM_FRONT_VERSION
+                    "\nengine\t" CYD_VERSION "\n";
+    fflush(stdout);
+    JNIEnv* env = static_cast<JNIEnv*>(SDL_AndroidGetJNIEnv());
+    jobject act = static_cast<jobject>(SDL_AndroidGetActivity());
+    if (!env || !act) return;
+    jclass c = env->GetObjectClass(act);
+    jmethodID m = env->GetMethodID(c, "exportState", "(Ljava/lang/String;)V");
+    if (m) {
+        jstring j = env->NewStringUTF(t.c_str());
+        env->CallVoidMethod(act, m, j);
+        env->DeleteLocalRef(j);
+    }
+    if (env->ExceptionCheck()) env->ExceptionClear();
+    env->DeleteLocalRef(c);
+    env->DeleteLocalRef(act);
+}
 
 void android_report_call(const std::string& info)
 {
@@ -684,6 +709,18 @@ void send_logs_now()
             "Send Logs", "Sending the logs to the developer...");
 }
 
+// (Developer Mode's Export Game State: the logs and its packed game state - sendlogs.sh's fourth argument)
+void send_logs_with(const std::string& extra)
+{
+    if (!tools_ready("sendlogs.sh")) return;
+    menu_open = false;
+    fflush(stdout);
+    run_job(Job::Logs,
+            tool("sendlogs.sh") + " " + task::quoted(port_dir()) + " " PM_VERSION " " + task::quoted(cfg.reply_email) +
+                " " + task::quoted(extra),
+            "Export Game State", "Sending the game state and the logs to the developer...");
+}
+
 void send_logs()
 {
     if (cfg.reply_email.empty() && !cfg.reply_asked) {
@@ -767,6 +804,22 @@ void draw_notice()
 // rule its own switch - names and words from the engine's rules::fix_info /
 // adnd_info, so a new one shows here by itself). Every line says what it
 // does at the page's foot. The port's own: Controls, Quit, and System's
+// Developer Mode (Tom, 2026-11-30): its state - on in this game (the engine's play::dev_*), the maps and doors its
+// pages list, the square picker (Jump to Map's second step, Jump Here)
+bool dev_on = false;
+struct DevRow {
+    std::string name;
+    int         a = 0, b = 0, c = 0, e = 0;     // (a map: area, script; a door: x, y, its target x, y)
+};
+std::vector<DevRow> dev_maps, dev_doors;
+bool dev_pick = false;                  // the square picker is up
+int  dev_px = 0, dev_py = 0, dev_pdir = 0;
+void dev_game_left();
+void dev_game_opened();
+void draw_dev_badge();
+void draw_dev_pick();
+void dev_shell_tick();
+
 // Check for Updates / Reply Address.
 enum MenuItem : uint8_t {
     MResume,
@@ -783,9 +836,12 @@ enum MenuItem : uint8_t {
     MQuickOn, MQuick,                       // Quick Actions
     MControls, MPadMoves, MSwap, MTouchPad, MPadSize, MPadAlpha,   // Controls (the last three: a touch screen's)
     MRescan, MClean, MDevice, MUpdate, MSendLogs, MReplyAddr, MFolder, MAbout, MChangeLog,   // System (MFolder, MAbout, MChangeLog: Android's)
+    MDevPg, MDevOn, MDevRestore, MDevJump, MDevHere, MDevDoors, MDevWhere, MDevFights, MDevWalls, MDevExport,
+    MDevImport, MDevMap, MDevDoor,          // Developer Mode (System's, once unlocked; MDevMap / MDevDoor: arg the row)
     MBack
 };
-enum class Page : uint8_t { Top, Display, Audio, Play, Enhance, Rules, FixGames, Fixes, Cheats, Quick, Controls, System };
+enum class Page : uint8_t { Top, Display, Audio, Play, Enhance, Rules, FixGames, Fixes, Cheats, Quick, Controls, System,
+                            Developer, DevMaps, DevDoors };
 struct MItem {
     MenuItem m;
     int      arg;
@@ -805,6 +861,9 @@ Page page_parent(Page p)
     case Page::Rules:
     case Page::FixGames: return Page::Play;
     case Page::Fixes: return Page::FixGames;
+    case Page::Developer: return Page::System;
+    case Page::DevMaps:
+    case Page::DevDoors: return Page::Developer;
     default: return Page::Top;
     }
 }
@@ -824,6 +883,7 @@ Page page_of(MenuItem m)
     case MRulesPg: return Page::Rules;
     case MFixGamesPg: return Page::FixGames;
     case MFixGame: return Page::Fixes;
+    case MDevPg: return Page::Developer;
     default: return Page::Top;
     }
 }
@@ -841,6 +901,9 @@ const char* page_title(Page p)
     case Page::Quick: return "Quick Actions";
     case Page::Controls: return "Controls";
     case Page::System: return "System";
+    case Page::Developer: return "Developer";
+    case Page::DevMaps: return "Jump to Map";
+    case Page::DevDoors: return "Doors That Move You";
     default: return "Menu";
     }
 }
@@ -1003,6 +1066,29 @@ void menu_build()
 #ifndef __ANDROID__
         add(MReplyAddr);
 #endif
+        if (cfg.developer) add(MDevPg);
+        break;
+    case Page::Developer:
+        add(MDevOn);
+        if (dev_on) {
+            add(MDevRestore);
+            add(MDevJump);
+            add(MDevHere);
+            add(MDevDoors);
+        }
+        add(MDevWhere);
+        add(MDevFights);
+        add(MDevWalls);
+        if (dev_on) {
+            add(MDevExport);
+            add(MDevImport);
+        }
+        break;
+    case Page::DevMaps:
+        for (size_t i = 0; i < dev_maps.size(); ++i) add(MDevMap, static_cast<int>(i));
+        break;
+    case Page::DevDoors:
+        for (size_t i = 0; i < dev_doors.size(); ++i) add(MDevDoor, static_cast<int>(i));
         break;
     }
     if (menu_page != Page::Top) add(MBack);
@@ -1119,6 +1205,19 @@ void menu_label(const MItem& it, char* out, size_t cap)
     case MMerchant: snprintf(out, cap, "Merchant"); break;
     case MSanctuary: snprintf(out, cap, "Sanctuary"); break;
     case MTrainer: snprintf(out, cap, "Trainer"); break;
+    case MDevPg: snprintf(out, cap, "Developer"); break;
+    case MDevOn: snprintf(out, cap, "Developer Mode: %s", dev_on ? "On" : "Off"); break;
+    case MDevRestore: snprintf(out, cap, "Restore Now"); break;
+    case MDevJump: snprintf(out, cap, "Jump to Map"); break;
+    case MDevHere: snprintf(out, cap, "Jump Here"); break;
+    case MDevDoors: snprintf(out, cap, "Doors That Move You"); break;
+    case MDevWhere: snprintf(out, cap, "Where Am I: %s", cfg.dev_where ? "On" : "Off"); break;
+    case MDevFights: snprintf(out, cap, "No Random Encounters: %s", cfg.dev_no_fights ? "On" : "Off"); break;
+    case MDevWalls: snprintf(out, cap, "Walk Through Walls: %s", cfg.dev_walls ? "On" : "Off"); break;
+    case MDevExport: snprintf(out, cap, "Export Game State"); break;
+    case MDevImport: snprintf(out, cap, "Import Game State"); break;
+    case MDevMap: snprintf(out, cap, "%s", it.arg < static_cast<int>(dev_maps.size()) ? dev_maps[it.arg].name.c_str() : ""); break;
+    case MDevDoor: snprintf(out, cap, "%s", it.arg < static_cast<int>(dev_doors.size()) ? dev_doors[it.arg].name.c_str() : ""); break;
     case MBack: snprintf(out, cap, "Back"); break;
     default: out[0] = 0; break;
     }
@@ -1260,6 +1359,26 @@ const char* menu_help(const MItem& it)
     case MMerchant: return "All the game's shops' goods in one shop; Id free.";
     case MSanctuary: return "The game's camp: rests are never interrupted.";
     case MTrainer: return "The game's training hall: every class, free; Modify for anyone.";
+    case MDevPg: return "Tools for checking the maps: jump anywhere, walk through walls. Your game is put aside first.";
+    case MDevOn:
+        return "On: your game is put aside where nothing can touch it and saving is off. Off puts the game back as it "
+               "was when you turned Developer Mode on. Turned on at the exploring menu.";
+    case MDevRestore: return "Back to how the game was when Developer Mode went on; Developer Mode stays on.";
+    case MDevJump: return "Pick any map of this game, then a square and facing.";
+    case MDevHere: return "Pick a square of this map to jump to.";
+    case MDevDoors: return "This map's doors and stairs that send you elsewhere on it: Go Through each.";
+    case MDevWhere: return "The map, square and facing shown in a corner while Developer Mode is on.";
+    case MDevFights: return "No fights at all while Developer Mode is on - the party is taken to have fled.";
+    case MDevWalls: return "Walk through any wall of the map while Developer Mode is on.";
+#ifdef __ANDROID__
+    case MDevExport: return "Your email app opens with the game as it is now, where you are, the log and a screenshot - for the developer.";
+    case MDevImport: return "Loads a game state the developer sent: put it in your games folder's IMPORT folder first.";
+#else
+    case MDevExport: return "Sends the game as it is now, where you are and the log to the developer (needs Wi-Fi).";
+    case MDevImport: return "Loads a game state the developer sent: put it in games/IMPORT first.";
+#endif
+    case MDevMap: return "Jump to this map; then pick the square.";
+    case MDevDoor: return "Go through it: the party is put where it leads.";
     case MBack: return "Back a page.";
     default: return "";
     }
@@ -2032,6 +2151,10 @@ void draw_frame()
         panel::draw(SDL_GetTicks());
         if (!menu_open && !prompt_open) draw_keys();
         if (ptr_on && !menu_open) video::pointer(static_cast<int>(ptr_x), static_cast<int>(ptr_y));
+        // (Developer Mode: the badge and Where Am I - the app's own over its views; the square picker)
+        if (!app) draw_dev_badge();
+        if (dev_pick && !app && !menu_open) draw_dev_pick();
+        dev_shell_tick();
     }
     if (jour::active() && !menu_open) {
         // (an entry: the viewer's own frame - the game's text screen or a page; the Android app's viewer is over the
@@ -2609,10 +2732,12 @@ void continue_note()
 #endif
 }
 
+
 void leave_game()
 {
     if (!playing) return;
     continue_note();
+    dev_game_left();
     if (jour::active()) {
         jour::close(cv);
         shell::text(shell::ChJournal, "");
@@ -2694,6 +2819,7 @@ void start_game()
     sync_palette(true);
     plat::log("[port] playing %s from games/%s\n", games::title(here), g.data_dir.c_str());
     continue_note();
+    dev_game_opened();
 }
 
 void message(const char* title, const std::string& body);
@@ -2983,6 +3109,463 @@ void toggle_original()
 // (menu_dry: the value changed in cfg alone - nothing applied or saved; menu_choices works the list out so)
 bool menu_dry = false;
 
+// ---- Developer Mode (Tom, 2026-11-30: "a hidden Developer Mode ... a tool to jump between areas and locations") ----
+// Unlocked by seven Selects in Device Info (the app: seven taps on its version) or developer=1 in settings.cfg; its
+// page under System. On in a game (at the exploring menu): the engine saves the game into _CYD/<folder>/_DEV and fences
+// the game's save folder; ON.TXT there keeps it on across a restart; off puts the game back from that save.
+std::string dev_dir() { return cur_cache + "/_DEV"; }
+
+// (a folder's files removed - the card path's)
+void dev_clear(const std::string& dir)
+{
+    const std::string host = pm::host_path(dir.c_str());
+    if (DIR* d = opendir(host.c_str())) {
+        while (dirent* e = readdir(d))
+            if (e->d_name[0] != '.' && e->d_type != DT_DIR) remove((host + "/" + e->d_name).c_str());
+        closedir(d);
+    }
+}
+
+void dev_apply_options() { play::dev_options(cfg.dev_no_fights, cfg.dev_walls); }
+
+// The map's name for a list or the corner: the cluebook's, else the engine's place name, else the file's
+std::string dev_map_name(int geo_file, int geo_block, int area, int script, int x = 0, int y = 0)
+{
+    char file[16];
+    if (geo_file) snprintf(file, sizeof file, "GEO%d.DAX", geo_file);
+    else snprintf(file, sizeof file, "GEO.DAX");
+    std::string n = cluemaps::name(cur_cache, file, geo_block, x, y);
+    if (n.empty()) {
+        const char* p = places::name(cur_game, area, script);
+        if (p && *p) n = p;
+    }
+    char tail[48];
+    snprintf(tail, sizeof tail, "%sGEO%d map %d", n.empty() ? "" : " (", geo_file, geo_block);
+    return n + tail + (n.empty() ? "" : ")");
+}
+
+// The corner's line: where the party is
+std::string dev_where_line()
+{
+    if (!playing || !play::map()) return "";
+    char file[16] = "";
+    const int block = play::map_source(file, sizeof file);
+    int area = 0, script = 0;
+    play::dev_where(&area, &script);
+    std::string w;
+    if (block >= 0) {
+        w = cluemaps::name(cur_cache, file, block, play::pos_x(), play::pos_y());
+        if (!w.empty()) w += " \xC2\xB7 ";
+        std::string f = file;
+        const size_t dot = f.find('.');
+        if (dot != std::string::npos) f.resize(dot);
+        w += f + " map " + std::to_string(block);
+    }
+    char t[96];
+    snprintf(t, sizeof t, " \xC2\xB7 %d,%d %s", play::pos_x(), play::pos_y(), geo::dir_name(play::dir()));
+    w += t;
+    if (block >= 0 && strncasecmp(file, "GEO", 3) == 0 && file[3] != '.') {
+        if (const cluebook::Layout* l = cluebook::layout(cur_game, static_cast<uint8_t>(atoi(file + 3)),
+                                                         static_cast<uint8_t>(block))) {
+            int u, v;
+            if (cluebook::laid(*l, play::pos_x(), play::pos_y(), &u, &v)) {
+                snprintf(t, sizeof t, " \xC2\xB7 book %d,%d", u, v);
+                w += t;
+            }
+        }
+    }
+    snprintf(t, sizeof t, " \xC2\xB7 area %d script %d", area, script);
+    return w + t;
+}
+
+// A game opened: Developer Mode back if it was on for this game
+void dev_game_opened()
+{
+    dev_on = plat::exists((dev_dir() + "/ON.TXT").c_str());
+    if (!dev_on) return;
+    play::dev_resume();
+    dev_apply_options();
+    plat::log("[port] Developer Mode still on for this game (its save in %s)\n", dev_dir().c_str());
+}
+
+void dev_game_left()
+{
+    if (dev_on) play::dev_end();        // (the fence off; ON.TXT and the save stay: on again at the next open)
+    dev_on = false;
+    dev_pick = false;
+}
+
+void dev_turn_on()
+{
+    if (!playing || !play::dev_ready()) {
+        show_notice("Developer Mode", "Developer Mode can be turned on in a game, at the exploring menu.");
+        return;
+    }
+    const std::string dir = dev_dir();
+    plat::mkdir(dir.c_str());
+    dev_clear(dir);
+    if (!play::dev_begin(dir.c_str())) {
+        show_notice("Developer Mode", "The game couldn't be put aside, so Developer Mode stays off.");
+        return;
+    }
+    if (plat::File f = plat::open((dir + "/ON.TXT").c_str(), "w")) {
+        f.write(reinterpret_cast<const uint8_t*>("on\n"), 3);
+        f.close();
+    }
+    dev_on = true;
+    dev_apply_options();
+    menu_build();
+    show_notice("Developer Mode Is On",
+                "Your game is put aside safely and saving is off. Turning it off brings your game back as it is now.");
+}
+
+void dev_put_back(bool and_off)
+{
+    const char* why = nullptr;
+    if (!play::dev_restore(dev_dir().c_str(), cv, &why)) {
+        show_notice("Developer Mode", why ? why : "The game couldn't be put back.");
+        return;
+    }
+    dev_apply_options();
+    if (!and_off) {
+        menu_open = false;
+        return;
+    }
+    play::dev_end();
+    plat::remove((dev_dir() + "/ON.TXT").c_str());
+    dev_on = false;
+    dev_pick = false;
+    menu_open = false;
+    plat::log("[port] Developer Mode off: the game put back\n");
+}
+void dev_off_yes() { dev_put_back(true); }
+
+void dev_maps_list()
+{
+    dev_maps.clear();
+    std::vector<play::DevMap> m(512);
+    const int n = play::dev_maps(m.data(), static_cast<int>(m.size()));
+    for (int i = 0; i < n; ++i) {
+        DevRow r;
+        r.name = dev_map_name(m[i].geo_file, m[i].geo_block, m[i].area, m[i].script);
+        r.a = m[i].area;
+        r.b = m[i].script;
+        dev_maps.push_back(r);
+    }
+    std::stable_sort(dev_maps.begin(), dev_maps.end(), [](const DevRow& x, const DevRow& y) { return x.name < y.name; });
+    // (two scripts on one map: the first)
+    dev_maps.erase(std::unique(dev_maps.begin(), dev_maps.end(), [](const DevRow& x, const DevRow& y) { return x.name == y.name; }),
+                   dev_maps.end());
+}
+
+void dev_doors_list()
+{
+    dev_doors.clear();
+    play::DevPortal p[96];
+    const int n = play::dev_portals(p, 96);
+    for (int i = 0; i < n; ++i) {
+        DevRow r;
+        char t[64];
+        const char* said = p[i].said & 1 ? " (up)" : p[i].said & 2 ? " (down)" : p[i].said & 4 ? " (stairs)" : "";
+        // (the app's drawer has the arrow; a handheld's letters don't)
+        snprintf(t, sizeof t, "%d,%d %s %s %d,%d%s", p[i].x, p[i].y, geo::dir_name(p[i].dir),
+                 shell::on() ? "\xE2\x86\x92" : "->", p[i].tx, p[i].ty, said);
+        r.name = t;
+        r.a = p[i].x;
+        r.b = p[i].y;
+        r.c = p[i].tx;
+        r.e = p[i].ty;
+        dev_doors.push_back(r);
+    }
+}
+
+// The square picker: the map in hand (the app: its own view, channel 7)
+void dev_pick_open()
+{
+    const geo::Map* m = play::map();
+    if (!playing || !m) {
+        show_notice("Jump Here", "There's no map here to jump on.");
+        return;
+    }
+    dev_px = play::pos_x();
+    dev_py = play::pos_y();
+    dev_pdir = play::dir();
+    dev_pick = true;
+    menu_open = false;
+    if (shell::on()) {
+        // "jump\t<name>\t<w>\t<h>\t<x>\t<y>\t<dir>\t<squares>": a square two hex digits - walls N E S W (bits 0 - 3),
+        // their doors (4 - 7)
+        std::string t = "jump\t";
+        char file[16] = "";
+        const int block = play::map_source(file, sizeof file);
+        t += block >= 0 ? cluemaps::name(cur_cache, file, block, 0, 0) : "";
+        char h[64];
+        snprintf(h, sizeof h, "\t%d\t%d\t%d\t%d\t%d\t", m->w, m->h, dev_px, dev_py, dev_pdir);
+        t += h;
+        for (int y = 0; y < m->h; ++y)
+            for (int x = 0; x < m->w; ++x) {
+                int b = 0;
+                for (int d = 0; d < 4; ++d) {
+                    if (geo::wall(*m, x, y, 2 * d)) b |= 1 << d;
+                    if (geo::door(*m, x, y, 2 * d)) b |= 16 << d;
+                }
+                snprintf(h, sizeof h, "%02X", b);
+                t += h;
+            }
+        shell::text(shell::ChJump, t);
+    }
+}
+
+void dev_pick_done(bool go)
+{
+    dev_pick = false;
+    if (shell::on()) shell::text(shell::ChJump, "");
+    if (go && !play::dev_move(dev_px, dev_py, dev_pdir)) show_notice("Jump Here", "The party couldn't be put there.");
+}
+
+void dev_pick_press(int b)
+{
+    const geo::Map* m = play::map();
+    if (!m) {
+        dev_pick_done(false);
+        return;
+    }
+    switch (b) {
+    case BUp: dev_py = dev_py > 0 ? dev_py - 1 : 0; break;
+    case BDown: dev_py = dev_py + 1 < m->h ? dev_py + 1 : dev_py; break;
+    case BLeft: dev_px = dev_px > 0 ? dev_px - 1 : 0; break;
+    case BRight: dev_px = dev_px + 1 < m->w ? dev_px + 1 : dev_px; break;
+    case BL1: dev_pdir = (dev_pdir + 6) & 6; break;
+    case BR1: dev_pdir = (dev_pdir + 2) & 6; break;
+    case BA: dev_pick_done(true); break;
+    case BB:
+    case BStart: dev_pick_done(false); break;
+    default: break;
+    }
+}
+
+void draw_dev_pick()
+{
+    const geo::Map* m = play::map();
+    if (!m) return;
+    const int cell = m->w <= 16 && m->h <= 16 ? 10 : 160 / (m->w > m->h ? m->w : m->h);
+    const int mw = cell * m->w, mh = cell * m->h, x0 = (320 - mw) / 2, y0 = 18;
+    video::fill(x0 - 6, 4, mw + 12, mh + 38, video::kNavy);
+    video::frame(x0 - 6, 4, mw + 12, mh + 38, video::kGold);
+    video::text_at(x0, 7, "Jump Here", video::kGold);
+    for (int y = 0; y < m->h; ++y)
+        for (int x = 0; x < m->w; ++x) {
+            const int sx = x0 + x * cell, sy = y0 + y * cell;
+            if (x == dev_px && y == dev_py) video::fill(sx + 1, sy + 1, cell - 1, cell - 1, video::kLit);
+            for (int d = 0; d < 8; d += 2) {
+                if (!geo::wall(*m, x, y, d)) continue;
+                const uint32_t col = geo::door(*m, x, y, d) ? video::kGold : video::kCream;
+                if (d == 0) video::fill(sx, sy, cell + 1, 1, col);
+                else if (d == 4) video::fill(sx, sy + cell, cell + 1, 1, col);
+                else if (d == 2) video::fill(sx + cell, sy, 1, cell + 1, col);
+                else video::fill(sx, sy, 1, cell + 1, col);
+            }
+        }
+    char t[64];
+    snprintf(t, sizeof t, "%d,%d facing %s", dev_px, dev_py, geo::dir_name(dev_pdir));
+    video::text_at(x0, y0 + mh + 3, t, video::kCream);
+    video::text_at(x0, y0 + mh + 13, "L1 R1 Turn  A Jump", video::kMuted);
+}
+
+// The DEV MODE badge (bold white on red - Tom, 2026-11-30) and Where Am I, in the top left corner
+void draw_dev_badge()
+{
+    if (!dev_on) return;
+    video::fill(0, 0, 66, 11, 0xFFD21F1F);
+    video::text_at(2, 2, "DEV MODE", 0xFFFFFFFF);
+    if (cfg.dev_where) {
+        std::string w = dev_where_line();
+        // (the overlay's letters: plain ASCII - the middle dots as bars)
+        std::string a;
+        for (size_t i = 0; i < w.size(); ++i) {
+            const unsigned char ch = static_cast<unsigned char>(w[i]);
+            if (ch == 0xC2 && i + 1 < w.size()) {
+                a += '|';
+                ++i;
+            } else if (ch < 0x80) {
+                a += static_cast<char>(ch);
+            }
+        }
+        (void)a;
+        // (the handheld's corner: short - the map, the square, the book's place, area and script)
+        char file[16] = "", t[48];
+        const int block = playing && play::map() ? play::map_source(file, sizeof file) : -1;
+        int area = 0, script = 0;
+        play::dev_where(&area, &script);
+        std::string f = file;
+        if (f.find('.') != std::string::npos) f.resize(f.find('.'));
+        snprintf(t, sizeof t, "%s:%d %d,%d %s A%d S%d", f.c_str(), block, play::pos_x(), play::pos_y(),
+                 geo::dir_name(play::dir()), area, script);
+        video::text_at(0, 12, t, 0xFFFFFFFF, 0xC0000000);
+    }
+}
+
+// What the app shows of it (channel 8): "" off, else "dev\t<where line or nothing>"
+void dev_shell_tick()
+{
+    if (!shell::on()) return;
+    shell::text(shell::ChDev, dev_on ? "dev\t" + (cfg.dev_where ? dev_where_line() : std::string()) : std::string());
+}
+
+// Base64 of a file, 76 a line
+std::string b64_file(const std::string& host)
+{
+    static const char* const k = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    std::string out;
+    FILE* f = fopen(host.c_str(), "rb");
+    if (!f) return out;
+    unsigned char in[57];
+    size_t n;
+    while ((n = fread(in, 1, sizeof in, f)) > 0) {
+        for (size_t i = 0; i < n; i += 3) {
+            const unsigned v = in[i] << 16 | (i + 1 < n ? in[i + 1] << 8 : 0) | (i + 2 < n ? in[i + 2] : 0);
+            out += k[v >> 18 & 63];
+            out += k[v >> 12 & 63];
+            out += i + 1 < n ? k[v >> 6 & 63] : '=';
+            out += i + 2 < n ? k[v & 63] : '=';
+        }
+        out += '\n';
+    }
+    fclose(f);
+    return out;
+}
+
+// A folder's files packed as one text (Export Game State - the handhelds' relay takes text): "game\t<title>",
+// "where\t<line>", then per file "== <name>" and its base64
+std::string dev_pack(const std::string& dir)
+{
+    std::string t = "GOLDBOX STATE 1\ngame\t" + std::string(games::title(cur_game)) + "\nwhere\t" + dev_where_line() + "\n";
+    const std::string host = pm::host_path(dir.c_str());
+    if (DIR* d = opendir(host.c_str())) {
+        while (dirent* e = readdir(d)) {
+            if (e->d_name[0] == '.' || e->d_type == DT_DIR) continue;
+            t += std::string("== ") + e->d_name + "\n" + b64_file(host + "/" + e->d_name);
+        }
+        closedir(d);
+    }
+    return t;
+}
+
+// STATE.TXT's files written into dir; false: not one
+bool dev_unpack(const std::string& state_host, const std::string& dir)
+{
+    FILE* f = fopen(state_host.c_str(), "rb");
+    if (!f) return false;
+    std::string all;
+    char buf[4096];
+    size_t n;
+    while ((n = fread(buf, 1, sizeof buf, f)) > 0) all.append(buf, n);
+    fclose(f);
+    if (all.compare(0, 15, "GOLDBOX STATE 1") != 0) return false;
+    auto val = [](char c) -> int {
+        return c >= 'A' && c <= 'Z' ? c - 'A' : c >= 'a' && c <= 'z' ? c - 'a' + 26 : c >= '0' && c <= '9' ? c - '0' + 52
+             : c == '+' ? 62 : c == '/' ? 63 : -1;
+    };
+    const std::string host = pm::host_path(dir.c_str());
+    FILE* out = nullptr;
+    int acc = 0, bits = 0, files = 0;
+    size_t i = 0;
+    while (i < all.size()) {
+        size_t e = all.find('\n', i);
+        if (e == std::string::npos) e = all.size();
+        const std::string line = all.substr(i, e - i);
+        i = e + 1;
+        if (line.compare(0, 3, "== ") == 0) {
+            if (out) fclose(out);
+            std::string name = line.substr(3);
+            if (name.find('/') != std::string::npos || name.find("..") != std::string::npos) return false;
+            out = fopen((host + "/" + name).c_str(), "wb");
+            acc = bits = 0;
+            if (out) ++files;
+            continue;
+        }
+        if (!out) continue;
+        for (char c : line) {
+            const int v = val(c);
+            if (v < 0) continue;
+            acc = acc << 6 | v;
+            bits += 6;
+            if (bits >= 8) {
+                bits -= 8;
+                fputc(acc >> bits & 0xFF, out);
+            }
+        }
+    }
+    if (out) fclose(out);
+    return files > 0;
+}
+
+void send_logs_with(const std::string& extra);   // (below: Send Logs with a file of its own)
+
+void dev_export()
+{
+    const std::string ex = dev_dir() + "/EXPORT";
+    plat::mkdir(ex.c_str());
+    dev_clear(ex);
+    if (!play::snapshot(ex.c_str())) {
+        show_notice("Export Game State", "The game as it is now couldn't be saved for the export.");
+        return;
+    }
+#ifdef __ANDROID__
+    menu_open = false;
+    const std::string shot = dev_dir() + "/SCREEN.BMP";
+    video::save_bmp(pm::host_path(shot.c_str()).c_str());
+    android_export(pm::host_path(ex.c_str()), dev_where_line(), pm::host_path(shot.c_str()));
+#else
+    const std::string state = pm::host_path((dev_dir() + "/STATE.TXT").c_str());
+    if (FILE* f = fopen(state.c_str(), "wb")) {
+        const std::string t = dev_pack(ex);
+        fwrite(t.data(), 1, t.size(), f);
+        fclose(f);
+    }
+    send_logs_with(state);
+#endif
+}
+
+void dev_import()
+{
+    const std::string from = std::string(games::kRootDir) + "/IMPORT";
+    const std::string im = dev_dir() + "/IMPORT";
+    plat::mkdir(im.c_str());
+    dev_clear(im);
+    bool ok = dev_unpack(pm::host_path((from + "/STATE.TXT").c_str()), im);
+    if (!ok) {
+        // (the save's own files dropped there as they are)
+        const std::string host = pm::host_path(from.c_str()), to = pm::host_path(im.c_str());
+        if (DIR* d = opendir(host.c_str())) {
+            while (dirent* e = readdir(d)) {
+                if (e->d_name[0] == '.' || e->d_type == DT_DIR) continue;
+                FILE* a = fopen((host + "/" + e->d_name).c_str(), "rb");
+                FILE* b = a ? fopen((to + "/" + e->d_name).c_str(), "wb") : nullptr;
+                char buf[4096];
+                size_t n;
+                while (a && b && (n = fread(buf, 1, sizeof buf, a)) > 0) fwrite(buf, 1, n, b);
+                if (a) fclose(a);
+                if (b) fclose(b);
+                ok = ok || (a && b);
+            }
+            closedir(d);
+        }
+    }
+    if (!ok) {
+        show_notice("Import Game State", "There's no game state in " + shown_path(pm::games_root()) +
+                                             "/IMPORT - put the file the developer sent there first.");
+        return;
+    }
+    const char* why = nullptr;
+    if (!play::dev_restore(im.c_str(), cv, &why)) {
+        show_notice("Import Game State", why ? why : "That game state couldn't be loaded into this game.");
+        return;
+    }
+    dev_apply_options();
+    menu_open = false;
+}
+
 void menu_change(int step)
 {
     const MItem it = menu_items[menu_sel];
@@ -3073,6 +3656,21 @@ void menu_change(int step)
         break;
     case MClueMaps: cfg.clue_maps = !cfg.clue_maps; break;
     case MClueDark: cfg.clue_dark = !cfg.clue_dark; break;
+    case MDevWhere: cfg.dev_where = !cfg.dev_where; break;
+    case MDevFights:
+        cfg.dev_no_fights = !cfg.dev_no_fights;
+        if (!menu_dry && dev_on) dev_apply_options();
+        break;
+    case MDevWalls:
+        cfg.dev_walls = !cfg.dev_walls;
+        if (!menu_dry && dev_on) dev_apply_options();
+        break;
+    case MDevOn:
+        if (menu_dry) return;
+        if (dev_on) show_notice("Turn Off Developer Mode?", "Your game goes back to how it was when you turned "
+                                "Developer Mode on. Everything since is gone.", "Restore and Turn Off", dev_off_yes, "Cancel");
+        else dev_turn_on();
+        return;
     default:
         if (const uint16_t bit = comfort_bit(m)) {
             cfg.comforts_off ^= bit;
@@ -3717,6 +4315,21 @@ void android_editor_op(int op, int arg, const char* text)
 void menu_press(int b)
 {
     if (help_open || device_open) {
+        // (Developer Mode's unlock - Tom, 2026-11-30: seven Selects in Device Info)
+        static int selects = 0;
+        if (device_open && !about_open && b == BSelect) {
+            if (cfg.developer) {
+                show_notice("Developer Mode", "Developer Mode is already unlocked: System > Developer.");
+            } else if (++selects >= 7) {
+                selects = 0;
+                cfg.developer = true;
+                settings_save(conf_dir, cfg);
+                show_notice("Developer Mode", "Unlocked: System > Developer.");
+            } else if (selects >= 3) {
+                show_notice("Developer Mode", std::to_string(7 - selects) + " more presses to Developer Mode.");
+            }
+            return;
+        }
         if (b == BA || b == BB || b == BStart) help_open = device_open = false;
         return;
     }
@@ -3772,6 +4385,41 @@ void menu_press(int b)
         case MSanctuary: cheat_go(2); break;
         case MTrainer: cheat_go(3); break;
         case MEditor: editor_begin(); break;
+        case MDevOn: menu_change(1); break;
+        case MDevWhere:
+        case MDevFights:
+        case MDevWalls: menu_change(1); break;
+        case MDevRestore: dev_put_back(false); break;
+        case MDevJump:
+            if (!playing || !play::dev_ready()) {
+                show_notice("Jump to Map", "Jumps are made in a game, at the exploring menu.");
+                break;
+            }
+            dev_maps_list();
+            if (dev_maps.empty()) show_notice("Jump to Map", "No maps of this game were found to jump to.");
+            else menu_go(Page::DevMaps);
+            break;
+        case MDevMap:
+            if (it.arg < static_cast<int>(dev_maps.size()) && play::dev_ready()) {
+                const DevRow& r = dev_maps[it.arg];
+                play::dev_jump(r.a, r.b, play::pos_x(), play::pos_y(), play::dir());
+                dev_pick_open();
+            }
+            break;
+        case MDevHere: dev_pick_open(); break;
+        case MDevDoors:
+            dev_doors_list();
+            if (dev_doors.empty()) show_notice("Doors That Move You", "This map has no doors or stairs that move you elsewhere on it.");
+            else menu_go(Page::DevDoors);
+            break;
+        case MDevDoor:
+            if (it.arg < static_cast<int>(dev_doors.size())) {
+                const DevRow& r = dev_doors[it.arg];
+                if (play::dev_move(r.c, r.e, play::dir())) menu_open = false;
+            }
+            break;
+        case MDevExport: dev_export(); break;
+        case MDevImport: dev_import(); break;
         case MRescan:
             if (playing) leave_game();          // (in a game: leaves it first - the CYD's)
             menu_open = false;
@@ -3835,7 +4483,10 @@ void menu_press(int b)
 // The screens stay this front end's: a controller still drives each.
 
 constexpr int kOpChooserPlay = 10, kOpLookAgain = 11, kOpChooserSelect = 12, kOpChooserContinue = 13,
-              kOpChooserMode = 14, kOpJournalClose = 15, kOpReport = 18, kOpPick = 19, kOpKey = 20;
+              kOpChooserMode = 14, kOpJournalClose = 15, kOpReport = 18, kOpPick = 19, kOpKey = 20,
+              // (Developer Mode: the square picked - index x + 256 y, value the facing; the picker cancelled; the
+              // version tapped seven times; the strip's Jump Here)
+              kOpJump = 21, kOpJumpCancel = 22, kOpDevUnlock = 23, kOpDevHere = 24;
 void menu_pick(int i, int k);
 void press(int b);
 
@@ -3927,6 +4578,29 @@ void android_op(int op, int index, int value)
         // (the chooser's own toggle - Tiles 1 / Cards 2; the Display page's line shows the same)
         cfg.chooser = static_cast<uint8_t>(value < 0 || value > 2 ? 0 : value);
         settings_save(conf_dir, cfg);
+        return;
+    }
+    if (op == kOpJump || op == kOpJumpCancel) {
+        if (dev_pick) {
+            if (op == kOpJump) {
+                dev_px = index & 255;
+                dev_py = index >> 8;
+                dev_pdir = value & 6;
+            }
+            dev_pick_done(op == kOpJump);
+        }
+        return;
+    }
+    if (op == kOpDevUnlock) {
+        if (!cfg.developer) {
+            cfg.developer = true;
+            settings_save(conf_dir, cfg);
+            if (menu_open) menu_build();
+        }
+        return;
+    }
+    if (op == kOpDevHere) {
+        if (dev_on && playing && !menu_open) dev_pick_open();
         return;
     }
     if (op == kOpKey) {
@@ -4274,6 +4948,8 @@ std::string android_menu_text()
         if (it.m == MBack) kind = 'X';                    // (the drawer's back arrow)
         else if (it.m == MReplyAddr) kind = 'A';          // (opens the keyboard)
         else if (it.m == MJournal || it.m == MQuick) kind = 'P';   // (open a page of their own)
+        else if (it.m == MDevJump || it.m == MDevDoors) kind = 'P';
+        else if (it.m == MDevMap || it.m == MDevDoor) kind = 'A';   // (a map's name may hold ": ")
         else if (it.m == MVolume) {
             kind = 'L';
             name = "Volume";
@@ -4450,6 +5126,10 @@ void press(int b)
         jlist_press(b);
         return;
     }
+    if (dev_pick && !shell::on()) {
+        dev_pick_press(b);
+        return;
+    }
     if (ed_open) {
         editor_press(b);
         return;
@@ -4585,6 +5265,8 @@ void button(int b, bool down)
         // pressed meanwhile)
         if (down) {
             select_alone = true;
+        } else if (select_alone && menu_open && device_open) {
+            menu_press(BSelect);            // (Developer Mode's unlock: seven Selects in Device Info)
         } else if (select_alone && playing && screen == Screen::Play && !menu_open) {
             ptr_mode = !ptr_mode;
             ptr_on = ptr_mode;

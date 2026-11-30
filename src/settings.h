@@ -26,6 +26,12 @@ struct Settings {
     bool    no_race_limits = false;   // the Disable Race Level Limits cheat (Tom, 2026-11-21)
     bool    clue_maps = true;         // the Companion shows the cluebook's own map pictures (Tom, 2026-11-27)
     bool    clue_dark = true;         // ... light on dark (Tom, 2026-11-28: the white maps stand out)
+    // Developer Mode (Tom, 2026-11-30 - hidden: seven Selects in Device Info / seven taps on the app's version, or
+    // developer=1 here): its page under System; its switches Where Am I, No Random Encounters, Walk Through Walls
+    bool    developer = false;
+    bool    dev_where = true;
+    bool    dev_no_fights = false;
+    bool    dev_walls = false;
     std::string reply_email;    // Send Logs: the player's reply address ("" none) - goes with the logs
     bool    reply_asked = false; // Send Logs asked for it once (the player may have said No Thanks)
     // ---- the menus by Tom's tree (v0.12.0, engine 0.209.0)

@@ -3,9 +3,9 @@
 # game files) with the firmware's curl to the developer's log relay, a small
 # web script that emails them on (tools/logrelay/Code.gs in the repo). The
 # player's reply address, if they gave one, goes with them.
-#   sendlogs.sh <gamedir> <version> [reply address]
+#   sendlogs.sh <gamedir> <version> [reply address] [a game state - Developer Mode's Export Game State]
 # -> SENT <n> [thanks]   or   ERROR <what to tell the player>
-game="$1"; ver="$2"; reply="$3"
+game="$1"; ver="$2"; reply="$3"; state="$4"
 RELAY="${GOLDBOX_RELAY_URL:-https://script.google.com/macros/s/AKfycbwzwY0ThckpiiYTi0npBbaCzLvE5ppzWmilPtgH-w4uclPy28K9YXqqs8jolAJIm3bh/exec}"
 fail() { echo "ERROR $*"; exit 1; }
 [ -d "$game" ] || fail "The port's folder wasn't found."
@@ -31,6 +31,8 @@ add() {
   args+=(--data-urlencode "file:$2@$tmp/$2")
   n=$((n + 1))
 }
+# (Developer Mode: the game state first - the relay takes up to 3 MB)
+[ -n "$state" ] && add "$state" "state.txt" 2800000
 # This run's log, the run before, the updater's, the device, the settings,
 # and what the engine wrote about each game
 add "$game/log.txt" "log.txt" 600000

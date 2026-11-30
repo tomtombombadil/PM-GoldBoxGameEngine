@@ -4,6 +4,9 @@ Tick off with the version that did it. Never ask Tom the same thing twice. Tom's
 a finished one moves to Done.
 
 ## Tom
+- [ ] **Developer Mode (0.41.0)** on a handheld: System › Device Info, press Select seven times, then System ›
+      Developer - Developer Mode on (in a game, exploring), Jump to Map, Jump Here, a save (it should refuse),
+      Developer Mode off (the game as it was).
 - [ ] The Android app (APK-GoldBoxGameEngine) on your phone: the folder screen (default folder, then Choose
       Folder on one of your own), a game copied in over USB, the scan, then play by touch alone (On-Screen
       Buttons Auto), then with a Bluetooth controller (the buttons go away; a touch brings them back).
@@ -78,6 +81,9 @@ a finished one moves to Done.
       the changes there? Anything awkward on the buttons? (Checked here by script in Curse at 640 x 480 and 1280 x
       720 - not on a device.)
 ## Claude
+- [ ] **Developer Mode** (0.41.0): checked on the PC only (Curse Steam: on, Jump to Map, the picker, a save refused,
+      Doors, off). Not yet: a handheld; Export by the relay end to end (the relay's 3 MB, a STATE.TXT unpacked by
+      Import); the Dark Queen (no maps listed yet); a typed note on a handheld's export (the app has its box).
 - [ ] **Maps laid out as the cluebooks lay them out** (Tom, 2026-11-30 09:39): 0.40.0 - Curse's Teshwave ruins (the
       engine's `cluebook::layout`; the picture and the drawn map). Checked on the PC: the arrow on the book's
       rubbled room (game 9,10 -> book 5,14), the drawn map in the book's shape. Next (the engine's TODO): the Flying

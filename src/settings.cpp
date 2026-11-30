@@ -60,6 +60,10 @@ bool settings_load(const std::string& dir, Settings& s)
         else if (!strcmp(line, "no_race_limits")) s.no_race_limits = v != 0;
         else if (!strcmp(line, "clue_maps")) s.clue_maps = v != 0;
         else if (!strcmp(line, "clue_dark")) s.clue_dark = v != 0;
+        else if (!strcmp(line, "developer")) s.developer = v != 0;
+        else if (!strcmp(line, "dev_where")) s.dev_where = v != 0;
+        else if (!strcmp(line, "dev_no_fights")) s.dev_no_fights = v != 0;
+        else if (!strcmp(line, "dev_walls")) s.dev_walls = v != 0;
         else if (!strcmp(line, "saved_no_race_limits")) s.saved_no_race_limits = v != 0;
         else if (!strcmp(line, "reply_asked")) s.reply_asked = v != 0;
     }
@@ -94,5 +98,7 @@ bool settings_save(const std::string& dir, const Settings& s)
             static_cast<unsigned long long>(s.saved_fixes_off), s.saved_max_hp ? 1 : 0, s.saved_font);
     fprintf(f, "no_race_limits=%d\nsaved_no_race_limits=%d\n", s.no_race_limits ? 1 : 0, s.saved_no_race_limits ? 1 : 0);
     fprintf(f, "clue_maps=%d\nclue_dark=%d\n", s.clue_maps ? 1 : 0, s.clue_dark ? 1 : 0);
+    fprintf(f, "developer=%d\ndev_where=%d\ndev_no_fights=%d\ndev_walls=%d\n", s.developer ? 1 : 0, s.dev_where ? 1 : 0,
+            s.dev_no_fights ? 1 : 0, s.dev_walls ? 1 : 0);
     return fclose(f) == 0;
 }
