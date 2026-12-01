@@ -45,12 +45,13 @@ SCRIPT="Gold Box Game Engine.sh"
 # launch does it again. Settings (conf/) and the player's games (games/)
 # are never in a release, so they stay.
 UPD="$GAMEDIR/.update"
+script_args=("$@")         # (inside ufail "$@" is ufail's own words - code review m2)
 if [ -z "$GOLDBOX_SKIP_UPDATE" ] && [ -f "$UPD/READY" ] && [ -f "$UPD/staged/goldbox/VERSION" ]; then
   ULOG="$GAMEDIR/update.log"
   ulog() { echo "[goldbox-update] $*"; echo "$(date '+%F %T') $*" >> "$ULOG" 2>/dev/null; }
   ufail() {
     ulog "FAILED: $* - left staged, the next launch tries again"
-    GOLDBOX_SKIP_UPDATE=1 exec /bin/bash "$PORTSDIR/$SCRIPT" "$@"
+    GOLDBOX_SKIP_UPDATE=1 exec /bin/bash "$PORTSDIR/$SCRIPT" "${script_args[@]}"
   }
   ulog "applying $(cat "$UPD/READY") over $(cat "$GAMEDIR/VERSION" 2>/dev/null)"
   cp -a "$UPD/staged/goldbox/." "$GAMEDIR/" 2>>"$ULOG" || cp -rf "$UPD/staged/goldbox/." "$GAMEDIR/" 2>>"$ULOG" \

@@ -41,7 +41,10 @@ struct HostSource : dax::ByteSource {
     explicit HostSource(const std::string& path)
     {
         f = fopen(path.c_str(), "rb");
-        if (f && fseek(f, 0, SEEK_END) == 0) n = static_cast<uint32_t>(ftell(f));
+        if (f && fseek(f, 0, SEEK_END) == 0) {
+            const long end = ftell(f);      // (-1 on a failure: no size, not 4 GB - m13)
+            n = end > 0 && end < 0x7FFFFFFFL ? static_cast<uint32_t>(end) : 0;
+        }
     }
     ~HostSource() override
     {
@@ -106,14 +109,20 @@ struct Writer : cluebook::Sink {
     bool picture(const cluebook::Map& m, int square, int w, int h, const uint8_t* rgb) override
     {
         const std::string g = geo_name(m);
-        plat::File f = plat::open(pic_path(cache, g.c_str(), m.block).c_str(), "w");
+        // (a picture the card couldn't take whole is no picture: not listed, so the list doesn't promise it - m13)
+        const std::string path = pic_path(cache, g.c_str(), m.block);
+        plat::File f = plat::open(path.c_str(), "w");
         if (!f) return true;
         uint8_t head[10] = {'C', 'M', 'I', '1', static_cast<uint8_t>(square), static_cast<uint8_t>(square >> 8),
                             static_cast<uint8_t>(w), static_cast<uint8_t>(w >> 8), static_cast<uint8_t>(h),
                             static_cast<uint8_t>(h >> 8)};
-        f.write(head, sizeof head);
-        f.write(rgb, static_cast<size_t>(w) * h * 3);
-        f.close();
+        const size_t n = static_cast<size_t>(w) * h * 3;
+        bool ok = f.write(head, sizeof head) == sizeof head && f.write(rgb, n) == n;
+        ok = f.close_checked() && ok;
+        if (!ok) {
+            plat::remove(path.c_str());
+            return true;
+        }
         char line[48];
         snprintf(line, sizeof line, "%s\t%d\t", g.c_str(), m.block);
         list += line;
@@ -240,7 +249,14 @@ const Picture* picture(const std::string& cache, const char* file, int block)
         pic.square = head[4] | head[5] << 8;
         pic.w = head[6] | head[7] << 8;
         pic.h = head[8] | head[9] << 8;
-        pic.rgb.resize(static_cast<size_t>(pic.w) * pic.h * 3);
+        // (the size the header says must be the file's: a damaged file asks for no gigabytes - m13)
+        const size_t n = static_cast<size_t>(pic.w) * pic.h * 3;
+        if (pic.w == 0 || pic.h == 0 || f.size() != n + sizeof head) {
+            f.close();
+            return nullptr;
+        }
+        f.seek(sizeof head);
+        pic.rgb.resize(n);
         if (f.read(pic.rgb.data(), pic.rgb.size()) != static_cast<int>(pic.rgb.size())) pic.rgb.clear();
     }
     f.close();

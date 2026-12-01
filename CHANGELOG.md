@@ -3,6 +3,31 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.44.2] - 2026-12-01
+
+Built on the CYD engine 0.258.1 (unchanged). This repo's own code review (Tom 2026-12-01; `docs/CODE_REVIEW_TODO.md`):
+no critical issues; the two major and all 18 minor ones fixed.
+
+- **Saving is safe from a power cut**: a file the game replaces (saves, Quick Actions, the music, the editor's
+  files) is now written to the card in full and then swapped in one step - before, the old file was deleted
+  first, so a handheld switched off at that moment could lose it. Settings (settings.cfg) and the game list's
+  pictures are written the same way now.
+- **Quitting during Send Logs or Check for Updates no longer crashes the port**: the helper script (and its
+  download) is stopped and the port closes normally.
+- **Updates**: a release's checksum must be fetched and must match - a checksum download that failed no longer
+  lets the update through unchecked. A failed update now restarts the launch script with the right arguments.
+- **Damaged files made by the scan are made again** instead of being trusted: a game list picture or a cluebook
+  map picture cut short, or a games list (GAMES.TXT) with a wrong number in it.
+- Smaller things: Quick Actions' member list on Android could step to a row that doesn't exist; a typed number in
+  the Character Editor is held to the engine's range; Developer Mode's Export / Import check every file they
+  write (an export the card couldn't take whole isn't sent; an import is all or nothing); folders are recognised
+  on file systems that don't say what an entry is; the scan's counters redraw at most 20 times a second (long
+  scans a little quicker); a renamed folder is found again by its new name while the port runs; a journal page
+  too large for the memory at a zoom says so instead of crashing; on Android a tap's numbers can no longer get
+  mixed up on 32-bit phones, and the Character Editor's typed text can't go to the wrong edit.
+- The log relay (`tools/logrelay/Code.gs`): an upload refused for the mailbox's daily limit no longer uses up one
+  of the day's reports. **Takes effect only when Tom pastes it and deploys a new version.**
+
 ## [0.44.1] - 2026-12-01
 
 Built on the CYD engine 0.258.1.

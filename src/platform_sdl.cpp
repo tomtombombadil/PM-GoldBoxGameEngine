@@ -50,29 +50,40 @@ std::string step(const std::string& dir, const std::string& name)
     return exact;       // (not there: a file or folder about to be made)
 }
 
+// (the folders on the way, once found, remembered: each look a slow step through Android's shared storage, and the
+// scan opens the same folders again and again - only a folder, never the last part, which may be a file about to be
+// made; forgotten when a folder is removed or renamed, and past 4096 of them - code review m10)
+std::mutex found_m;
+std::unordered_map<std::string, std::string> found;
+
 } // namespace
+
+void paths_forget()
+{
+    std::lock_guard<std::mutex> lock(found_m);
+    found.clear();
+}
 
 std::string host_path(const char* p)
 {
     if (strncmp(p, "/GOLDBOX", 8) != 0 || (p[8] != '/' && p[8] != 0)) return p;
-    // (the folders on the way, once found, remembered: each look a slow step through Android's shared storage,
-    // and the scan opens the same folders again and again - only a folder, never the last part, which may be a
-    // file about to be made)
-    static std::mutex m;
-    static std::unordered_map<std::string, std::string> found;
     std::string out = games_root();
     const char* s = p + 8;
     while (*s) {
         while (*s == '/') ++s;
         const char* e = s;
         while (*e && *e != '/') ++e;
-        if (e > s) {
+        if (e - s == 2 && s[0] == '.' && s[1] == '.') {
+            s = e;          // (".." dropped: nothing outside the games folder)
+            continue;
+        }
+        if (e > s && !(e - s == 1 && s[0] == '.')) {
             const bool last = *e == 0 || (*e == '/' && e[1] == 0);
             const std::string key = out + "/" + std::string(s, e);
             if (last) {
                 out = step(out, std::string(s, e));
             } else {
-                std::unique_lock<std::mutex> lock(m);
+                std::unique_lock<std::mutex> lock(found_m);
                 auto it = found.find(key);
                 if (it != found.end()) {
                     out = it->second;
@@ -80,6 +91,7 @@ std::string host_path(const char* p)
                     lock.unlock();
                     const std::string got = step(out, std::string(s, e));
                     lock.lock();
+                    if (found.size() >= 4096) found.clear();
                     found[key] = got;
                     out = got;
                 }
@@ -355,6 +367,7 @@ bool rename(const char* from, const char* to)
     if (fstat(fd, &st) == 0 && S_ISREG(st.st_mode)) fsync(fd);
     ::close(fd);
     listings_forget();
+    pm::paths_forget();             // (a folder may be what moves)
     if (::rename(f.c_str(), t.c_str()) == 0) return true;
     // (only where the file system won't replace: a folder in the way and the like - as before, the old one out first)
     if (errno != EEXIST && errno != ENOTEMPTY && errno != EPERM && errno != EISDIR && errno != ENOTDIR) return false;
@@ -371,7 +384,9 @@ bool rmdir(const char* path)
 {
     if (fenced(path)) return false;
     listings_forget();
-    return ::rmdir(pm::host_path(path).c_str()) == 0;
+    const bool gone = ::rmdir(pm::host_path(path).c_str()) == 0;
+    if (gone) pm::paths_forget();
+    return gone;
 }
 bool mkdir(const char* path)
 {

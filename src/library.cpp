@@ -41,11 +41,19 @@ void keep(const std::vector<std::string>& folders, const std::vector<GameDir>& f
     plat::mkdir((std::string(games::kRootDir) + "/" + kCacheDir).c_str());
     FILE* f = fopen(pm::host_path(kept_path().c_str()).c_str(), "w");
     if (!f) return;
-    fprintf(f, "games 1\n");
-    for (const std::string& n : folders) fprintf(f, "top\t%s\n", n.c_str());
-    for (const GameDir& g : found)
-        fprintf(f, "game\t%s\t%s\t%d\t%d\t%d\n", g.folder.c_str(), g.data_dir.c_str(), static_cast<int>(g.game),
-                g.hlib ? 1 : 0, g.files);
+    // (a name with a tab or a line end in it can't be kept in this file's lines: no file then - each start scans,
+    // as before there was one; m14)
+    auto plain = [](const std::string& n) { return n.find_first_of("\t\r\n") == std::string::npos; };
+    bool ok = true;
+    for (const std::string& n : folders) ok = ok && plain(n);
+    for (const GameDir& g : found) ok = ok && plain(g.folder) && plain(g.data_dir);
+    if (ok) {
+        fprintf(f, "games 1\n");
+        for (const std::string& n : folders) fprintf(f, "top\t%s\n", n.c_str());
+        for (const GameDir& g : found)
+            fprintf(f, "game\t%s\t%s\t%d\t%d\t%d\n", g.folder.c_str(), g.data_dir.c_str(), static_cast<int>(g.game),
+                    g.hlib ? 1 : 0, g.files);
+    }
     fclose(f);
 }
 
@@ -80,10 +88,17 @@ bool scan_kept(std::vector<GameDir>& out)
                 good = false;
                 break;
             }
+            // (the game's number as the engine counts them: a number past its table is a damaged file, looked
+            // for again - games::info would read past its end; code review m14)
+            const int n = atoi(fld[2]);
+            if (n < 0 || n >= static_cast<int>(games::kGameCount) || !*fld[0] || !*fld[1]) {
+                good = false;
+                break;
+            }
             GameDir g;
             g.folder = fld[0];
             g.data_dir = fld[1];
-            g.game = static_cast<games::Game>(atoi(fld[2]));
+            g.game = static_cast<games::Game>(n);
             g.hlib = atoi(fld[3]) != 0;
             g.files = atoi(fld[4]);
             got.push_back(g);

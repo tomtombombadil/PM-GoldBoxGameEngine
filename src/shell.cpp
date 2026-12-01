@@ -10,6 +10,7 @@
 
 #include <atomic>
 #include <deque>
+#include <memory>
 #include <mutex>
 #include <string>
 
@@ -33,21 +34,20 @@ enum : Sint32 { kButton = 1, kLayout = 2, kMenu = 3, kEditor = 4 };
 
 void (*menu_fn)(int, int, int) = nullptr;
 void (*editor_fn)(int, int, const char*) = nullptr;
-// The editor's texts, in the order their events were pushed (any thread writes, the game's thread takes)
-std::mutex              ed_mu;
-std::deque<std::string> ed_texts;
-
-void push(Sint32 code, intptr_t a, intptr_t b)
+// (an event of ours: the channel in code, two values in data1 / data2 and a third in windowID - unused by user
+// events - so nothing is packed into one pointer's bits (32-bit ARM: code review m16); false: not queued)
+bool push(Sint32 code, intptr_t a, intptr_t b, Uint32 c = 0)
 {
     const uint32_t t = ev_type.load();
-    if (!t) return;
+    if (!t) return false;
     SDL_Event e;
     SDL_zero(e);
     e.type = t;
     e.user.code = code;
+    e.user.windowID = c;
     e.user.data1 = reinterpret_cast<void*>(a);
     e.user.data2 = reinterpret_cast<void*>(b);
-    SDL_PushEvent(&e);
+    return SDL_PushEvent(&e) == 1;
 }
 
 // A call to the activity (GoldBoxActivity) from the game's thread
@@ -87,22 +87,15 @@ bool take(const SDL_Event& e, void (*press)(int, bool))
         if (press) press(static_cast<int>(reinterpret_cast<intptr_t>(e.user.data1)),
                          reinterpret_cast<intptr_t>(e.user.data2) != 0);
     } else if (e.user.code == kMenu) {
-        const intptr_t packed = reinterpret_cast<intptr_t>(e.user.data2);
         if (menu_fn)
-            menu_fn(static_cast<int>(reinterpret_cast<intptr_t>(e.user.data1)), static_cast<int>(packed >> 16),
-                    static_cast<int16_t>(packed & 0xFFFF));
+            menu_fn(static_cast<int>(reinterpret_cast<intptr_t>(e.user.data1)), static_cast<int>(static_cast<int32_t>(e.user.windowID)),
+                    static_cast<int>(reinterpret_cast<intptr_t>(e.user.data2)));
     } else if (e.user.code == kEditor) {
-        std::string t;
-        {
-            std::lock_guard<std::mutex> g(ed_mu);
-            if (!ed_texts.empty()) {
-                t = ed_texts.front();
-                ed_texts.pop_front();
-            }
-        }
+        // (the text travels with its event - a dropped event can't leave a queue of texts out of step: m15)
+        std::unique_ptr<std::string> t(static_cast<std::string*>(e.user.data2));
         if (editor_fn)
-            editor_fn(static_cast<int>(reinterpret_cast<intptr_t>(e.user.data1)),
-                      static_cast<int>(reinterpret_cast<intptr_t>(e.user.data2)), t.c_str());
+            editor_fn(static_cast<int>(reinterpret_cast<intptr_t>(e.user.data1)), static_cast<int>(static_cast<int32_t>(e.user.windowID)),
+                      t ? t->c_str() : "");
     } else if (e.user.code == kLayout) {
         int v[9], p[28], pn;
         {
@@ -250,7 +243,7 @@ JNIEXPORT void JNICALL Java_io_github_tomtombombadil_goldbox_GoldBoxActivity_nat
 JNIEXPORT void JNICALL Java_io_github_tomtombombadil_goldbox_GoldBoxActivity_nativeMenu(JNIEnv*, jclass, jint op,
                                                                                        jint index, jint value)
 {
-    shell::push(shell::kMenu, op, (static_cast<intptr_t>(index) << 16) | (static_cast<intptr_t>(value) & 0xFFFF));
+    shell::push(shell::kMenu, op, value, static_cast<Uint32>(index));
 }
 
 // The Character Editor page's taps (main.cpp's android_editor_op): an op, a number, a text (null: "")
@@ -265,11 +258,8 @@ JNIEXPORT void JNICALL Java_io_github_tomtombombadil_goldbox_GoldBoxActivity_nat
             env->ReleaseStringUTFChars(text, c);
         }
     }
-    {
-        std::lock_guard<std::mutex> g(shell::ed_mu);
-        shell::ed_texts.push_back(t);
-    }
-    shell::push(shell::kEditor, op, arg);
+    std::string* held = new std::string(std::move(t));
+    if (!shell::push(shell::kEditor, op, reinterpret_cast<intptr_t>(held), static_cast<Uint32>(arg))) delete held;
 }
 
 } // extern "C"

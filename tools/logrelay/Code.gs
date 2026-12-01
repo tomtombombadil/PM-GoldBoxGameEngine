@@ -42,6 +42,9 @@ function doPost(e) {
     const reply = address(p.reply);
     const day = today();
 
+    // (the mailbox's own daily quota first: an upload refused for it isn't counted as one of the day's reports)
+    if (MailApp.getRemainingDailyQuota() < 2) return text('ERROR busy - try again tomorrow');
+
     // Today's counts (one script property; a lock so two uploads don't trip each other)
     const lock = LockService.getScriptLock();
     lock.waitLock(20000);
@@ -64,7 +67,6 @@ function doPost(e) {
     } finally {
       lock.releaseLock();
     }
-    if (MailApp.getRemainingDailyQuota() < 2) return text('ERROR busy - try again tomorrow');
 
     const stamp = Utilities.formatDate(new Date(), 'Etc/UTC', 'yyyyMMdd-HHmmss');
     const zip = Utilities.zip(blobs, 'goldbox-logs_' + stamp + '_v' + (info.version || 'x') + '.zip');

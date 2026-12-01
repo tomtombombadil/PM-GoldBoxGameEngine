@@ -4,6 +4,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <sys/stat.h>
+#include <unistd.h>
 
 namespace {
 std::string file_of(const std::string& dir) { return dir + "/settings.cfg"; }
@@ -88,7 +89,10 @@ bool settings_load(const std::string& dir, Settings& s)
 bool settings_save(const std::string& dir, const Settings& s)
 {
     mkdir(dir.c_str(), 0755);
-    FILE* f = fopen(file_of(dir).c_str(), "w");
+    // (written beside it, on the card, then renamed over it: a power cut mid-save leaves the old file whole, never
+    // a short one - the reply address, Confirm Button and the display lost; code review m11)
+    const std::string path = file_of(dir), tmp = path + ".tmp";
+    FILE* f = fopen(tmp.c_str(), "w");
     if (!f) return false;
     fprintf(f, "fit=%d\nsound=%d\nvolume=%d\nfont=%d\nswap_ab=%d\npad_moves=%d\n", s.fit, s.sound, s.volume, s.font,
             s.swap_ab ? 1 : 0, s.pad_moves ? 1 : 0);
@@ -109,5 +113,12 @@ bool settings_save(const std::string& dir, const Settings& s)
     fprintf(f, "clue_maps=%d\nclue_dark=%d\n", s.clue_maps ? 1 : 0, s.clue_dark ? 1 : 0);
     fprintf(f, "developer=%d\ndev_where=%d\ndev_no_fights=%d\ndev_walls=%d\n", s.developer ? 1 : 0, s.dev_where ? 1 : 0,
             s.dev_no_fights ? 1 : 0, s.dev_walls ? 1 : 0);
-    return fclose(f) == 0;
+    bool ok = fflush(f) == 0 && !ferror(f);
+    if (ok) fsync(fileno(f));
+    ok = fclose(f) == 0 && ok;
+    if (!ok || rename(tmp.c_str(), path.c_str()) != 0) {
+        remove(tmp.c_str());
+        return false;
+    }
+    return true;
 }

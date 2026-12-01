@@ -49,12 +49,19 @@ fetch)
   rm -rf "$up"; mkdir -p "$up" || fail "Can't write to the card."
   curl -sfL --connect-timeout 10 -m 600 -o "$up/update.zip" "$zip_url" \
     || { rm -rf "$up"; fail "Download failed. Check Wi-Fi and try again."; }
-  if [ -n "$sha_url" ] && command -v sha256sum >/dev/null 2>&1; then
-    want="$(curl -sfL --connect-timeout 10 -m 20 "$sha_url" | awk '{print $1}')"
-    if [ -n "$want" ]; then
+  # (the release's checksum: when the release has one it MUST be fetched and match - a failed fetch is no pass;
+  # only a firmware without sha256sum goes on unchecked, said in the output - code review m1)
+  if [ -n "$sha_url" ]; then
+    if command -v sha256sum >/dev/null 2>&1; then
+      want="$(curl -sfL --connect-timeout 10 -m 20 "$sha_url" | awk '{print $1}')"
+      [ -n "$want" ] || { rm -rf "$up"; fail "Couldn't fetch the download's checksum. Check Wi-Fi and try again."; }
       got="$(sha256sum "$up/update.zip" | awk '{print $1}')"
       [ "$got" = "$want" ] || { rm -rf "$up"; fail "The download failed its integrity check. Try again."; }
+    else
+      echo "NOTE no sha256sum on this firmware: the download's checksum not checked (the zip's own test still is)"
     fi
+  else
+    echo "NOTE the release has no checksum file: not checked (the zip's own test still is)"
   fi
   unzip -tqq "$up/update.zip" >/dev/null 2>&1 || { rm -rf "$up"; fail "The downloaded file is damaged. Try again."; }
   unzip -oqq "$up/update.zip" -d "$up/staged" || { rm -rf "$up"; fail "Unpacking failed (card full?)."; }

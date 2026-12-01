@@ -136,7 +136,15 @@ bool read_head(const std::string& cache, Head& h, plat::File* keep = nullptr)
 {
     plat::File f = plat::open((cache + "/" + kFile).c_str());
     if (!f) return false;
-    const bool ok = static_cast<size_t>(f.read(reinterpret_cast<uint8_t*>(&h), sizeof h)) == sizeof h && memcmp(h.magic, "PMA2", 4) == 0;
+    bool ok = static_cast<size_t>(f.read(reinterpret_cast<uint8_t*>(&h), sizeof h)) == sizeof h && memcmp(h.magic, "PMA2", 4) == 0;
+    // (the whole picture there too: a file cut short - a full card, a power cut - is made again, not kept for good;
+    // code review m12)
+    if (ok) {
+        const size_t want = sizeof h + (h.kind != 0 && h.rows > 0 && h.width > 0
+                                            ? static_cast<size_t>(h.rows) * static_cast<size_t>(h.width) * 4 : 0);
+        ok = f.size() == want;
+        f.seek(sizeof h);
+    }
     if (ok && keep) *keep = std::move(f);
     else f.close();
     return ok;
@@ -165,11 +173,18 @@ int make(const library::GameDir& g, const std::string& cache, Want w)
     if (px) h.kind = 2;
     else if ((px = icon(g, w.rows, w.icon_rows)) != nullptr) h.kind = 1;
     shown_for.clear();
-    plat::File f = plat::open((cache + "/" + kFile).c_str(), "w");
+    // (written whole beside it, then renamed over it - the list never reads a half-made picture; m12)
+    const std::string path = cache + "/" + kFile, tmp = path + ".tmp";
+    plat::File f = plat::open(tmp.c_str(), "w");
     if (!f) return 0;
-    f.write(reinterpret_cast<const uint8_t*>(&h), sizeof h);
-    if (px) f.write(reinterpret_cast<const uint8_t*>(px), static_cast<size_t>(w.rows) * video::back_w() * 4);
-    f.close();
+    const size_t n = static_cast<size_t>(w.rows) * video::back_w() * 4;
+    bool ok = f.write(reinterpret_cast<const uint8_t*>(&h), sizeof h) == sizeof h;
+    if (px) ok = ok && f.write(reinterpret_cast<const uint8_t*>(px), n) == n;
+    ok = f.close_checked() && ok;
+    if (!ok || !plat::rename(tmp.c_str(), path.c_str())) {
+        plat::remove(tmp.c_str());
+        h.kind = 0;
+    }
     // (the decoders' own buffers aren't kept: the list reads the file)
     pixels = std::vector<uint32_t>();
     ipixels = std::vector<uint32_t>();

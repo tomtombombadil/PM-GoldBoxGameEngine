@@ -1,5 +1,7 @@
 #include "jour.h"
 
+#include <new>
+
 #include "engine/games.h"
 #include "engine/journal.h"
 #include "engine/pdf.h"
@@ -16,6 +18,7 @@
 #include <cstdio>
 #include <cstring>
 #include <memory>
+#include <new>
 #include <strings.h>
 #include <vector>
 
@@ -709,8 +712,23 @@ void turn_doc()
     doc_h = nh;
 }
 
-// The entry's page at a zoom
+bool make_doc_at(dax::ByteSource& src, const journal::Info& info, int first, int count, Zoom z);
+
+// The entry's page at a zoom - a page the memory can't hold (a long map at Double: up to 200 MB) is one that can't
+// be shown, not the program's end by std::bad_alloc (code review m17)
 bool make_doc(dax::ByteSource& src, const journal::Info& info, int first, int count, Zoom z)
+{
+    try {
+        return make_doc_at(src, info, first, count, z);
+    } catch (const std::bad_alloc&) {
+        std::vector<uint32_t>().swap(doc);
+        doc_w = doc_h = 0;
+        plat::log("[journal] not enough memory for that page at this zoom\n");
+        return false;
+    }
+}
+
+bool make_doc_at(dax::ByteSource& src, const journal::Info& info, int first, int count, Zoom z)
 {
     const int aspect = video::pixel_aspect() > 0 ? video::pixel_aspect() : 1000;
     if (z == Zoom::Turned) {

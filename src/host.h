@@ -16,8 +16,10 @@ namespace pm {
 // The folder that stands for /GOLDBOX
 std::string& games_root();
 // The host path of a card path (each part matched ignoring case when the
-// exact name isn't there)
+// exact name isn't there). A ".." part is dropped: a card path never leads out of games_root().
 std::string host_path(const char* card_path);
+// The folders host_path remembered, forgotten (a folder removed or renamed - plat::rmdir / rename do it)
+void paths_forget();
 
 // Sound: opens SDL's audio device (false: none - the game runs silent)
 bool audio_begin();

@@ -776,7 +776,7 @@ void job_tick()
         update_zip = task::field(out, "ZIP");
         update_sha = task::field(out, "SHA");
         const bool pre = task::field(out, "PRE") == "1";
-        if (update_tag.empty() || version_number(update_tag) <= version_number(PM_VERSION)) {
+        if (update_tag.size() < 2 || version_number(update_tag) <= version_number(PM_VERSION)) {
             show_notice("Updates", "This is the newest version (" PM_VERSION ").");
             return;
         }
@@ -786,6 +786,11 @@ void job_tick()
                     "Download", update_fetch, "Later");
     } else if (was == Job::Fetch) {
         update_staged = task::field(out, "STAGED");
+        if (update_staged.size() < 2) {     // (no "STAGED vX" though the script ended well: nothing staged - m3)
+            update_staged.clear();
+            show_notice("Updates", "It didn't work (see log.txt).");
+            return;
+        }
         show_notice("Update Ready", "Version " + update_staged.substr(1) + " is downloaded and checked. It starts the next time the port does.",
                     "Restart Now", update_restart, "Later");
     } else {
@@ -2413,6 +2418,16 @@ void scan_put(const char* line, bool replace)
     if (replace && !scan_log.empty()) scan_log.back() = line;
     else scan_log.push_back(line);
     plat::log("[scan] %s\n", line);
+    // (a counter in place - "page 12 of 99" - redrawn at most every 50 ms: each present waits for the screen's
+    // refresh, so a long scan spent a share of itself showing counters; any other line shows at once, the whole
+    // list with it - code review m9)
+    static Uint32 last_shown = 0;
+    const Uint32 now = SDL_GetTicks();
+    if (replace && now - last_shown < 50) {
+        SDL_PumpEvents();
+        return;
+    }
+    last_shown = now;
     if (shell::on()) {
         // (the Android app's page: its lines go to it - and the drawer told it is out of the way: the scan runs
         // here without the frame loop, so a menu left open over it stayed, its taps unheard - Tom, 2026-11-28)
@@ -3175,13 +3190,23 @@ bool menu_dry = false;
 // the game's save folder; ON.TXT there keeps it on across a restart; off puts the game back from that save.
 std::string dev_dir() { return cur_cache + "/_DEV"; }
 
+// (a folder's entry a plain file? the listing's kind, or - where the file system doesn't say (DT_UNKNOWN) - a look
+// at it; code review m6)
+bool entry_is_file(const std::string& host_dir, const dirent* e)
+{
+    if (e->d_type == DT_REG) return true;
+    if (e->d_type != DT_UNKNOWN && e->d_type != DT_LNK) return false;
+    struct stat st;
+    return stat((host_dir + "/" + e->d_name).c_str(), &st) == 0 && S_ISREG(st.st_mode);
+}
+
 // (a folder's files removed - the card path's)
 void dev_clear(const std::string& dir)
 {
     const std::string host = pm::host_path(dir.c_str());
     if (DIR* d = opendir(host.c_str())) {
         while (dirent* e = readdir(d))
-            if (e->d_name[0] != '.' && e->d_type != DT_DIR) remove((host + "/" + e->d_name).c_str());
+            if (e->d_name[0] != '.' && entry_is_file(host, e)) remove((host + "/" + e->d_name).c_str());
         closedir(d);
     }
 }
@@ -3503,7 +3528,7 @@ std::string dev_pack(const std::string& dir)
     const std::string host = pm::host_path(dir.c_str());
     if (DIR* d = opendir(host.c_str())) {
         while (dirent* e = readdir(d)) {
-            if (e->d_name[0] == '.' || e->d_type == DT_DIR) continue;
+            if (e->d_name[0] == '.' || !entry_is_file(host, e)) continue;
             t += std::string("== ") + e->d_name + "\n" + b64_file(host + "/" + e->d_name);
         }
         closedir(d);
@@ -3514,50 +3539,62 @@ std::string dev_pack(const std::string& dir)
 // STATE.TXT's files written into dir; false: not one
 bool dev_unpack(const std::string& state_host, const std::string& dir)
 {
+    // (a STATE.TXT is a save's few files in base64 - the relay's 3 MB at most; anything far bigger isn't one - m5)
+    constexpr size_t kMaxState = 8u << 20;
     FILE* f = fopen(state_host.c_str(), "rb");
     if (!f) return false;
     std::string all;
     char buf[4096];
     size_t n;
-    while ((n = fread(buf, 1, sizeof buf, f)) > 0) all.append(buf, n);
+    while ((n = fread(buf, 1, sizeof buf, f)) > 0 && all.size() <= kMaxState) all.append(buf, n);
     fclose(f);
-    if (all.compare(0, 15, "GOLDBOX STATE 1") != 0) return false;
+    if (all.size() > kMaxState || all.compare(0, 15, "GOLDBOX STATE 1") != 0) return false;
     auto val = [](char c) -> int {
         return c >= 'A' && c <= 'Z' ? c - 'A' : c >= 'a' && c <= 'z' ? c - 'a' + 26 : c >= '0' && c <= '9' ? c - '0' + 52
              : c == '+' ? 62 : c == '/' ? 63 : -1;
     };
     const std::string host = pm::host_path(dir.c_str());
+    // (every file whole or the import fails - a file left open, half written or not made at all is no import: m5)
     FILE* out = nullptr;
+    bool good = true;
     int acc = 0, bits = 0, files = 0;
+    auto finish = [&]() {
+        if (out && fclose(out) != 0) good = false;
+        out = nullptr;
+    };
     size_t i = 0;
-    while (i < all.size()) {
+    while (good && i < all.size()) {
         size_t e = all.find('\n', i);
         if (e == std::string::npos) e = all.size();
         const std::string line = all.substr(i, e - i);
         i = e + 1;
         if (line.compare(0, 3, "== ") == 0) {
-            if (out) fclose(out);
+            finish();
             std::string name = line.substr(3);
-            if (name.find('/') != std::string::npos || name.find("..") != std::string::npos) return false;
+            if (name.empty() || name.find('/') != std::string::npos || name.find("..") != std::string::npos) {
+                good = false;
+                break;
+            }
             out = fopen((host + "/" + name).c_str(), "wb");
+            if (!out) good = false;
             acc = bits = 0;
-            if (out) ++files;
+            ++files;
             continue;
         }
         if (!out) continue;
         for (char c : line) {
             const int v = val(c);
             if (v < 0) continue;
-            acc = acc << 6 | v;
+            acc = (acc << 6 | v) & 0xFFFF;
             bits += 6;
             if (bits >= 8) {
                 bits -= 8;
-                fputc(acc >> bits & 0xFF, out);
+                if (fputc(acc >> bits & 0xFF, out) == EOF) good = false;
             }
         }
     }
-    if (out) fclose(out);
-    return files > 0;
+    finish();
+    return good && files > 0;
 }
 
 void send_logs_with(const std::string& extra);   // (below: Send Logs with a file of its own)
@@ -3578,10 +3615,16 @@ void dev_export()
     android_export(pm::host_path(ex.c_str()), dev_where_line(), pm::host_path(shot.c_str()));
 #else
     const std::string state = pm::host_path((dev_dir() + "/STATE.TXT").c_str());
+    // (a STATE.TXT the card couldn't take whole is not sent as if it were - m7)
+    bool written = false;
     if (FILE* f = fopen(state.c_str(), "wb")) {
         const std::string t = dev_pack(ex);
-        fwrite(t.data(), 1, t.size(), f);
-        fclose(f);
+        written = fwrite(t.data(), 1, t.size(), f) == t.size();
+        written = fclose(f) == 0 && written;
+    }
+    if (!written) {
+        show_notice("Export Game State", "The export couldn't be written (is the card full?).");
+        return;
     }
     send_logs_with(state);
 #endif
@@ -3599,15 +3642,16 @@ void dev_import()
         const std::string host = pm::host_path(from.c_str()), to = pm::host_path(im.c_str());
         if (DIR* d = opendir(host.c_str())) {
             while (dirent* e = readdir(d)) {
-                if (e->d_name[0] == '.' || e->d_type == DT_DIR) continue;
+                if (e->d_name[0] == '.' || !entry_is_file(host, e)) continue;
                 FILE* a = fopen((host + "/" + e->d_name).c_str(), "rb");
                 FILE* b = a ? fopen((to + "/" + e->d_name).c_str(), "wb") : nullptr;
                 char buf[4096];
                 size_t n;
-                while (a && b && (n = fread(buf, 1, sizeof buf, a)) > 0) fwrite(buf, 1, n, b);
+                bool copied = a && b;
+                while (copied && (n = fread(buf, 1, sizeof buf, a)) > 0) copied = fwrite(buf, 1, n, b) == n;
                 if (a) fclose(a);
-                if (b) fclose(b);
-                ok = ok || (a && b);
+                if (b && fclose(b) != 0) copied = false;
+                ok = ok || copied;
             }
             closedir(d);
         }
@@ -4015,6 +4059,7 @@ void ed_kb_key(char ch)
     } else if (!ed_text.empty()) {
         long long v = strtoll(ed_text.c_str(), nullptr, 10);
         if (v > 2147483647LL) v = 2147483647LL;
+        if (v < -2147483647LL - 1) v = -2147483647LL - 1;     // (the app's box can send any text - m8)
         play::EditField f{};
         if (play::edit_set(ed_m, ed_kb, static_cast<int32_t>(v)) && play::edit_field(ed_m, ed_kb, f)) {
             snprintf(line, sizeof line, "%s: %s%s", f.label, f.shown, f.value != v ? " (held to its limits)." : ".");
@@ -4743,7 +4788,7 @@ void android_op(int op, int index, int value)
             quick_press(value < 0 ? BLeft : BRight);
         } else if (op == kOpPick && index == 1) {
             // (the member list: value - how many members on from the one shown)
-            if (q_rows > 0) q_row = (q_row + value) % q_rows;
+            if (q_rows > 0) q_row = ((q_row + value) % q_rows + q_rows) % q_rows;     // (a step back from the first: the last - m4)
         } else if (op == shell::MenuBack) {
             quick_press(BB);                // (back to the menu - Tom, 2026-11-28)
         } else if (op == shell::MenuClose) {
