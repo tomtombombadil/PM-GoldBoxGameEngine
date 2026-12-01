@@ -3,6 +3,24 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.44.0] - 2026-11-30
+
+Built on the CYD engine 0.258.0.
+
+- **Stacked AC Bonuses**, a new cheat on the Cheats page (engine 0.258.0; Tom, 2026-11-30): every armour class bonus
+  adds up - a ring of protection counts over magic armour too (the games and the Dungeon Masters Guide drop it
+  there), so does a cloak of protection (Darkness, Treasures, the Dark Queen), and two rings both count (the games
+  take the better one). Armour against bracers stays the better of the two. No game has an amulet of protection.
+  Off by default and under Original Games (settings.cfg `stacked_ac`). Seen by the port's buttons in PoolRad: a
+  fighter in Banded Mail +1 with a Shield +2 and a Ring of Protection +3 - AC -3 with the cheat off, -6 with it on.
+  The engine's test program checked it in all nine games.
+- **Y's order** (Tom, 2026-11-30): Party first, then the map (in a fight: Battle), then the map's key when the
+  cluebook gives it one; Y goes down the key a page at a time, and past its last page the key and the Enhanced
+  Map/Party Display go away - it no longer starts the key over from the top. B in the key goes back to the map.
+  On a wide panel (the display beside the game) Y opens the key, pages it, and past its end puts the display away;
+  the next Y brings it back. Seen by the port's buttons at 640 x 480 (PoolRad's slums: Party, Map, away; Steam
+  Curse with its cluebook: Party, Map, the key's pages, away, and B back to the map) and 1280 x 720 (Curse).
+
 ## [0.43.2] - 2026-11-30
 
 Built on the CYD engine 0.257.2.

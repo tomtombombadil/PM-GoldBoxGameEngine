@@ -7,11 +7,9 @@ a finished one moves to Done.
 - [ ] **Developer Mode (0.41.0)** on a handheld: System › Device Info, press Select seven times, then System ›
       Developer - Developer Mode on (in a game, exploring), Jump to Map, Jump Here, a save (it should refuse),
       Developer Mode off (the game as it was).
-- [ ] **Ring of Protection over magic armour** (Tom, 2026-11-30: "Its bonuses should stack with magic armor and magic
-      shield"): it adds with a magic shield and with ordinary armour; over MAGIC armour PoolRad's original gives
-      nothing to AC (seen in DOSBox, v0.43.1), as DMG p.130 says ("does not add to armor value if magical armor is
-      worn, although it does add to saving throw die rolls"). Stacking it there too would be a change from the
-      original and the book: an Enhancement switch in the engine (off by default, every game) - or keep it as it is?
+- [ ] v0.44.0 on a handheld: Y - Party, Map, the map's key a page at a time (where the cluebook gives one), then all
+      away; Start - Cheats - Stacked AC Bonuses on, a member with magic armour and a ring of protection (View: the
+      AC better by the ring's plus).
 - [ ] The Android app (APK-GoldBoxGameEngine) on your phone: the folder screen (default folder, then Choose
       Folder on one of your own), a game copied in over USB, the scan, then play by touch alone (On-Screen
       Buttons Auto), then with a Bluetooth controller (the buttons go away; a touch brings them back).
@@ -350,12 +348,14 @@ a finished one moves to Done.
       app updates ports) and a word with them about Send Logs (a port
       that uploads logs) - ask in the testing thread; (5) the PR itself
       from Tom's fork of PortsMaster/PortMaster-New, branch `goldbox`.
-- [ ] Keep the `cyd` pin current (built on CYD 0.257.1). Tom, 2026-11-14:
+- [ ] Keep the `cyd` pin current (built on CYD 0.258.0). Tom, 2026-11-14:
       Enhanced Map/Party Display map / party-info changes are in work in the CYD (small
       boards first; the party-info layout may be rearranged) - when they
       land, move the pin and bring `src/panel.*` along.
 
 ## Done
+- [x] v0.44.0 (Tom, 2026-11-30) **Stacked AC Bonuses** (his answer to the ring question; engine 0.258.0) and **Y's
+      order** Party > Map > the key's pages > away (the key went round to its top for ever; Party came last).
 - [x] v0.43.1 (Tom, 2026-11-30) **Character Editor: Most Hit Points' game limit** - Modify's new-character bound
       (Constitution once: 54 for a 5th-level fighter with 18) replaced by every level's die at its highest (70);
       engine 0.257.1, the engine's test program on every game's save A.

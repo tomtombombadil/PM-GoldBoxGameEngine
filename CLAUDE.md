@@ -31,6 +31,10 @@ and maintains it; it is the primary output of the Claude Project
 - The port's name is "Gold Box Game Engine", its folder `goldbox` - settled.
 - B = Back / Exit (SPEC 4). L2 / R2 = list up / down, no side-step
   buttons; Y = the Enhanced Map/Party Display slide-out; no Look button (SPEC 4).
+- **Y's order** (Tom, 2026-11-30, v0.44.0): Party, then the map (a fight: Battle), then the map's key when it has
+  one, Y paging it, and past its last page the Enhanced Map/Party Display and the key away - never round to the
+  key's top again (`key_by_y`, `journal_press`; `panel::next` / `hide`). B in the key: the map back. Tom calls the
+  panel "EMPD" for short.
 - **The Enhanced Map/Party Display slides in from the RIGHT** (Tom, 2026-11-14: he had
   said left and meant right - the 3D view / fight field stay in sight).
   On wide panels (16:9 and the like) it stands beside the game instead

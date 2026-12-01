@@ -535,9 +535,17 @@ void next()
         view = View::None;
         return;
     }
-    if (view == View::None) view = first();
-    else if (view == View::Party) view = View::None;
-    else view = View::Party;
+    // (Tom, 2026-11-30: Party first, then the map - in a fight the battlefield - then away; main.cpp opens the map's
+    // key between the map and away when it has one)
+    if (view == View::None) view = View::Party;
+    else if (view == View::Party) view = first();
+    else view = View::None;
+}
+
+void hide()
+{
+    view = View::None;
+    if (docked()) side_wanted = false;
 }
 
 void draw(uint32_t now_ms)

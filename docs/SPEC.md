@@ -96,8 +96,11 @@ direction keys (`play::fight_dir`, `fight_select`), typed keys
   the **right** over the game screen (208 of 320 pixels; from the right
   the 3D view and a fight's field, at the screen's left, stay in sight -
   Tom), the game going on
-  under it - the D-pad still walks and the map follows. Y again: the next
-  view, then away. Exploring: Map (walls, doors gold short of the corners, locked red, secret
+  under it - the D-pad still walks and the map follows. **Y: Party, then the map (in a fight: Battle), then the
+  map's key when the cluebook gives the map one (the journal's viewer, the map behind it), Y a page at a time,
+  and past the key's last page everything away** - no going round (Tom, 2026-11-30, v0.44.0; B in the key: back
+  to the map). Beside the game on a wide panel: Y puts the key up, pages it, past its end the panel away; the
+  next Y brings it back. Exploring: Map (walls, doors gold short of the corners, locked red, secret
   doors S - the engine's `play::map_secret`, turned on an up-and-down wall - archways an opening with serifs
   (`play::map_arch`), one-way doors half a door on their side and an arrow out the other (the map's bytes;
   no legend words - Tom, 2026-11-27), the party's arrow a pixel clear of each wall - Tom, 2026-11-27, from
@@ -110,7 +113,7 @@ direction keys (`play::fight_dir`, `fight_select`), typed keys
   draw there left out (a door to a square not drawn beside it never one-way); the party on such a square - the
   drawn map square for square. On
   PoolRad's wilderness the lines are where a step is refused and the
-  scripts' places are orange squares, the legend "Place"), Party; in a fight: Battle, Party. Party
+  scripts' places are orange squares, the legend "Place"); Party first; in a fight: Party, Battle. Party
   and Battle are the engine's own views (`game/companion.*`) through its
   Painter, stretched across by 4 / 3 for 8-pixel letters.
   **Wide panels** (Tom, 2026-11-14: "16:9 devices and similar ... to the
@@ -387,7 +390,9 @@ on screen the overlay is 320 again.
   - **Cheats**: Healer, Merchant, Sanctuary, Trainer (`play::cheat_open` -
     the game's own screens; only at the exploring menu, else a message says
     so), Max Hit Points, Disable Race Level Limits (v0.12.9: no race stops a class's levels), Auto-Identify and Weak
-    Enemies (v0.43.0, engine 0.256.0). Always there (no switch).
+    Enemies (v0.43.0, engine 0.256.0), **Stacked AC Bonuses** (v0.44.0, engine 0.258.0; Tom, 2026-11-30: every
+    armour class bonus adds up - a ring of protection over magic armour, a cloak of protection, both rings;
+    settings.cfg `stacked_ac`, off by default and under Original Games). Always there (no switch).
   - **Character Editor** (v0.35.0; Tom, 2026-11-29 - the CYD's editor, engine 0.243.0+: `play::edit_*`, the brief
     cyd/docs/character_editor.md): the Cheats page's line "Character Editor (Save First)", in a game, opened only
     where the other cheats open (`play::edit_ready`, else a notice). One page over the game (`draw_editor`,

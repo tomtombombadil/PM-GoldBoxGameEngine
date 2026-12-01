@@ -24,13 +24,15 @@
 
 namespace panel {
 
-// Y: closed -> the first view -> the next ... -> closed. Exploring: Map,
-// Party; in a fight: Battle, Party. Beside the game (a wide panel): on / off.
+// Y: closed -> Party -> the map (in a fight: Battle) -> closed (Tom, 2026-11-30). Beside the game (a wide panel):
+// on / off.
 void next();
-// The map is what Y moves on from now (the map view, or the panel beside the game): the next press shows the
-// map's key first (Tom, 2026-11-29: Map > Key > Party), then next()
+// The map is what Y moves on from now (the map view, or the panel beside the game): the next press opens the
+// map's key when it has one (Tom, 2026-11-30: Party > Map > Key, Y pages the key, past its end all away)
 bool at_map();
 void close();
+// Away altogether - the view closed, and beside the game the panel put away too (the key's last Y)
+void hide();
 bool open();
 // It stands beside the game (a wide panel) or under it (a square one) now
 bool docked_on();

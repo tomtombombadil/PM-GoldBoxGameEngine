@@ -26,6 +26,7 @@ struct Settings {
     bool    no_race_limits = false;   // the Disable Race Level Limits cheat (Tom, 2026-11-21)
     bool    auto_identify = false;    // the Auto-Identify cheat (engine 0.256.0)
     bool    weak_enemies = false;     // the Weak Enemies cheat (engine 0.256.0)
+    bool    stacked_ac = false;       // the Stacked AC Bonuses cheat (engine 0.258.0; Tom, 2026-11-30)
     bool    clue_maps = true;         // the Companion shows the cluebook's own map pictures (Tom, 2026-11-27)
     bool    clue_dark = true;         // ... light on dark (Tom, 2026-11-28: the white maps stand out)
     // Developer Mode (Tom, 2026-11-30 - hidden: seven Selects in Device Info / seven taps on the app's version, or
@@ -46,6 +47,7 @@ struct Settings {
     bool    saved_no_race_limits = false;
     bool    saved_auto_identify = false;
     bool    saved_weak_enemies = false;
+    bool    saved_stacked_ac = false;
     uint8_t saved_font = 0;
 };
 
