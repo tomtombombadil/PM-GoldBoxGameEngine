@@ -112,3 +112,17 @@ jobs:
           PRE="--prerelease"; [ "$STABLE" = "true" ] && PRE="--latest"
           gh release create "$TAG" dist/goldbox_port-$V.zip dist/goldbox_port-$V.zip.sha256 dist/GoldBox.Installer.sh \
             --target "$GITHUB_SHA" --title "Gold Box Game Engine $V" --notes-file notes.md $PRE
+      - name: Every release's notes as CHANGELOG.md has them now
+        # (a section rewritten after its release - "Crystal Ball" -> "Map / Party", 2026-11-30 - rewritten on its
+        # release page too; Tom, 2026-12-01)
+        if: inputs.release_tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release list --limit 500 --json tagName --jq '.[].tagName' | while read -r T; do
+            awk -v v="[${T#v}]" 'index($0, "## " v) == 1 {on = 1; next} /^## \[/ {on = 0} on' CHANGELOG.md > n.md
+            [ -s n.md ] || continue
+            if [ "$(gh release view "$T" --json body --jq .body)" != "$(cat n.md)" ]; then
+              gh release edit "$T" --notes-file n.md > /dev/null && echo "$T rewritten"
+            fi
+          done
