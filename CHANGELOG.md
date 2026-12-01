@@ -3,6 +3,15 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.44.3] - 2026-12-01
+
+Built on the CYD engine 0.258.1 (unchanged). For the Android app's code review (APK repo, its M1):
+
+- **A character's name typed on Android's keyboard keeps to the game's letters**: the Character Editor's name now
+  takes only what the handhelds' keyboard offers - A-Z, 0-9, space and ' - . , - in capitals, 15 at most. Before,
+  lower case, accented letters or emoji went into the character's record as they were, and the name was cut at 15
+  bytes, possibly in the middle of a character. The handhelds' own keyboard is unchanged.
+
 ## [0.44.2] - 2026-12-01
 
 Built on the CYD engine 0.258.1 (unchanged). This repo's own code review (Tom 2026-12-01; `docs/CODE_REVIEW_TODO.md`):

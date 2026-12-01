@@ -4357,8 +4357,19 @@ void android_editor_op(int op, int arg, const char* text)
     case 5:
         if (op == 4 && (arg < 0 || arg >= play::edit_fields(ed_m))) break;
         ed_kb = op == 5 ? -2 : arg;
-        ed_text = text;
-        if (op == 5 && ed_text.size() > 15) ed_text.resize(15);
+        if (op == 5) {
+            // (a name typed on Android's keyboard: only what the handhelds' keyboard offers - A-Z, 0-9, space and
+            // ' - . , - in capitals, 15 at most; anything else dropped, never a part of a character written into the
+            // character's record - the app's code review M1, 2026-12-01)
+            ed_text.clear();
+            for (const char* p = text; *p && ed_text.size() < 15; ++p) {
+                const unsigned char u = static_cast<unsigned char>(*p);
+                const char c = static_cast<char>(u >= 'a' && u <= 'z' ? u - 'a' + 'A' : u);
+                if ((c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || c == ' ' || c == '\'' || c == '-' || c == '.'
+                    || c == ',')
+                    ed_text += c;
+            }
+        } else ed_text = text;
         ed_kb_key('\n');
         break;
     case 6:
