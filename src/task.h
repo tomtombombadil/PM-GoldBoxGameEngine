@@ -12,6 +12,9 @@ bool start(const std::string& command);
 bool running();
 // True once, when the command has ended: its output (stdout) and exit code.
 bool finished(std::string& output, int& code);
+// At the program's end: a command still running is stopped (its whole process group - the script and its curl) and
+// its thread joined. A joinable std::thread left at exit ends the program by std::terminate (code review M2).
+void stop();
 
 // 'text' made safe as one word of a shell command
 std::string quoted(const std::string& text);

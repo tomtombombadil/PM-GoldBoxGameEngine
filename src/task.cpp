@@ -3,7 +3,10 @@
 #include <atomic>
 #include <cstdio>
 #include <mutex>
+#include <cerrno>
+#include <csignal>
 #include <sys/wait.h>
+#include <unistd.h>
 #include <thread>
 
 namespace task {
@@ -15,15 +18,41 @@ std::string       out;
 int               rc = 0;
 std::atomic<bool> busy{false}, ready{false};
 
+std::atomic<pid_t> child{0};              // (the running command's process - its own group's leader)
+
 void run(std::string command)
 {
     std::string got;
     int code = 127;
-    if (FILE* p = popen(command.c_str(), "r")) {
-        char buf[512];
-        while (fgets(buf, sizeof buf, p)) got += buf;
-        const int st = pclose(p);
-        code = WIFEXITED(st) ? WEXITSTATUS(st) : 126;
+    int fds[2];
+    if (pipe(fds) == 0) {
+        const pid_t pid = fork();
+        if (pid == 0) {
+            // (the child: a group of its own, so stop() reaches the script's curl too; stdout into the pipe)
+            setpgid(0, 0);
+            dup2(fds[1], STDOUT_FILENO);
+            close(fds[0]);
+            close(fds[1]);
+            execl("/bin/sh", "sh", "-c", command.c_str(), static_cast<char*>(nullptr));
+            _exit(127);
+        }
+        close(fds[1]);
+        if (pid > 0) {
+            setpgid(pid, pid);          // (also from here: no window before the child's own call)
+            child = pid;
+            char buf[512];
+            for (;;) {
+                const ssize_t n = read(fds[0], buf, sizeof buf);
+                if (n > 0) got.append(buf, static_cast<size_t>(n));
+                else if (n < 0 && errno == EINTR) continue;
+                else break;
+            }
+            int st = 0;
+            while (waitpid(pid, &st, 0) < 0 && errno == EINTR) {}
+            child = 0;
+            code = WIFEXITED(st) ? WEXITSTATUS(st) : 126;
+        }
+        close(fds[0]);
     }
     {
         std::lock_guard<std::mutex> g(lock);
@@ -47,6 +76,18 @@ bool start(const std::string& command)
 }
 
 bool running() { return busy; }
+
+void stop()
+{
+    if (!worker.joinable()) return;
+    if (busy) {
+        // (TERM to the whole group; what hasn't gone in 2 s gets KILL - the pipe then closes and the thread ends)
+        if (const pid_t pid = child) kill(-pid, SIGTERM);
+        for (int i = 0; i < 200 && busy; ++i) usleep(10000);
+        if (const pid_t pid = child) if (busy) kill(-pid, SIGKILL);
+    }
+    worker.join();
+}
 
 bool finished(std::string& output, int& code)
 {

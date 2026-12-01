@@ -12,7 +12,9 @@
 #include <cstdlib>
 #include <cstring>
 #include <ctime>
+#include <cerrno>
 #include <dirent.h>
+#include <fcntl.h>
 #include <mutex>
 #include <unordered_map>
 #include <vector>
@@ -340,12 +342,23 @@ bool file_time(const char* path, char* out, size_t cap)
     snprintf(out, cap, "%s", full);
     return true;
 }
+// The engine's commits (X.tmp written, then renamed over X): the new file's bytes on the card first, then the
+// replace in ONE step - POSIX's rename replaces the target itself, so no moment without an X (a handheld switched
+// off mid-save); deleting first also lost ext4's own guard for a rename over a file (this repo's code review M1)
 bool rename(const char* from, const char* to)
 {
-    if (fenced(from) || fenced(to) || !exists(from)) return false;
-    if (exists(to) && !remove(to)) return false;
+    if (fenced(from) || fenced(to)) return false;
+    const std::string f = pm::host_path(from), t = pm::host_path(to);
+    const int fd = ::open(f.c_str(), O_RDONLY);
+    if (fd < 0) return false;
+    struct stat st;
+    if (fstat(fd, &st) == 0 && S_ISREG(st.st_mode)) fsync(fd);
+    ::close(fd);
     listings_forget();
-    return ::rename(pm::host_path(from).c_str(), pm::host_path(to).c_str()) == 0;
+    if (::rename(f.c_str(), t.c_str()) == 0) return true;
+    // (only where the file system won't replace: a folder in the way and the like - as before, the old one out first)
+    if (errno != EEXIST && errno != ENOTEMPTY && errno != EPERM && errno != EISDIR && errno != ENOTDIR) return false;
+    return remove(to) && ::rename(f.c_str(), t.c_str()) == 0;
 }
 // A symbolic link? (Clean Up Game Files never walks into one - its files live elsewhere: the engine's code
 // review M5; the engine's own stand-in says no)

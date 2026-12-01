@@ -6438,6 +6438,7 @@ int main(int argc, char** argv)
         if (took < 8) SDL_Delay(8 - took);
     }
     leave_game();
+    task::stop();               // (a Send Logs / update still running: stopped, its thread joined - code review M2)
     pm::audio_end();
     video::end();
     SDL_Quit();
