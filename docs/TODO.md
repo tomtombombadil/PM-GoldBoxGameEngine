@@ -84,7 +84,7 @@ a finished one moves to Done.
       the changes there? Anything awkward on the buttons? (Checked here by script in Curse at 640 x 480 and 1280 x
       720 - not on a device.)
 ## Claude
-- [ ] **This repo's own code review** (Tom, 2026-12-01: "Then we'll worry about reviewing this repo") - next.
+- [ ] **This repo's own code review** (Tom, 2026-12-01): done - findings in `docs/CODE_REVIEW_TODO.md` (no critical; 2 major: M1 `plat::rename`, M2 exit during a job; 18 minor). Nothing fixed yet - waiting for Tom's go-ahead.
 
 - [ ] **Developer Mode** (0.41.0): checked on the PC only (Curse Steam: on, Jump to Map, the picker, a save refused,
       Doors, off). Not yet: a handheld; Export by the relay end to end (the relay's 3 MB, a STATE.TXT unpacked by
