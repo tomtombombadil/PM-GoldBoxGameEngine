@@ -435,7 +435,7 @@ on screen the overlay is 320 again.
     icons, the Companion's journal files, every PDF and unknown files stay.
     Its lines on the scan's page ("Cleaning Up Game Files"), every file in
     games/_CYD/CLEANUP.TXT (Send Logs takes it). A folder holding hidden
-    ".name" files (the listing skips them) is left. Checked: smoke test
+    ".name" files (the listing skips them) is left. A link to a folder elsewhere is left too (v0.44.1, `plat::is_link`). Checked: smoke test
     (made folders), and the Steam set from the Project: 582 files / 83 MB out,
     then Rescan's lines the same as the first scan's.
   - **System**: Device

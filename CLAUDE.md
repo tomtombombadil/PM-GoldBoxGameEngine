@@ -628,6 +628,9 @@ and maintains it; it is the primary output of the Claude Project
   Check CI's result after every push.
 - `git fetch` and merge origin/main before every push; never force-push;
   never push over Tom's edits.
+- **A push that isn't meant to move the engine leaves `cyd` alone** (2026-12-01: e93db40, a CI change, carried a
+  stale checkout's pin and set the engine back from 0.258.0 to 0.257.2 - CI red): before committing, `git diff
+  --cached --submodule cyd` must be empty unless the pin move is the point.
 - **Releases as Pocket Curator's** (Tom, 2026-11-14: "package up the file
   into a pre-release until we're ready for an actual release ... lookup a
   new version and download and install it right from the test device";

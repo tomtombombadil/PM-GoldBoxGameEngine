@@ -3,6 +3,21 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.44.1] - 2026-12-01
+
+Built on the CYD engine 0.258.1.
+
+- **The engine's code review fixes** (engine 0.258.1, Tom 2026-12-01). The ones a player could meet: a fight menu's
+  words can no longer run past their buffer when a game's files have been changed; a typed save name has any path
+  or characters a card can't hold taken out; a save that is interrupted is finished properly the next time the
+  game looks at it (the Dark Queen's too); a damaged picture can't crash the game list's box art.
+- **Clean Up Game Files leaves links alone**: a folder in a game's folder that is a link to somewhere else is no
+  longer walked into - nothing outside the game's own folder is removed. The report says "Left alone (a link to
+  another folder)". Checked with a PoolRad copy: the linked folder's files are still there, an ordinary DOSBox
+  folder beside it is removed.
+- **A save to a full card is noticed**: the port now tells the engine when writing a file's last bytes failed.
+- The last two builds after v0.44.0 failed: a CI change had set the engine back to 0.257.2 by mistake. Put right.
+
 ## [0.44.0] - 2026-11-30
 
 Built on the CYD engine 0.258.0.

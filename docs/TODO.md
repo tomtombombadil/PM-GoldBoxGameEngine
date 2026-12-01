@@ -84,14 +84,8 @@ a finished one moves to Done.
       the changes there? Anything awkward on the buttons? (Checked here by script in Curse at 640 x 480 and 1280 x
       720 - not on a device.)
 ## Claude
+- [ ] **This repo's own code review** (Tom, 2026-12-01: "Then we'll worry about reviewing this repo") - next.
 
-- [ ] **The engine's code review fixes (CYD 0.258.1, 2026-12-01) - with the next pin move**: (1) `plat::is_link` in
-      `src/platform_sdl.cpp` (the engine's tidy.cpp has a weak `false`; without ours Clean Up Game Files still walks
-      into a symbolic link to a folder elsewhere and removes its files by the rules - the review's M5):
-      `bool is_link(const char* path) { struct stat st; return lstat(pm::host_path(path).c_str(), &st) == 0 &&
-      S_ISLNK(st.st_mode); }` beside `rename` in namespace plat. (2) `plat::FileImpl::close_ok()` is new and has a
-      default - nothing needed, but an override with `fclose`'s result lets a save see a full card. (3) The pin
-      move also brings Auto-Identify, Weak Enemies and Stacked AC Bonuses (CYD 0.256 - 0.258): their menu lines.
 - [ ] **Developer Mode** (0.41.0): checked on the PC only (Curse Steam: on, Jump to Map, the picker, a save refused,
       Doors, off). Not yet: a handheld; Export by the relay end to end (the relay's 3 MB, a STATE.TXT unpacked by
       Import); the Dark Queen (no maps listed yet); a typed note on a handheld's export (the app has its box).
@@ -356,12 +350,15 @@ a finished one moves to Done.
       app updates ports) and a word with them about Send Logs (a port
       that uploads logs) - ask in the testing thread; (5) the PR itself
       from Tom's fork of PortsMaster/PortMaster-New, branch `goldbox`.
-- [ ] Keep the `cyd` pin current (built on CYD 0.258.0). Tom, 2026-11-14:
+- [ ] Keep the `cyd` pin current (built on CYD 0.258.1). Tom, 2026-11-14:
       Enhanced Map/Party Display map / party-info changes are in work in the CYD (small
       boards first; the party-info layout may be rearranged) - when they
       land, move the pin and bring `src/panel.*` along.
 
 ## Done
+- [x] v0.44.1 (Tom, 2026-12-01: "Go ahead with the new engine code first"): the pin at engine 0.258.1 (the code
+      review's fixes); `plat::is_link` (Clean Up leaves a link alone - smoke test) and `close_ok` (fclose's result)
+      in platform_sdl.cpp. The pin had been set back to 0.257.2 by e93db40 (CI red twice) - put right.
 - [x] v0.44.0 (Tom, 2026-11-30) **Stacked AC Bonuses** (his answer to the ring question; engine 0.258.0) and **Y's
       order** Party > Map > the key's pages > away (the key went round to its top for ever; Party came last).
 - [x] v0.43.1 (Tom, 2026-11-30) **Character Editor: Most Hit Points' game limit** - Modify's new-character bound

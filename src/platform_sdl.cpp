@@ -162,6 +162,18 @@ public:
             d_ = nullptr;
         }
     }
+    // (the engine's close_checked: a save sees a full card - fclose's own result, code review m6)
+    bool close_ok() override
+    {
+        bool good = true;
+        if (f_) {
+            good = fflush(f_) == 0 && !ferror(f_);
+            good = fclose(f_) == 0 && good;
+            f_ = nullptr;
+        }
+        close();
+        return good;
+    }
     bool is_dir() const override { return dir_ && (d_ || lazy_ || list_); }
     const char* name() const override { return name_.c_str(); }
     std::shared_ptr<FileImpl> next() override
@@ -334,6 +346,13 @@ bool rename(const char* from, const char* to)
     if (exists(to) && !remove(to)) return false;
     listings_forget();
     return ::rename(pm::host_path(from).c_str(), pm::host_path(to).c_str()) == 0;
+}
+// A symbolic link? (Clean Up Game Files never walks into one - its files live elsewhere: the engine's code
+// review M5; the engine's own stand-in says no)
+bool is_link(const char* path)
+{
+    struct stat st;
+    return lstat(pm::host_path(path).c_str(), &st) == 0 && S_ISLNK(st.st_mode);
 }
 bool rmdir(const char* path)
 {
