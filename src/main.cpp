@@ -843,7 +843,7 @@ enum MenuItem : uint8_t {
     MRule,                                  // AD&D 1E Rules (arg: rules::adnd_info's row)
     MFixGame,                               // Game Fixes (arg: games::Game; 0 Every Game)
     MFix,                                   // a game's fixes (arg: rules::Fix)
-    MHealer, MMerchant, MSanctuary, MTrainer, MEditor, MMaxHp, MNoRace,   // Cheats (MEditor: the Character Editor)
+    MHealer, MMerchant, MSanctuary, MTrainer, MEditor, MMaxHp, MNoRace, MAutoId, MWeak, MStackAc,   // Cheats (MEditor: the Character Editor)
     MQuickOn, MQuick,                       // Quick Actions
     MControls, MPadMoves, MSwap, MTouchPad, MPadSize, MPadAlpha,   // Controls (the last three: a touch screen's)
     MRescan, MClean, MDevice, MUpdate, MSendLogs, MReplyAddr, MFolder, MAbout, MChangeLog,   // System (MFolder, MAbout, MChangeLog: Android's)
@@ -1048,6 +1048,9 @@ void menu_build()
         if (playing) add(MEditor);
         add(MMaxHp);
         add(MNoRace);
+        add(MAutoId);
+        add(MWeak);
+        add(MStackAc);
         break;
     case Page::Controls:
         add(MControls);
@@ -1190,6 +1193,9 @@ void menu_label(const MItem& it, char* out, size_t cap)
     case MFolder: snprintf(out, cap, "Games Folder..."); break;
     case MMaxHp: snprintf(out, cap, "Max Hit Points: %s", cfg.max_hp ? "On" : "Off"); break;
     case MNoRace: snprintf(out, cap, "Disable Race Level Limits: %s", cfg.no_race_limits ? "On" : "Off"); break;
+    case MAutoId: snprintf(out, cap, "Auto-Identify: %s", cfg.auto_identify ? "On" : "Off"); break;
+    case MWeak: snprintf(out, cap, "Weak Enemies: %s", cfg.weak_enemies ? "On" : "Off"); break;
+    case MStackAc: snprintf(out, cap, "Stacked AC Bonuses: %s", cfg.stacked_ac ? "On" : "Off"); break;
     case MClueMaps: snprintf(out, cap, "Cluebook Maps: %s", cfg.clue_maps ? "On" : "Off"); break;
     case MClueDark: snprintf(out, cap, "Cluebook Map Colors: %s", cfg.clue_dark ? "Dark" : "As Printed"); break;
     case MRescan: snprintf(out, cap, "Rescan Game Files"); break;
@@ -1269,7 +1275,7 @@ const char* menu_help(const MItem& it)
 #ifdef __ANDROID__
         if (shell::on())
             return "4:3 as the games' monitors showed them, Square Pixels, or Stretch to all of the game's room.";
-        return "4:3 as the games' monitors showed them (the Crystal Ball slides out on Y), 4:3 + Crystal Ball Right or "
+        return "4:3 as the games' monitors showed them (Map / Party slides out on Y), 4:3 + Map / Party Right or "
                "Below (it stays there), Square Pixels, or Stretch to the whole screen.";
 #else
         return "Original 4:3 as the games' monitors showed them, Square Pixels, or Stretch to the whole screen.";
@@ -1330,11 +1336,21 @@ const char* menu_help(const MItem& it)
     case MNoRace:
         return "No race stops a class's levels: an elf fighter trains past 7, a new character starts at the levels its "
                "experience gives. Each game's own last level stays. A cheat: off unless you turn it on.";
+    case MAutoId:
+        return "Items the party takes, buys or is given come identified, their full names shown, and join a "
+               "known pile of the same. What is already carried stays as it is. A cheat: off unless you turn it on.";
+    case MWeak:
+        return "Every foe in a fight has 1 hit point, so a blow that lands fells it; experience and treasure as "
+               "the game gives. Your party and its allies are left alone. A cheat: off unless you turn it on.";
+    case MStackAc:
+        return "Every armour class bonus adds up: a ring of protection counts over magic armour too, so does a cloak "
+               "of protection, and two rings both count. Armour or bracers: the better, as the game. A cheat: off "
+               "unless you turn it on.";
     case MClueDark:
         return "Dark: a cluebook map printed on white paper is shown light on dark, as the game's screens are. "
                "As Printed: as the book has it.";
     case MClueMaps:
-        return "On: the Crystal Ball shows the map from your cluebook, the party's arrow on it, where the scan found "
+        return "On: Map / Party shows the map from your cluebook, the party's arrow on it, where the scan found "
                "the map in your cluebook PDF. Off: the map drawn by the game's own walls.";
     case MReplyAddr: return "Your email address, sent with Send Logs so the developer can write back. Optional.";
     case MRescan: return "Looks through the games folder again and makes every game's picture, journal and music anew.";
@@ -1619,7 +1635,7 @@ std::vector<HelpLine> help_lines()
         {"L1 R1", "Menu word left / right"},
         {"L2 R2", "List line up / down"},
         {"X", "Area map"},
-        {"Y", "Crystal Ball: map, party"},
+        {"Y", "Map / Party"},
         {"Select", "Pointer: D-Pad moves it,"},
         {"", "Confirm taps, Back ends"},
         {"Start", "This menu"},
@@ -2307,6 +2323,9 @@ void apply_options()
     o.add_info = !(off & kOffAddInfo);
     o.max_hp = cfg.max_hp;
     o.no_race_limits = cfg.no_race_limits;
+    o.auto_identify = cfg.auto_identify;
+    o.weak_enemies = cfg.weak_enemies;
+    o.stacked_ac = cfg.stacked_ac;
     o.font = cfg.font;
     play::set_options(o);
 }
@@ -2744,6 +2763,9 @@ void continue_note()
 }
 
 
+// The key was opened by Y from the map (its Y pages it, then puts everything away)
+bool key_by_y = false;
+
 void leave_game()
 {
     if (!playing) return;
@@ -2753,6 +2775,7 @@ void leave_game()
         jour::close(cv);
         shell::text(shell::ChJournal, "");
     }
+    key_by_y = false;
     journal_queue.clear();
     jlist_open = false;
     audio_stop();
@@ -2842,6 +2865,7 @@ void journal_next()
         const JRef r = journal_queue.front();
         journal_queue.erase(journal_queue.begin());
         std::string why;
+        key_by_y = false;           // (an entry, not the key: its own keys)
         if (jour::open(cur_cache, r.kind, r.number, cv, why)) {
             // (the Android app shows it in its own viewer - Tom, 2026-11-25)
             if (shell::on()) shell::text(shell::ChJournal, jour::app_entry(cfg.journal_font));
@@ -2897,6 +2921,7 @@ bool key_open()
 #else
     const std::string head = area.empty() ? std::string("Map Key") : "Key: " + area;
 #endif
+    key_by_y = false;
     if (!jour::open_text(head, body, cv)) return false;
     if (shell::on()) shell::text(shell::ChJournal, jour::app_entry(cfg.journal_font));
     return true;
@@ -2967,8 +2992,22 @@ void journal_press(int b)
     case BL2: jour::page(-1); break;
     case BR1:
     case BR2: jour::page(1); break;
-    case BX:
-    case BY: jour::zoom(); break;
+    case BY:
+        if (key_by_y) {
+            // (the map's key opened by Y: Y pages it; past the last page the key and the Enhanced Map/Party Display
+            // go away - Tom, 2026-11-30: no going round to the top)
+            if (!jour::at_end()) {
+                jour::page(1);
+                break;
+            }
+            jour::close(cv);
+            shell::text(shell::ChJournal, "");
+            key_by_y = false;
+            panel::hide();
+            break;
+        }
+        // fall through
+    case BX: jour::zoom(); break;
     case BA:
         if (!jour::at_end()) {
             jour::page(1);
@@ -2976,6 +3015,7 @@ void journal_press(int b)
         }
         // fall through
     case BB:
+        key_by_y = false;           // (B: the key closed, the map back - the panel stays on it)
         jour::close(cv);
         shell::text(shell::ChJournal, "");
         journal_next();         // (the next one mentioned, if there was one)
@@ -3098,12 +3138,18 @@ void toggle_original()
         cfg.saved_fixes_off = cfg.fixes_off;
         cfg.saved_max_hp = cfg.max_hp;
         cfg.saved_no_race_limits = cfg.no_race_limits;
+        cfg.saved_auto_identify = cfg.auto_identify;
+        cfg.saved_weak_enemies = cfg.weak_enemies;
+        cfg.saved_stacked_ac = cfg.stacked_ac;
         cfg.saved_font = cfg.font;
         cfg.comforts_off = kOffSwitches;
         cfg.rules_off = rules::kAdndAll;
         cfg.fixes_off = ~0ull;
         cfg.max_hp = false;
         cfg.no_race_limits = false;
+        cfg.auto_identify = false;
+        cfg.weak_enemies = false;
+        cfg.stacked_ac = false;
         cfg.font = 0;
         cfg.original = true;
     } else {
@@ -3112,6 +3158,9 @@ void toggle_original()
         cfg.fixes_off = cfg.saved_fixes_off;
         cfg.max_hp = cfg.saved_max_hp;
         cfg.no_race_limits = cfg.saved_no_race_limits;
+        cfg.auto_identify = cfg.saved_auto_identify;
+        cfg.weak_enemies = cfg.saved_weak_enemies;
+        cfg.stacked_ac = cfg.saved_stacked_ac;
         cfg.font = cfg.saved_font;
         cfg.original = false;
     }
@@ -3663,6 +3712,18 @@ void menu_change(int step)
         break;
     case MNoRace:
         cfg.no_race_limits = !cfg.no_race_limits;
+        if (playing) apply_options();
+        break;
+    case MAutoId:
+        cfg.auto_identify = !cfg.auto_identify;
+        if (playing) apply_options();
+        break;
+    case MWeak:
+        cfg.weak_enemies = !cfg.weak_enemies;
+        if (playing) apply_options();
+        break;
+    case MStackAc:
+        cfg.stacked_ac = !cfg.stacked_ac;
         if (playing) apply_options();
         break;
     case MClueMaps: cfg.clue_maps = !cfg.clue_maps; break;
@@ -4615,7 +4676,7 @@ void android_op(int op, int index, int value)
         return;
     }
     if (op == kOpKey) {
-        // (the Crystal Ball's legend button: the map's key - Tom, 2026-11-29)
+        // (the Enhanced Map/Party Display's legend button: the map's key - Tom, 2026-11-29)
         if (playing && !jour::active() && !menu_open) key_open();
         return;
     }
@@ -5229,9 +5290,10 @@ void press(int b)
     case BY:
         if (shell::on()) shell::companion();        // (the Android app's Companion: out / away)
         else {
-            // (Map > Key > Party: the map's key in the journal's viewer on the way, when it has one)
-            if (panel::at_map() && !play::fighting()) key_open();
-            panel::next();
+            // (Tom, 2026-11-30: Party > Map > Key - the map's key in the journal's viewer, when it has one, the
+            // map left behind it; Y pages the key, and past its end puts the key and the panel away: journal_press)
+            if (panel::at_map() && !play::fighting() && key_open()) key_by_y = true;
+            else panel::next();
         }
         break;
     // (Champions' / the Dark Queen's overland, walking: north-west / north-east, as in a fight)

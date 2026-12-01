@@ -3,6 +3,64 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.44.0] - 2026-11-30
+
+Built on the CYD engine 0.258.0.
+
+- **Stacked AC Bonuses**, a new cheat on the Cheats page (engine 0.258.0; Tom, 2026-11-30): every armour class bonus
+  adds up - a ring of protection counts over magic armour too (the games and the Dungeon Masters Guide drop it
+  there), so does a cloak of protection (Darkness, Treasures, the Dark Queen), and two rings both count (the games
+  take the better one). Armour against bracers stays the better of the two. No game has an amulet of protection.
+  Off by default and under Original Games (settings.cfg `stacked_ac`). Seen by the port's buttons in PoolRad: a
+  fighter in Banded Mail +1 with a Shield +2 and a Ring of Protection +3 - AC -3 with the cheat off, -6 with it on.
+  The engine's test program checked it in all nine games.
+- **Y's order** (Tom, 2026-11-30): Party first, then the map (in a fight: Battle), then the map's key when the
+  cluebook gives it one; Y goes down the key a page at a time, and past its last page the key and the Enhanced
+  Map/Party Display go away - it no longer starts the key over from the top. B in the key goes back to the map.
+  On a wide panel (the display beside the game) Y opens the key, pages it, and past its end puts the display away;
+  the next Y brings it back. Seen by the port's buttons at 640 x 480 (PoolRad's slums: Party, Map, away; Steam
+  Curse with its cluebook: Party, Map, the key's pages, away, and B back to the map) and 1280 x 720 (Curse).
+
+## [0.43.2] - 2026-11-30
+
+Built on the CYD engine 0.257.2.
+
+- **"Crystal Ball" renamed** (Tom, 2026-11-30): on screen it is **Map / Party** - the Button Guide's Y line, Display ›
+  Picture's "4:3 + Map / Party Right / Below" (Android), the help text; in the documents **the Enhanced Map/Party
+  Display**, every older mention (this file's history too) rewritten.
+
+## [0.43.1] - 2026-11-30
+
+Built on the CYD engine 0.257.1.
+
+- **The Character Editor's Most Hit Points limit** (engine 0.257.1; Tom, 2026-11-30: "my 5th level fighter with an 18
+  constitution was limited to 54 hit points, when it should be (10+4)*5 = 70"): with game limits on, Most Hit Points
+  now goes up to every hit die at its highest - each level the member holds with its Constitution bonus. It had used
+  Modify Character's bound for a new character, which counts the Constitution bonus once. Checked in the engine's
+  test program on each game's save: PoolRad's 5th-level fighter with Constitution 18 - 70 (a higher number held to
+  70), Curse's 5th-level paladin with 17 - 65, the Dark Queen's 9th-level knight with 18 - 140.
+- **Ring of Protection in PoolRad**: no change. It adds to a magic shield and to ordinary armour; over magic armour it
+  adds nothing to AC - the original does the same (seen in DOSBox: banded mail +1, shield +2 and the ring +3 give
+  AC -3 in both), as the Dungeon Masters Guide says (p.130). Whether it should stack anyway is a question for Tom
+  (TODO).
+
+## [0.43.0] - 2026-11-30
+
+Built on the CYD engine 0.257.0.
+
+- **Champions' Flying Citadel in the Cluebook Maps** (engine 0.257.0; Tom, 2026-11-30: "Game's places"): the cluebook's
+  page of separate drawings put together at the game's places - the hall and the Main Tower, the Western / Eastern
+  Towers, the tower levels' boxes, the Wind Captain's Chamber, the Second Citadel's 2nd Sublevel, 1st Sublevel, Bottom
+  Sublevel and Courtyard - one picture, the party's arrow on it, each part's name; its Map Markers by part.
+  CLUEMAPS.TXT's stamp 14: a list made before is made again at the next start.
+- **Two new cheats** on the Cheats page (engine 0.256.0, the CYD's): **Auto-Identify** (items the party takes, buys or
+  is given come identified) and **Weak Enemies** (every foe at 1 hit point); off by default and under Original Games
+  (settings.cfg `auto_identify`, `weak_enemies`). The engine's 0.255.0 came with the pin: the Enhanced Map/Party Display's party card
+  with an experience bar, two Game Fixes (Paladin's 15th Level - Secret; Paladin's Spells Past 18th - the Dark Queen).
+- Checked on the PC port (Steam Champions, saves made at the Citadel by the engine's test program): the Load list's
+  Enhanced Map/Party Display shows the put-together picture, the arrow on the tower box, the Bottom Sublevel, the Courtyard; the
+  smoke test.
+
 ## [0.42.0] - 2026-11-30
 
 Built on the CYD engine 0.254.0.
@@ -142,7 +200,7 @@ Built on the CYD engine 0.241.0.
   player's own cluebook PDF at the scan (the engine's `cluebook::Sink::key`; CLUEMAPS.TXT's "K" lines, its stamp 9 -
   made again once). The Dark Queen's first. **Y: Map > Key > Party** - the key in the journal's viewer (Up / Down,
   L2 / R2 a page, B back - "like our other text windows", Tom), only when the map has one (`jour::open_text`,
-  `cluemaps::keys`, `panel::at_map`). Android: the Crystal Ball's "comp" line says the map has a key (its legend
+  `cluemaps::keys`, `panel::at_map`). Android: the Enhanced Map/Party Display's "comp" line says the map has a key (its legend
   button), op 20 opens it in the app's journal viewer.
 
 ## [0.31.0] - 2026-11-29
@@ -150,7 +208,7 @@ Built on the CYD engine 0.241.0.
 Built on the CYD engine 0.239.0.
 
 - **The Dark Queen of Krynn's cluebook maps** (Tom, 2026-11-29: "go ahead with #1"): with Cluebook Maps on, the
-  Crystal Ball shows the Steam cluebook's own map pictures for 15 of the game's 20 maps (Caergoth, the Draconian
+  Enhanced Map/Party Display shows the Steam cluebook's own map pictures for 15 of the game's 20 maps (Caergoth, the Draconian
   Caves, Celanost Ruin, Hamlet of Hizden, Luminari's levels, Kristophan, the Tombs, New Aurim, the Palace of the
   Thenol King, Hawkbluff, Bai'or, Blackwater Glade, Aldinanachru, the Tower of Flame), each area's name above it.
   `cluemaps.cpp`: GEO.GLB's maps (`cluebook::kGlb` - CM_GEO_<id>.IMG; the squares the book leaves blank drawn from
@@ -231,7 +289,7 @@ Built on the CYD engine 0.228.0.
 
 Built on the CYD engine 0.226.6.
 
-- **The Crystal Ball** (Tom): the map / party / battle panel is called the Crystal Ball - its features "Crystal Ball
+- **The Enhanced Map/Party Display** (Tom): the map / party / battle panel is called the Enhanced Map/Party Display - its features "Enhanced Map/Party Display
   Features" - everywhere a player reads it (the Button Guide's Y, the Picture choices, the help) and in the
   documents. "Companion" is the Gold Box Companion's name, someone else's program.
 - The Android app's Game Font list: each name drawn in its own font - pictures made by the scan (a game's own font
