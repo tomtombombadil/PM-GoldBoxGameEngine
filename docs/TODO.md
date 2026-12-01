@@ -81,6 +81,14 @@ a finished one moves to Done.
       the changes there? Anything awkward on the buttons? (Checked here by script in Curse at 640 x 480 and 1280 x
       720 - not on a device.)
 ## Claude
+
+- [ ] **The engine's code review fixes (CYD 0.258.1, 2026-12-01) - with the next pin move**: (1) `plat::is_link` in
+      `src/platform_sdl.cpp` (the engine's tidy.cpp has a weak `false`; without ours Clean Up Game Files still walks
+      into a symbolic link to a folder elsewhere and removes its files by the rules - the review's M5):
+      `bool is_link(const char* path) { struct stat st; return lstat(pm::host_path(path).c_str(), &st) == 0 &&
+      S_ISLNK(st.st_mode); }` beside `rename` in namespace plat. (2) `plat::FileImpl::close_ok()` is new and has a
+      default - nothing needed, but an override with `fclose`'s result lets a save see a full card. (3) The pin
+      move also brings Auto-Identify, Weak Enemies and Stacked AC Bonuses (CYD 0.256 - 0.258): their menu lines.
 - [ ] **Developer Mode** (0.41.0): checked on the PC only (Curse Steam: on, Jump to Map, the picker, a save refused,
       Doors, off). Not yet: a handheld; Export by the relay end to end (the relay's 3 MB, a STATE.TXT unpacked by
       Import); the Dark Queen (no maps listed yet); a typed note on a handheld's export (the app has its box).
