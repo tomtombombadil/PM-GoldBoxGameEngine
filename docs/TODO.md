@@ -4,11 +4,6 @@ Tick off with the version that did it. Never ask Tom the same thing twice. Tom's
 a finished one moves to Done.
 
 ## Tom
-- [ ] **The log relay's v0.44.2 change** (`tools/logrelay/Code.gs`: an upload refused for the mailbox's daily limit
-      no longer counts as one of the day's reports) works only once deployed: open the relay's Apps Script project
-      (script.google.com, signed in as the logs mailbox), select all of Code.gs and paste the repo's file over it,
-      Save, then Deploy › Manage deployments › the pencil (Edit) › Version: New version › Deploy. The address stays
-      the same. Not urgent: nothing breaks without it.
 - [ ] **Developer Mode (0.41.0)** on a handheld: System › Device Info, press Select seven times, then System ›
       Developer - Developer Mode on (in a game, exploring), Jump to Map, Jump Here, a save (it should refuse),
       Developer Mode off (the game as it was).
@@ -363,6 +358,8 @@ a finished one moves to Done.
       land, move the pin and bring `src/panel.*` along.
 
 ## Done
+- [x] (Tom, 2026-12-01: done, a Send Logs from the RG40XX H arrived) the log relay's v0.44.2 Code.gs pasted and
+      deployed as a new version.
 - [x] v0.44.2 (Tom, 2026-12-01: "go ahead and fix them"): this repo's code review - no critical, the 2 major and 18
       minor fixed and each checked (`docs/CODE_REVIEW_TODO.md`, its "Checks after the fixes").
 - [x] v0.44.1 (Tom, 2026-12-01: "Go ahead with the new engine code first"): the pin at engine 0.258.1 (the code
