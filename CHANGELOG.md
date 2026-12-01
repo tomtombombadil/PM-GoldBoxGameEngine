@@ -3,6 +3,14 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.43.2] - 2026-11-30
+
+Built on the CYD engine 0.257.2.
+
+- **"Crystal Ball" renamed** (Tom, 2026-11-30): on screen it is **Map / Party** - the Button Guide's Y line, Display ›
+  Picture's "4:3 + Map / Party Right / Below" (Android), the help text; in the documents **the Enhanced Map/Party
+  Display**, every older mention (this file's history too) rewritten.
+
 ## [0.43.1] - 2026-11-30
 
 Built on the CYD engine 0.257.1.
@@ -29,10 +37,10 @@ Built on the CYD engine 0.257.0.
   CLUEMAPS.TXT's stamp 14: a list made before is made again at the next start.
 - **Two new cheats** on the Cheats page (engine 0.256.0, the CYD's): **Auto-Identify** (items the party takes, buys or
   is given come identified) and **Weak Enemies** (every foe at 1 hit point); off by default and under Original Games
-  (settings.cfg `auto_identify`, `weak_enemies`). The engine's 0.255.0 came with the pin: the Crystal Ball's party card
+  (settings.cfg `auto_identify`, `weak_enemies`). The engine's 0.255.0 came with the pin: the Enhanced Map/Party Display's party card
   with an experience bar, two Game Fixes (Paladin's 15th Level - Secret; Paladin's Spells Past 18th - the Dark Queen).
 - Checked on the PC port (Steam Champions, saves made at the Citadel by the engine's test program): the Load list's
-  Crystal Ball shows the put-together picture, the arrow on the tower box, the Bottom Sublevel, the Courtyard; the
+  Enhanced Map/Party Display shows the put-together picture, the arrow on the tower box, the Bottom Sublevel, the Courtyard; the
   smoke test.
 
 ## [0.42.0] - 2026-11-30
@@ -174,7 +182,7 @@ Built on the CYD engine 0.241.0.
   player's own cluebook PDF at the scan (the engine's `cluebook::Sink::key`; CLUEMAPS.TXT's "K" lines, its stamp 9 -
   made again once). The Dark Queen's first. **Y: Map > Key > Party** - the key in the journal's viewer (Up / Down,
   L2 / R2 a page, B back - "like our other text windows", Tom), only when the map has one (`jour::open_text`,
-  `cluemaps::keys`, `panel::at_map`). Android: the Crystal Ball's "comp" line says the map has a key (its legend
+  `cluemaps::keys`, `panel::at_map`). Android: the Enhanced Map/Party Display's "comp" line says the map has a key (its legend
   button), op 20 opens it in the app's journal viewer.
 
 ## [0.31.0] - 2026-11-29
@@ -182,7 +190,7 @@ Built on the CYD engine 0.241.0.
 Built on the CYD engine 0.239.0.
 
 - **The Dark Queen of Krynn's cluebook maps** (Tom, 2026-11-29: "go ahead with #1"): with Cluebook Maps on, the
-  Crystal Ball shows the Steam cluebook's own map pictures for 15 of the game's 20 maps (Caergoth, the Draconian
+  Enhanced Map/Party Display shows the Steam cluebook's own map pictures for 15 of the game's 20 maps (Caergoth, the Draconian
   Caves, Celanost Ruin, Hamlet of Hizden, Luminari's levels, Kristophan, the Tombs, New Aurim, the Palace of the
   Thenol King, Hawkbluff, Bai'or, Blackwater Glade, Aldinanachru, the Tower of Flame), each area's name above it.
   `cluemaps.cpp`: GEO.GLB's maps (`cluebook::kGlb` - CM_GEO_<id>.IMG; the squares the book leaves blank drawn from
@@ -263,7 +271,7 @@ Built on the CYD engine 0.228.0.
 
 Built on the CYD engine 0.226.6.
 
-- **The Crystal Ball** (Tom): the map / party / battle panel is called the Crystal Ball - its features "Crystal Ball
+- **The Enhanced Map/Party Display** (Tom): the map / party / battle panel is called the Enhanced Map/Party Display - its features "Enhanced Map/Party Display
   Features" - everywhere a player reads it (the Button Guide's Y, the Picture choices, the help) and in the
   documents. "Companion" is the Gold Box Companion's name, someone else's program.
 - The Android app's Game Font list: each name drawn in its own font - pictures made by the scan (a game's own font

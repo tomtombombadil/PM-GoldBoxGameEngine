@@ -1273,7 +1273,7 @@ const char* menu_help(const MItem& it)
 #ifdef __ANDROID__
         if (shell::on())
             return "4:3 as the games' monitors showed them, Square Pixels, or Stretch to all of the game's room.";
-        return "4:3 as the games' monitors showed them (the Crystal Ball slides out on Y), 4:3 + Crystal Ball Right or "
+        return "4:3 as the games' monitors showed them (Map / Party slides out on Y), 4:3 + Map / Party Right or "
                "Below (it stays there), Square Pixels, or Stretch to the whole screen.";
 #else
         return "Original 4:3 as the games' monitors showed them, Square Pixels, or Stretch to the whole screen.";
@@ -1344,7 +1344,7 @@ const char* menu_help(const MItem& it)
         return "Dark: a cluebook map printed on white paper is shown light on dark, as the game's screens are. "
                "As Printed: as the book has it.";
     case MClueMaps:
-        return "On: the Crystal Ball shows the map from your cluebook, the party's arrow on it, where the scan found "
+        return "On: Map / Party shows the map from your cluebook, the party's arrow on it, where the scan found "
                "the map in your cluebook PDF. Off: the map drawn by the game's own walls.";
     case MReplyAddr: return "Your email address, sent with Send Logs so the developer can write back. Optional.";
     case MRescan: return "Looks through the games folder again and makes every game's picture, journal and music anew.";
@@ -1629,7 +1629,7 @@ std::vector<HelpLine> help_lines()
         {"L1 R1", "Menu word left / right"},
         {"L2 R2", "List line up / down"},
         {"X", "Area map"},
-        {"Y", "Crystal Ball: map, party"},
+        {"Y", "Map / Party"},
         {"Select", "Pointer: D-Pad moves it,"},
         {"", "Confirm taps, Back ends"},
         {"Start", "This menu"},
@@ -4641,7 +4641,7 @@ void android_op(int op, int index, int value)
         return;
     }
     if (op == kOpKey) {
-        // (the Crystal Ball's legend button: the map's key - Tom, 2026-11-29)
+        // (the Enhanced Map/Party Display's legend button: the map's key - Tom, 2026-11-29)
         if (playing && !jour::active() && !menu_open) key_open();
         return;
     }
