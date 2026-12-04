@@ -84,6 +84,18 @@ a finished one moves to Done.
       the changes there? Anything awkward on the buttons? (Checked here by script in Curse at 640 x 480 and 1280 x
       720 - not on a device.)
 ## Claude
+
+- [ ] **The Gold Box Companion's music packs** (Tom, 2026-12-04: the PortMaster and Android builds only, never the
+      CYDs): the player's own `GBC/Music` (copied beside the games, as `GBC` is for its icons - the CYD repo's
+      TODO / CLAUDE.md "music packs" for what the Companion reads: MP3, OGG, WAV, AIFF, XM / IT / S3M / MOD / MTM /
+      UMX in World / Combat / Victory / Town / Dungeon, and `Music/NN. <Game>.txt` mapping each script block
+      `area_NNN` to a folder). Here: Audio's Music line a choice of three - None, AdLib (the engine's songs, as
+      now), GBC Music (the engine's `set_music(false)`, ours playing); the scan lists the tracks and reads the
+      text files (nothing converted - decoded while it plays: dr_mp3 / stb_vorbis, public domain, in
+      THIRD_PARTY_NOTICES; modules only if a permissive decoder is found); mixed with the sound effects in
+      `audio_sdl.cpp` (a track never stopped by a step - the CYD's one-output rule doesn't hold here); a random
+      track of the folder, the next when it ends, Victory once after a fight. Needs the engine's call for what the
+      music follows (CYD TODO). The Android app shows the line through `android_*_text` as every menu line.
 - [ ] v0.44.2's Android parts (shell.cpp: a menu tap's numbers and the Character Editor's text carried in the event)
       were compiled here with `__ANDROID__` only, not by the NDK - the APK repo's session builds them when it moves
       its pin (its own call; not to be raised with Tom).
