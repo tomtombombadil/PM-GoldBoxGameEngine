@@ -3,6 +3,18 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.45.0] - 2026-12-04
+
+Built on the CYD engine 0.258.1 (unchanged). The Android app's two screens (Tom, 2026-12-04 - the AYN Thor, the RG DS,
+a Retroid with its Dual Screen Add-On; the app's 0.36.0). Android only: the handhelds are untouched.
+
+- **The Map / Party pictures on the second screen**: when the app shows them there (its `nativeRemote`), their pixels
+  go to it as they change (`shell::pictures` -> `onShellPictures`; the two 208 x 200 pictures and their rows in use;
+  none when the panel is put away or the titles hold it). The panel counts as out with no room for it on the game's
+  screen then (`video::side_room`).
+- **Display > Game Screen: Primary / Secondary** - on a device with two screens only (`shell::screens`): which screen
+  the game is on. The app keeps it and moves the game (`onShellGameScreen`); the menu reads it back (`gameScreen`).
+
 ## [0.44.3] - 2026-12-01
 
 Built on the CYD engine 0.258.1 (unchanged). For the Android app's code review (APK repo, its M1):

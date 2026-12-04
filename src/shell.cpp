@@ -32,6 +32,10 @@ int        pics_n = 0;
 
 enum : Sint32 { kButton = 1, kLayout = 2, kMenu = 3, kEditor = 4 };
 
+// The second screen: the app wants the pictures' pixels (nativeRemote; any thread), and wants them all again
+std::atomic<bool> remote_on{false};
+std::atomic<bool> remote_again{false};
+
 void (*menu_fn)(int, int, int) = nullptr;
 void (*editor_fn)(int, int, const char*) = nullptr;
 // (an event of ours: the channel in code, two values in data1 / data2 and a third in windowID - unused by user
@@ -122,6 +126,84 @@ void state(State s)
 }
 
 void companion() { call("onShellCompanion", "()V", 0, false); }
+
+bool remote() { return remote_on.load(); }
+
+void pictures(const uint32_t* a, const uint32_t* b, int a_rows, int b_rows, bool changed)
+{
+    static bool shown = false;
+    static int rows_a = -1, rows_b = -1;
+    if (!a) {
+        if (!shown) return;
+        shown = false;
+    } else {
+        if (!remote_on.load()) {
+            shown = false;
+            return;
+        }
+        const bool again = remote_again.exchange(false);
+        if (shown && !changed && !again && a_rows == rows_a && b_rows == rows_b) return;
+        shown = true;
+        rows_a = a_rows;
+        rows_b = b_rows;
+    }
+    JNIEnv* env = static_cast<JNIEnv*>(SDL_AndroidGetJNIEnv());
+    jobject act = static_cast<jobject>(SDL_AndroidGetActivity());
+    if (!env || !act) return;
+    constexpr jsize kPx = video::kSideW * video::kSideH;
+    jintArray ja = nullptr, jb = nullptr;
+    if (a) {
+        ja = env->NewIntArray(kPx);
+        if (ja) env->SetIntArrayRegion(ja, 0, kPx, reinterpret_cast<const jint*>(a));
+        if (b) {
+            jb = env->NewIntArray(kPx);
+            if (jb) env->SetIntArrayRegion(jb, 0, kPx, reinterpret_cast<const jint*>(b));
+        }
+    }
+    jclass c = env->GetObjectClass(act);
+    jmethodID m = env->GetMethodID(c, "onShellPictures", "([I[III)V");
+    if (m) env->CallVoidMethod(act, m, ja, jb, static_cast<jint>(a ? a_rows : 0), static_cast<jint>(a ? b_rows : 0));
+    if (env->ExceptionCheck()) env->ExceptionClear();
+    if (ja) env->DeleteLocalRef(ja);
+    if (jb) env->DeleteLocalRef(jb);
+    env->DeleteLocalRef(c);
+    env->DeleteLocalRef(act);
+}
+
+namespace {
+// (an int from the activity, -1: none)
+int ask(const char* name)
+{
+    JNIEnv* env = static_cast<JNIEnv*>(SDL_AndroidGetJNIEnv());
+    jobject act = static_cast<jobject>(SDL_AndroidGetActivity());
+    if (!env || !act) return -1;
+    int v = -1;
+    jclass c = env->GetObjectClass(act);
+    jmethodID m = env->GetMethodID(c, name, "()I");
+    if (m) v = env->CallIntMethod(act, m);
+    if (env->ExceptionCheck()) {
+        env->ExceptionClear();
+        v = -1;
+    }
+    env->DeleteLocalRef(c);
+    env->DeleteLocalRef(act);
+    return v;
+}
+} // namespace
+
+int screens()
+{
+    const int n = ask("screens");
+    return n < 1 ? 1 : n;
+}
+
+int game_screen()
+{
+    const int v = ask("gameScreen");
+    return v == 1 ? 1 : 0;
+}
+
+void set_game_screen(int v) { call("onShellGameScreen", "(I)V", v == 1 ? 1 : 0, true); }
 
 void set_menu(void (*fn)(int, int, int)) { menu_fn = fn; }
 void set_editor(void (*fn)(int, int, const char*)) { editor_fn = fn; }
@@ -239,6 +321,13 @@ JNIEXPORT void JNICALL Java_io_github_tomtombombadil_goldbox_GoldBoxActivity_nat
     for (int i = 0; i < shell::pics_n * 7; ++i) shell::pics[i] = buf[i];
 }
 
+// The second screen: the app shows the Map / Party pictures there - send their pixels (on: all of them again now)
+JNIEXPORT void JNICALL Java_io_github_tomtombombadil_goldbox_GoldBoxActivity_nativeRemote(JNIEnv*, jclass, jboolean on)
+{
+    shell::remote_on.store(on != 0);
+    if (on) shell::remote_again.store(true);
+}
+
 // The menu drawer's taps (shell::MenuOp)
 JNIEXPORT void JNICALL Java_io_github_tomtombombadil_goldbox_GoldBoxActivity_nativeMenu(JNIEnv*, jclass, jint op,
                                                                                        jint index, jint value)
@@ -273,6 +362,11 @@ void begin() {}
 bool take(const SDL_Event&, void (*)(int, bool)) { return false; }
 void state(State) {}
 void companion() {}
+bool remote() { return false; }
+void pictures(const uint32_t*, const uint32_t*, int, int, bool) {}
+int screens() { return 1; }
+int game_screen() { return 0; }
+void set_game_screen(int) {}
 void set_menu(void (*)(int, int, int)) {}
 void set_editor(void (*)(int, int, const char*)) {}
 void pad_style(int, int) {}

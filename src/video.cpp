@@ -1,6 +1,7 @@
 #include "video.h"
 
 #include "engine/font.h"
+#include "shell.h"
 #include "touchpad.h"
 
 #include <SDL.h>
@@ -292,7 +293,7 @@ int back_w() { return uw * 2; }
 bool side_room()
 {
     if (!ren || wide) return false;
-    if (shell_on) return shell_comp.w > 0 && shell_comp.h > 0;
+    if (shell_on) return (shell_comp.w > 0 && shell_comp.h > 0) || shell::remote();   // (or on the second screen)
     if (fit == Fit::Right) return true;
     if (fit == Fit::Below) {
         int ux, uy, ow, oh;
@@ -314,6 +315,7 @@ void set_side_used(int top_rows, int party_rows)
 
 void set_side(const uint32_t* top, const uint32_t* bottom)
 {
+    if (!top) shell::pictures(nullptr, nullptr, 0, 0, true);      // (the second screen's: none now)
     const bool want = top != nullptr && side_room();
     if (want) {
         const uint32_t* px[2] = {top, bottom};

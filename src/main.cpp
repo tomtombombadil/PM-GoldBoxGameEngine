@@ -841,7 +841,7 @@ enum MenuItem : uint8_t {
     MResume,
     // the pages
     MDisplayPg, MAudioPg, MPlayPg, MJournal, MCheats, MQuickPg, MControlsPg, MSystemPg, MLeaveGame, MExit,
-    MDisplay, MClueDark, MRotation, MChooser, MJFont,  // Display (MRotation, MChooser, MJFont: Android's)
+    MDisplay, MClueDark, MRotation, MChooser, MJFont, MGameScreen,  // Display (all but the first two: Android's)
     MSound, MMusic, MVolume,                // Audio
     MOriginal, MEnhancePg, MRulesPg, MFixGamesPg,       // Game Play
     MFont, MClueMaps, MRolls, MSaveInfo, MAutoJoin, MKeepMem, MCampFix, MCoins, MOil, MAddInfo, MMoreGuys, MPortrait, MGallery,    // Enhancements
@@ -1014,6 +1014,11 @@ void menu_build()
         add(MRotation);
         if (shell::on()) add(MChooser);
         if (shell::on()) add(MJFont);
+        // (two screens - Tom, 2026-12-04: which one the game is on; the other has the Map / Party, the menu, the journal)
+        if (shell::on() && shell::screens() > 1) {
+            cfg.game_screen = static_cast<uint8_t>(shell::game_screen());
+            add(MGameScreen);
+        }
 #endif
         break;
     case Page::Audio:
@@ -1181,6 +1186,7 @@ void menu_label(const MItem& it, char* out, size_t cap)
                  video::fit_name(static_cast<video::Fit>(shell::on() && cfg.fit > 2 ? 0 : cfg.fit)));
         break;
     case MRotation: snprintf(out, cap, "Screen Rotation: %s", kRotation[cfg.rotation % 3]); break;
+    case MGameScreen: snprintf(out, cap, "Game Screen: %s", cfg.game_screen ? "Secondary" : "Primary"); break;
     case MChooser: {
         static const char* const kChooser[3] = {"Auto", "Tiles", "Cards"};
         snprintf(out, cap, "Game Chooser: %s", kChooser[cfg.chooser % 3]);
@@ -1293,6 +1299,9 @@ const char* menu_help(const MItem& it)
     case MFont: return "The game's letters: its own, the engine's Clear (easier to read), Darkness's, or Clear Caps.";
     case MPadMoves: return "On: exploring, the D-pad walks and L1 R1 L2 R2 move the highlights. Off: the D-pad moves them.";
     case MSwap: return "Which of A and B chooses; the other goes back.";
+    case MGameScreen:
+        return "On a device with two screens: which one shows the game. The other shows the Map / Party, the menu and "
+               "the journal. Primary is the screen Android starts apps on.";
     case MChooser:
         return "How the game chooser shows the games: Tiles - all at once; Cards - one at a time, swiped through; "
                "Auto - tiles on a tablet, cards on a phone.";
@@ -3736,6 +3745,10 @@ void menu_change(int step)
         if (!menu_dry) rotation_apply();
         break;
     case MChooser: cfg.chooser = static_cast<uint8_t>((cfg.chooser + (step < 0 ? 2 : 1)) % 3); break;
+    case MGameScreen:
+        cfg.game_screen = cfg.game_screen ? 0 : 1;
+        if (!menu_dry) shell::set_game_screen(cfg.game_screen);
+        break;
     case MJFont: cfg.journal_font = static_cast<uint8_t>((cfg.journal_font + (step < 0 ? 3 : 1)) % 4); break;
     case MTouchPad:
         cfg.touch_pad = static_cast<uint8_t>((cfg.touch_pad + (step < 0 ? 2 : 1)) % 3);
@@ -4912,6 +4925,7 @@ std::vector<std::pair<std::string, bool>> menu_choice_list(int i)
     case MPadAlpha: cfg.pad_alpha = 0; break;
     case MRotation: cfg.rotation = 0; break;
     case MChooser: cfg.chooser = 0; break;
+    case MGameScreen: cfg.game_screen = 0; break;
     case MJFont: cfg.journal_font = 0; break;
     case MTouchPad: cfg.touch_pad = 0; break;
     case MDisplay: cfg.fit = 0; break;

@@ -14,6 +14,7 @@ struct Settings {
     bool    music = true;       // the games' own music (the later games)
     bool    pad_moves = true;
     uint8_t chooser = 0;
+    uint8_t game_screen = 0;    // Android, two screens: the game's - 0 Primary, 1 Secondary (the app keeps it; not in settings.cfg)
     uint8_t journal_font = 0;   // Android: the journal's type - 0 Journal (Fondamento), 1 Book (Alegreya), 2 Serif, 3 Plain        // Android: the game chooser - 0 Auto (tiles on a tablet), 1 Tiles, 2 Cards (Tom, 2026-11-25)
     uint8_t rotation = 0;       // Android: 0 Auto (the device's), 1 Landscape, 2 Portrait (Tom, 2026-11-23)
     uint8_t touch_pad = 0;

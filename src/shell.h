@@ -59,6 +59,17 @@ enum Channel : int { ChDrawer = 0, ChNotice = 1, ChChooser = 2, ChScan = 3, ChCo
                      ChJump = 7, ChDev = 8, ChCount = 9 };   // (7, 8: Developer Mode's square picker and badge)
 void text(int channel, const std::string& t);
 
+// The second screen (Tom, 2026-12-04: dual-screen devices - the AYN Thor, the RG DS, a Retroid with its add-on):
+// the app shows the Map / Party pictures on the other screen itself. remote(): it wants their pixels; pictures()
+// sends the two (kSideW x kSideH, 0xAARRGGBB) and their rows in use when they change - a null `a`: none shown
+bool remote();
+void pictures(const uint32_t* a, const uint32_t* b, int a_rows, int b_rows, bool changed);
+// The screens the app can use (1, or 2 with a second one) and Display > Game Screen (0 Primary, 1 Secondary - the app
+// keeps it: it starts the game on that screen)
+int screens();
+int game_screen();
+void set_game_screen(int v);
+
 // The app's picture of a game (the scan's step): the box art's JPEG decoded
 // by Android (jpeg: its path; "" none), else rgba (w x h) - saved as `out`
 bool save_art(const std::string& jpeg, const uint8_t* rgba, int w, int h, const std::string& out);

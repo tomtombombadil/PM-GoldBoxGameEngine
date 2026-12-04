@@ -419,6 +419,7 @@ void draw_side(uint32_t now_ms)
     const View top = first();
     const uint32_t s = signature(top, blink_on), s2 = signature(View::Party, blink_on);
     const bool fresh = !side_shown;
+    const bool changed = fresh || s != sig || s2 != sig2;     // (the second screen's copy: sent only then)
     if (fresh || s != sig) {
         sig = s;
         pixels = buf[0];
@@ -443,6 +444,7 @@ void draw_side(uint32_t now_ms)
              top == View::Map ? 0 : 1, top == View::Map && key_on ? 1 : 0);
     shell::text(shell::ChCompanion, comp);
     video::set_side(buf[0], buf[1]);
+    shell::pictures(buf[0], buf[1], top == View::Map ? map_rows : kH, n ? 1 + n * pitch : 12, changed);
 }
 
 // Under the game (a square panel - Tom, 2026-11-15): the map (a fight: the
