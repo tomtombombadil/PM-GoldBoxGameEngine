@@ -844,7 +844,7 @@ enum MenuItem : uint8_t {
     MResume,
     // the pages
     MDisplayPg, MAudioPg, MPlayPg, MJournal, MCheats, MQuickPg, MControlsPg, MSystemPg, MLeaveGame, MExit,
-    MDisplay, MClueDark, MRotation, MChooser, MJFont, MGameScreen,  // Display (all but the first two: Android's)
+    MDisplay, MClueDark, MRotation, MChooser, MJFont, MGameScreen, MMapScreen, MPartyScreen, MJournalScreen,  // Display (all but the first two: Android's)
     MSound, MMusic, MVolume, MMusicVol,     // Audio
     MOriginal, MEnhancePg, MRulesPg, MFixGamesPg,       // Game Play
     MFont, MClueMaps, MRolls, MSaveInfo, MAutoJoin, MKeepMem, MCampFix, MCoins, MOil, MAddInfo, MMoreGuys, MPortrait, MGallery,    // Enhancements
@@ -1018,9 +1018,17 @@ void menu_build()
         if (shell::on()) add(MChooser);
         if (shell::on()) add(MJFont);
         // (two screens - Tom, 2026-12-04: which one the game is on; the other has the Map / Party, the menu, the journal)
+        // (Tom, 2026-12-04 14:02 - the simpler two screens: where each thing goes, the map / party / journal relative
+        // to the game, so moving the game never makes a nonsense mix)
         if (shell::on() && shell::screens() > 1) {
             cfg.game_screen = static_cast<uint8_t>(shell::game_screen());
+            cfg.map_screen = static_cast<uint8_t>(shell::dual(shell::DualMap) ? 1 : 0);
+            cfg.party_screen = static_cast<uint8_t>(shell::dual(shell::DualParty) % 3);
+            cfg.journal_screen = static_cast<uint8_t>(shell::dual(shell::DualJournal) ? 1 : 0);
             add(MGameScreen);
+            add(MMapScreen);
+            add(MPartyScreen);
+            add(MJournalScreen);
         }
 #endif
         break;
@@ -1142,6 +1150,12 @@ void menu_go(Page p)
 // The switches' state as the engine gets it
 uint16_t adnd_on() { return static_cast<uint16_t>(rules::kAdndAll & ~cfg.rules_off); }
 
+// Display's Screens (two screens, Android): the words, and where the map / party show now - the game's screen only
+// where it has room beside the game
+const char* const kWhere[3] = {"Game's Screen", "Other Screen", "On a Tap"};
+int map_where() { return cfg.map_screen == 0 && shell::dual_room() ? 0 : 1; }
+int party_where() { return cfg.party_screen == 2 ? 2 : cfg.party_screen == 0 && shell::dual_room() ? 0 : 1; }
+
 void menu_label(const MItem& it, char* out, size_t cap)
 {
 #ifdef __ANDROID__
@@ -1192,6 +1206,9 @@ void menu_label(const MItem& it, char* out, size_t cap)
         break;
     case MRotation: snprintf(out, cap, "Screen Rotation: %s", kRotation[cfg.rotation % 3]); break;
     case MGameScreen: snprintf(out, cap, "Game Screen: %s", cfg.game_screen ? "Secondary" : "Primary"); break;
+    case MMapScreen: snprintf(out, cap, "Map Screen: %s", kWhere[map_where()]); break;
+    case MPartyScreen: snprintf(out, cap, "Party Screen: %s", kWhere[party_where()]); break;
+    case MJournalScreen: snprintf(out, cap, "Journal Screen: %s", kWhere[cfg.journal_screen ? 1 : 0]); break;
     case MChooser: {
         static const char* const kChooser[3] = {"Auto", "Tiles", "Cards"};
         snprintf(out, cap, "Game Chooser: %s", kChooser[cfg.chooser % 3]);
@@ -1309,8 +1326,21 @@ const char* menu_help(const MItem& it)
     case MPadMoves: return "On: exploring, the D-pad walks and L1 R1 L2 R2 move the highlights. Off: the D-pad moves them.";
     case MSwap: return "Which of A and B chooses; the other goes back.";
     case MGameScreen:
-        return "On a device with two screens: which one shows the game. The other shows the Map / Party, the menu and "
-               "the journal. Primary is the screen Android starts apps on.";
+        return "Which screen shows the game: Primary (the screen Android starts apps on) or Secondary. The menu is always "
+               "on the other one.";
+    case MMapScreen:
+        return shell::dual_room()
+                   ? "Game's Screen: the map beside the game. Other Screen: the map on the screen without the game."
+                   : "No room beside the game on its screen: the map is shown on the other screen.";
+    case MPartyScreen:
+        return shell::dual_room()
+                   ? "Game's Screen: the party beside the game. Other Screen: on the screen without the game. On a Tap: "
+                     "hidden until the map is tapped (another tap, the map again)."
+                   : "Other Screen: the party on the screen without the game (no room beside it). On a Tap: hidden until "
+                     "the map is tapped (another tap, the map again).";
+    case MJournalScreen:
+        return "Where the journal, the Map Markers and the game's PDFs open. On the Other Screen the game goes on while "
+               "they are open: tap them to page through them with the controller, tap the game to play again.";
     case MChooser:
         return "How the game chooser shows the games: Tiles - all at once; Cards - one at a time, swiped through; "
                "Auto - tiles on a tablet, cards on a phone.";
@@ -2914,6 +2944,13 @@ void start_game()
 
 void message(const char* title, const std::string& body);
 
+// (two screens, the journal on the screen without the game - Tom, 2026-12-04: the app's viewer has the entry; the game
+// goes on under none of it - the next queued entry comes when the viewer closes, kOpJournalClose)
+void journal_detach()
+{
+    if (shell::on() && jour::active() && shell::journal_away()) jour::close(cv);
+}
+
 // The next entry waiting to be shown (one that can't be: said instead)
 void journal_next()
 {
@@ -2925,6 +2962,7 @@ void journal_next()
         if (jour::open(cur_cache, r.kind, r.number, cv, why)) {
             // (the Android app shows it in its own viewer - Tom, 2026-11-25)
             if (shell::on()) shell::text(shell::ChJournal, jour::app_entry(cfg.journal_font));
+            journal_detach();
             return;
         }
         message("Adventurer's Journal", why);
@@ -2980,6 +3018,7 @@ bool key_open()
     key_by_y = false;
     if (!jour::open_text(head, body, cv)) return false;
     if (shell::on()) shell::text(shell::ChJournal, jour::app_entry(cfg.journal_font));
+    journal_detach();
     return true;
 }
 
@@ -3787,6 +3826,20 @@ void menu_change(int step)
     case MGameScreen:
         cfg.game_screen = cfg.game_screen ? 0 : 1;
         if (!menu_dry) shell::set_game_screen(cfg.game_screen);
+        break;
+    case MMapScreen:
+        if (!shell::dual_room()) break;                 // (only the other screen: nothing to change)
+        cfg.map_screen = cfg.map_screen ? 0 : 1;
+        if (!menu_dry) shell::set_dual(shell::DualMap, cfg.map_screen);
+        break;
+    case MPartyScreen:
+        cfg.party_screen = static_cast<uint8_t>(shell::dual_room() ? (cfg.party_screen + (step < 0 ? 2 : 1)) % 3
+                                                                    : party_where() == 1 ? 2 : 1);
+        if (!menu_dry) shell::set_dual(shell::DualParty, cfg.party_screen);
+        break;
+    case MJournalScreen:
+        cfg.journal_screen = cfg.journal_screen ? 0 : 1;
+        if (!menu_dry) shell::set_dual(shell::DualJournal, cfg.journal_screen);
         break;
     case MJFont: cfg.journal_font = static_cast<uint8_t>((cfg.journal_font + (step < 0 ? 3 : 1)) % 4); break;
     case MTouchPad:
@@ -4791,6 +4844,7 @@ void android_op(int op, int index, int value)
     if (op == kOpJournalClose) {
         // (the app's journal viewer closed - its close button, Back, a controller's B)
         if (jour::active()) journal_press(BB);
+        else if (!journal_queue.empty()) journal_next();
         return;
     }
     if (op == kOpReport) {
@@ -4830,6 +4884,11 @@ void android_op(int op, int index, int value)
 #ifdef __ANDROID__
             const jour::Document& d = jlist_docs[static_cast<size_t>(index - d0)];
             android_open_pdf(d.path, d.label);
+            // (on the screen without the game: the menu closes behind it and the game goes on - Tom, 2026-12-04)
+            if (shell::journal_away()) {
+                jlist_open = false;
+                menu_open = false;
+            }
 #endif
         } else if (op == shell::MenuBack) {
             jlist_press(BB);
@@ -4935,6 +4994,13 @@ std::vector<std::pair<std::string, bool>> menu_choice_list(int i)
     if (m == MSound && !own_sound(sound_game())) {
         for (uint8_t v : {kSndOff, kSndPc, kSndTandy, kSndGateway, kSndTreasures, kSndDarkness})
             out.push_back({sound_name(v), sound_ok(v)});
+        return out;
+    }
+    if (m == MMapScreen || m == MPartyScreen || m == MJournalScreen) {
+        // (the game's screen greyed where it has no room beside the game - Tom, 2026-12-04)
+        out.push_back({kWhere[0], m == MJournalScreen || shell::dual_room()});
+        out.push_back({kWhere[1], true});
+        if (m == MPartyScreen) out.push_back({kWhere[2], true});
         return out;
     }
     if (m == MMusic) {

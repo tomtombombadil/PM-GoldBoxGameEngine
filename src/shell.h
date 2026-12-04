@@ -69,6 +69,15 @@ void pictures(const uint32_t* a, const uint32_t* b, int a_rows, int b_rows, bool
 int screens();
 int game_screen();
 void set_game_screen(int v);
+// (Tom, 2026-12-04 - Display's Screens: each relative to the game - which: 0 the map (0 the game's screen, 1 the
+// other), 1 the party (0, 1, 2 on a tap of the map), 2 the journal (0, 1); the app keeps them)
+enum { DualMap = 0, DualParty = 1, DualJournal = 2 };
+int dual(int which);
+void set_dual(int which, int v);
+// (the game's screen has room beside the game for a picture)
+bool dual_room();
+// (the journal's viewer is on the screen without the game: the game runs while it is open)
+bool journal_away();
 
 // The app's picture of a game (the scan's step): the box art's JPEG decoded
 // by Android (jpeg: its path; "" none), else rgba (w x h) - saved as `out`

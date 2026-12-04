@@ -3,6 +3,20 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.47.0] - 2026-12-04
+
+Built on the CYD engine 0.259.1 (unchanged). The Android app's two screens made simpler (Tom, 2026-12-04, from his AYN
+Thor: "It seems kludged together") - Android only.
+
+- **Display - Map Screen / Party Screen / Journal Screen** beside Game Screen, shown only with two screens: each
+  relative to the game - Game's Screen or Other Screen (the party also On a Tap of the map). Game's Screen is greyed
+  where the game's screen has no room beside the game (a 4:3 one). The app keeps them (`shell::dual`,
+  `set_dual`, `dual_room` - the activity's `dualSetting`, `onShellDual`, `dualRoom`).
+- **The journal on the other screen lets the game go on**: an entry or the Map Markers sent to the app's viewer is
+  closed here at once (`journal_detach` - the activity's `journalAway`), the next queued entry coming when the viewer
+  closes; a PDF from the Journal list closes the menu behind it.
+- Checked: the smoke test.
+
 ## [0.46.0] - 2026-12-04
 
 Built on the CYD engine 0.259.1 (was 0.258.1: its `play::music_now()` / `set_music_volume`, and Clean Up Game Files

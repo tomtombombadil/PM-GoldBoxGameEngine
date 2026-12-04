@@ -205,6 +205,28 @@ int game_screen()
 
 void set_game_screen(int v) { call("onShellGameScreen", "(I)V", v == 1 ? 1 : 0, true); }
 
+int dual(int which)
+{
+    JNIEnv* env = static_cast<JNIEnv*>(SDL_AndroidGetJNIEnv());
+    jobject act = static_cast<jobject>(SDL_AndroidGetActivity());
+    if (!env || !act) return 0;
+    int v = 0;
+    jclass c = env->GetObjectClass(act);
+    jmethodID m = env->GetMethodID(c, "dualSetting", "(I)I");
+    if (m) v = env->CallIntMethod(act, m, static_cast<jint>(which));
+    if (env->ExceptionCheck()) {
+        env->ExceptionClear();
+        v = 0;
+    }
+    env->DeleteLocalRef(c);
+    env->DeleteLocalRef(act);
+    return v < 0 ? 0 : v;
+}
+
+void set_dual(int which, int v) { call("onShellDual", "(I)V", which * 16 + (v & 15), true); }
+bool dual_room() { return ask("dualRoom") == 1; }
+bool journal_away() { return ask("journalAway") == 1; }
+
 void set_menu(void (*fn)(int, int, int)) { menu_fn = fn; }
 void set_editor(void (*fn)(int, int, const char*)) { editor_fn = fn; }
 
@@ -367,6 +389,10 @@ void pictures(const uint32_t*, const uint32_t*, int, int, bool) {}
 int screens() { return 1; }
 int game_screen() { return 0; }
 void set_game_screen(int) {}
+int dual(int) { return 0; }
+void set_dual(int, int) {}
+bool dual_room() { return false; }
+bool journal_away() { return false; }
 void set_menu(void (*)(int, int, int)) {}
 void set_editor(void (*)(int, int, const char*)) {}
 void pad_style(int, int) {}
