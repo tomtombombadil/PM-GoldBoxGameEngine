@@ -3,6 +3,18 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.49.0] - 2026-12-04
+
+Built on the CYD engine 0.260.1 (was 0.260.0: a text-less cluebook's key pages).
+
+- **Android: the Map Markers star opens the player's own cluebook at the map's key** where the book has no text to
+  read the key from - GOG Secret's and GOG Gateway's (Tom, 2026-12-04: "open the cluebook to the right page
+  instead of trying to OCR the contents"). The scan keeps each map's key page (CLUEMAPS.TXT's "P" lines,
+  `cluemaps::key_page`); `key_book_page()` for the party's square; `android_open_pdf` takes a page (the app's
+  `openPdf(String, String, int)`). The handhelds unchanged (no star; their Key view only with key words).
+- The cluebook list's stamp is "16": updated devices make the cluebook maps again at their first start.
+- Checked: the smoke test.
+
 ## [0.48.0] - 2026-12-04
 
 Built on the CYD engine 0.260.0 (was 0.259.1: GOG Secret's and GOG Gateway's cluebooks; the Krynn gods' special

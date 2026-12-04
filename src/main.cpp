@@ -108,6 +108,7 @@ std::vector<JRef> journal_queue;
 std::string       cur_cache;            // the game's folder in games/_CYD (a card path)
 games::Game       cur_game = games::Game::Unknown;    // the game played (its cluebook maps' layouts)
 bool key_entries(std::vector<std::pair<std::string, std::string>>* out, std::string* area);   // (below)
+int key_book_page();                                                                           // (below)
 bool              jlist_open = false;
 int               jlist_sel = 0;
 std::vector<jour::Document> jlist_docs;   // (Android: the game's PDFs, listed under its entries)
@@ -255,16 +256,17 @@ void safe_check(Uint32 now)
 #ifdef __ANDROID__
 // The Journal list's PDFs: the app's own viewer (Java, GoldBoxActivity.openPdf - a page at a time, a book's
 // spread split in two)
-void android_open_pdf(const std::string& path, const std::string& title)
+void android_open_pdf(const std::string& path, const std::string& title, int page = 0)
 {
     JNIEnv* env = static_cast<JNIEnv*>(SDL_AndroidGetJNIEnv());
     jobject act = static_cast<jobject>(SDL_AndroidGetActivity());
     if (!env || !act) return;
     jclass c = env->GetObjectClass(act);
-    jmethodID m = env->GetMethodID(c, "openPdf", "(Ljava/lang/String;Ljava/lang/String;)V");
+    // (a page: the PDF opened there - a cluebook's key, Tom 2026-12-04; 0 where it was last left)
+    jmethodID m = env->GetMethodID(c, "openPdf", "(Ljava/lang/String;Ljava/lang/String;I)V");
     if (m) {
         jstring p = env->NewStringUTF(path.c_str()), t = env->NewStringUTF(title.c_str());
-        env->CallVoidMethod(act, m, p, t);
+        env->CallVoidMethod(act, m, p, t, static_cast<jint>(page));
         env->DeleteLocalRef(p);
         env->DeleteLocalRef(t);
     } else {
@@ -2227,7 +2229,11 @@ void draw_frame()
         // highlighted slot's party; without, the engine draws it in the game screen's right half)
         play::set_side_panel(panel::docked_on());
         panel::clue(cur_cache, cfg.clue_maps, cfg.clue_dark, cur_game);
+#ifdef __ANDROID__
+        panel::has_key(key_entries(nullptr, nullptr) || key_book_page() > 0);
+#else
         panel::has_key(key_entries(nullptr, nullptr));
+#endif
         panel::draw(SDL_GetTicks());
         if (!menu_open && !prompt_open) draw_keys();
         if (ptr_on && !menu_open) video::pointer(static_cast<int>(ptr_x), static_cast<int>(ptr_y));
@@ -3001,12 +3007,46 @@ bool key_entries(std::vector<std::pair<std::string, std::string>>* out, std::str
     return true;
 }
 
+// A cluebook with no text layer (GOG Secret / Gateway): the page its key for the party's square starts on (0 none) -
+// the app opens the player's own book there (Tom, 2026-12-04: "open the cluebook to the right page")
+int key_book_page()
+{
+    if (!playing || cur_cache.empty() || !play::map()) return 0;
+    char file[16] = "";
+    const int block = play::map_source(file, sizeof file);
+    if (block < 0) return 0;
+    static std::string last_cache, last_file;
+    static int last_block = -1, last_x = -1, last_y = -1, last = 0;
+    const int x = play::pos_x(), y = play::pos_y();
+    if (last_cache != cur_cache || last_file != file || last_block != block || last_x != x || last_y != y) {
+        last_cache = cur_cache;
+        last_file = file;
+        last_block = block;
+        last_x = x;
+        last_y = y;
+        last = cluemaps::key_page(cur_cache, file, block, x, y);
+    }
+    return last;
+}
+
 // Opens the key in the journal's viewer (a handheld: its text screen, Up / Down; the app: its own viewer)
 bool key_open()
 {
     std::vector<std::pair<std::string, std::string>> ks;
     std::string area;
-    if (!key_entries(&ks, &area)) return false;
+    if (!key_entries(&ks, &area)) {
+#ifdef __ANDROID__
+        const int page = key_book_page();
+        if (page > 0 && game_sel >= 0 && game_sel < static_cast<int>(games_found.size())) {
+            const std::string pdf = cluemaps::find(games_found[game_sel]);
+            if (!pdf.empty()) {
+                android_open_pdf(pdf, "Cluebook", page);
+                return true;
+            }
+        }
+#endif
+        return false;
+    }
     std::string body;
     for (const auto& k : ks) body += k.first + "  " + k.second + "\n\n";
 #ifdef __ANDROID__

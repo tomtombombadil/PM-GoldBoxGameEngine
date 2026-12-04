@@ -31,8 +31,10 @@ constexpr char kList[] = "CLUEMAPS.TXT";
 // Secret's, Curse's and Gateway's keys. "13" (0.40.0, engine 0.252.0): Curse's Teshwave ruins laid out as its
 // cluebook draws them (24 x 15). "14" (0.43.0, engine 0.257.0): Champions' Flying Citadel, its drawings at the game's
 // places, and its keys. "15" (0.48.0, engine 0.260.0): GOG Secret's and GOG Gateway's books (their own scans, no
-// text layer - Tom, 2026-12-04: not recognised on his RG DS), named by the engine's table.
-constexpr char kStamp[] = "15";
+// text layer - Tom, 2026-12-04: not recognised on his RG DS), named by the engine's table. "16" (0.49.0, engine
+// 0.260.1): those two books' key pages ("P\t<file>\t<block>\t<x0 y0 x1 y1>\t<page>") - the app's star opens the
+// player's own book there.
+constexpr char kStamp[] = "16";
 std::string names_key, names_text;      // (CLUEMAPS.TXT as last read: name())
 
 // A PDF on the device's own disc (jour::documents gives the host's paths)
@@ -156,6 +158,17 @@ struct Writer : cluebook::Sink {
         char rect[24];
         snprintf(rect, sizeof rect, "%d %d %d %d", r[0], r[1], r[2], r[3]);
         list += "K\t" + geo_name(m) + "\t" + std::to_string(block) + "\t" + rect + "\t" + label + "\t" + t + "\n";
+    }
+    void key_page(uint8_t geo_n, uint8_t block, const uint8_t r[4], int page) override
+    {
+        // (a book with no text - GOG Secret / Gateway: where each map's key starts, for the app to open the player's
+        // own book there - Tom, 2026-12-04; the first for a map's squares)
+        cluebook::Map m;
+        m.geo = geo_n;
+        char head[64];
+        snprintf(head, sizeof head, "P\t%s\t%d\t%d %d %d %d\t", geo_name(m).c_str(), block, r[0], r[1], r[2], r[3]);
+        if (list.find(std::string("\n") + head) != std::string::npos) return;
+        list += head + std::to_string(page) + "\n";
     }
     void progress(int n, int total) override
     {
@@ -299,6 +312,20 @@ std::vector<std::pair<std::string, std::string>> keys(const std::string& cache, 
         if (t2 != std::string::npos) out.emplace_back(kv.substr(0, t2), kv.substr(t2 + 1));
     }
     return out;
+}
+
+int key_page(const std::string& cache, const char* file, int block, int x, int y)
+{
+    const std::string& text = list_text(cache);
+    const std::string want = std::string("P\t") + file + "\t" + std::to_string(block) + "\t";
+    for (size_t at = 0; (at = text.find(want, at)) != std::string::npos; ++at) {
+        if (at && text[at - 1] != '\n') continue;
+        int x0 = 0, y0 = 0, x1 = 0, y1 = 0, page = 0;
+        if (sscanf(text.c_str() + at + want.size(), "%d %d %d %d\t%d", &x0, &y0, &x1, &y1, &page) != 5) continue;
+        if ((x0 || y0 || x1 || y1) && !(x >= x0 && x < x1 && y >= y0 && y < y1)) continue;
+        if (page > 0) return page;
+    }
+    return 0;
 }
 
 std::string name(const std::string& cache, const char* file, int block, int x, int y)

@@ -41,5 +41,7 @@ std::string name(const std::string& cache, const char* file, int block, int x = 
 // each entry's number and words, in the book's order - for square (x, y): a map of several places has a key for
 // each (Pools of Darkness's minis); empty when none
 std::vector<std::pair<std::string, std::string>> keys(const std::string& cache, const char* file, int block, int x, int y);
+// A book with no text layer (GOG Secret / Gateway): the PDF page its key for that square of the map starts on; 0 none
+int key_page(const std::string& cache, const char* file, int block, int x, int y);
 
 } // namespace cluemaps
