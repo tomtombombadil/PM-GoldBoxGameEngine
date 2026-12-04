@@ -16,6 +16,7 @@ bool settings_load(const std::string& dir, Settings& s)
     if (!f) return false;
     char line[256];
     int menus = 1;              // (a file from before v0.12.0 has no "menus" line)
+    bool music_vol_seen = false;   // (a file from before v0.46.0: one volume - the music starts at it)
     while (fgets(line, sizeof line, f)) {
         char* eq = strchr(line, '=');
         if (!eq) continue;
@@ -48,7 +49,11 @@ bool settings_load(const std::string& dir, Settings& s)
         else if (!strcmp(line, "chooser")) s.chooser = static_cast<uint8_t>(v < 0 || v > 2 ? 0 : v);
         else if (!strcmp(line, "rotation")) s.rotation = static_cast<uint8_t>(v < 0 || v > 2 ? 0 : v);
         else if (!strcmp(line, "touch_pad")) s.touch_pad = static_cast<uint8_t>(v < 0 || v > 2 ? 0 : v);
-        else if (!strcmp(line, "music")) s.music = v != 0;
+        else if (!strcmp(line, "music")) s.music = static_cast<uint8_t>(v < 0 || v > 2 ? 1 : v);
+        else if (!strcmp(line, "music_volume")) {
+            s.music_volume = static_cast<uint8_t>(v < 0 ? 0 : v > 100 ? 100 : v);
+            music_vol_seen = true;
+        }
         else if (!strcmp(line, "comforts_off")) s.comforts_off = static_cast<uint16_t>(v);
         else if (!strcmp(line, "menus")) menus = v;
         else if (!strcmp(line, "rules_off")) s.rules_off = static_cast<uint16_t>(v);
@@ -75,6 +80,7 @@ bool settings_load(const std::string& dir, Settings& s)
         else if (!strcmp(line, "reply_asked")) s.reply_asked = v != 0;
     }
     fclose(f);
+    if (!music_vol_seen) s.music_volume = s.volume;
     // A file from before the menus by Tom's tree: its one Game Fixes switch off = every fix off (as
     // the CYD reads its older file); the switches that are gone read as on
     if (menus < 2 && (s.comforts_off & kOffFixes)) s.fixes_off = ~0ull;
@@ -100,7 +106,7 @@ bool settings_save(const std::string& dir, const Settings& s)
             s.journal_font);
     fprintf(f, "fit_set=%d\npad_size=%d\npad_alpha=%d\npad_hidden=%d\n", s.fit_set ? 1 : 0, s.pad_size, s.pad_alpha,
             s.pad_hidden ? 1 : 0);
-    fprintf(f, "music=%d\ncomforts_off=%d\nmax_hp=%d\nreply_asked=%d\nab_set=%d\nreply_email=%s\n", s.music ? 1 : 0, s.comforts_off,
+    fprintf(f, "music=%d\nmusic_volume=%d\ncomforts_off=%d\nmax_hp=%d\nreply_asked=%d\nab_set=%d\nreply_email=%s\n", s.music, s.music_volume, s.comforts_off,
             s.max_hp ? 1 : 0, s.reply_asked ? 1 : 0, s.ab_set ? 1 : 0, s.reply_email.c_str());
     fprintf(f, "menus=2\nrules_off=%d\nfixes_off=%llu\noriginal=%d\nsaved_comforts_off=%d\nsaved_rules_off=%d\n"
                "saved_fixes_off=%llu\nsaved_max_hp=%d\nsaved_font=%d\n",

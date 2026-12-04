@@ -22,7 +22,7 @@ import os, random, re, subprocess, sys, time
 
 EXE = "build/goldbox"
 OUT = "."
-CFG_EXTRA = ""          # more settings.cfg lines for the runs (explore_test's strong party: max_hp=1)
+CFG_EXTRA = os.environ.get("PT_CFG", "").replace("\\n", "\n")   # more settings.cfg lines (explore_test's strong party: max_hp=1; PT_CFG="music=2\\nmusic_volume=100")
 
 class Port:
     def __init__(self, games, game, conf, window=None, keep_conf=False):
@@ -30,7 +30,8 @@ class Port:
         if not keep_conf:               # (keep_conf: the settings the last run left - a start anew)
             with open(conf + "/settings.cfg", "w") as f:
                 f.write("font=1\nvolume=0\nreply_asked=1\n" + CFG_EXTRA)
-        env = dict(os.environ, SDL_VIDEODRIVER="dummy", SDL_AUDIODRIVER="dummy")
+        # (PT_AUDIO=disk + SDL_DISKAUDIOFILE: the sound to a file - the music packs' check)
+        env = dict(os.environ, SDL_VIDEODRIVER="dummy", SDL_AUDIODRIVER=os.environ.get("PT_AUDIO", "dummy"))
         args = [EXE, "--games", games, "--conf", conf, "--game", str(game), "--drive"] + (["--window", window] if window else [])
         self.p = subprocess.Popen(args, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, env=env, text=True, bufsize=1)
         self.log = []

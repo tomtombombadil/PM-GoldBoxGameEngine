@@ -198,7 +198,8 @@ controller". All three, any mix; nothing is touch's alone (the rule above stands
   title, the highlighted line, each line's kind - a page, a switch, a choice, the volume, an action - its name,
   value and words: `android_menu_tick`) and takes the drawer's taps as the buttons would act on that line
   (`android_op` since v0.16.0). A controller still moves the highlight and changes values; the drawer follows.
-  The volume: a slider, - / + (5 a press), mute (the app keeps the level to come back to). (v0.15.0 left out the
+  The volumes (Sound Effects Volume, Music Volume - v0.46.0): sliders, - / + (5 a press), mute (the app keeps the
+  level to come back to). (v0.15.0 left out the
   Display page, Button Size and Back to Game - put back in v0.16.0; the screens it left to the front end are the
   app's since v0.16.0, below.)
 - **The Android app's own screens** (Tom, 2026-11-24, the redesign's stage 3; v0.16.0): once the app has laid the
@@ -351,9 +352,23 @@ on screen the overlay is 320 again.
   shape (`video::shape_serial`) has stood still 300 ms and whenever it
   changes after (Settings - Display, a window resized). The log has a
   "[video] panel W x H" line for every change.
-- **Music** (the engine's, v0.197): a later game's songs are made into
-  files in `_CYD/<folder>/` by that scan, then
-  played by the engine; Settings - Music: On / Off.
+- **Music** (v0.46.0, Tom 2026-12-04; was On / Off): Audio - Music: **None / AdLib / GBC Music**, with **Sound
+  Effects Volume** and **Music Volume** apart. AdLib (the engine's, v0.197): a later game's songs are made into
+  files in `_CYD/<folder>/` by that scan, then played by the engine. GBC Music: the player's own Gold Box
+  Companion music pack (`src/musicpack.*`, the PortMaster and Android builds only - never the CYD boards): its
+  `GBC/Music` folder (games/GBC/Music - the GOG Companion copied beside the games - else one inside a game's own
+  GBC folder, Steam's) with the Companion's text file a game ("02. Curse of the Azure Bonds.txt": world /
+  combat / victory folders, `area_NNN` = the script block). The scan reads it into `_CYD/GBCMUSIC.TXT` ("Found
+  the Gold Box Companion's music" / "  17 tracks in 5 folders, 9 games' settings."; none found: noted, Rescan
+  finds one copied in later); nothing converted - MP3 / OGG / WAV decoded as they play (dr_mp3, stb_vorbis,
+  dr_wav; AIFF and tracker modules listed as not played), mono, a 31-tap low-pass on faster sources, then to
+  22,050 Hz, mixed under the game's sounds (a sound effect never stops it). What plays follows the engine's
+  `play::music_now()` (engine 0.259): Combat in a fight, one Victory track after a fight won (then the area's
+  again), World on an overland, the area's folder while exploring (an area the settings don't name: the last
+  area's), nothing on the title screens; a random track of the folder (not the one just played), the next when
+  it ends, 0.4 s fades between folders. GBC Music is greyed (passed over by Left / Right) without a pack.
+  Checks: `build/musicpack_test` (target musicpack_test - the states fed in, the output recorded with
+  SDL_AUDIODRIVER=disk) and the play-test runner's PT_AUDIO / PT_CFG.
 - **Game Sound**: Tandy, PC Speaker, then Darkness / Gateway / Treasures
   (that game's recordings lent to the older games, when its folder is in
   games/), Off; those three games always their own (or Off).
@@ -371,7 +386,7 @@ on screen the overlay is 320 again.
     are the port's own - Tom, 2026-11-17: "not buried".) **The Android app** (Tom, 2026-11-25): Rescan and
     Clean Up under System instead (System: Games Folder, Rescan Game Files, Clean Up Game Files, Device Info).
   - **Display**: Picture (the fit, section 5).
-  - **Audio**: Game Sound, AdLib Music, Volume.
+  - **Audio**: Game Sound, Sound Effects Volume, Music (None / AdLib / GBC Music), Music Volume.
   - **Game Play**: Original Games (a switch: on - every Enhancement, AD&D
     1E Rule and Game Fix off, the game's own font, the cheat switches off, the
     player's set kept in settings.cfg's `saved_*` and given back when it

@@ -3,6 +3,29 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.46.0] - 2026-12-04
+
+Built on the CYD engine 0.259.1 (was 0.258.1: its `play::music_now()` / `set_music_volume`, and Clean Up Game Files
+keeping a GBC/Music folder). The Gold Box Companion's music packs (Tom, 2026-12-04) - the handhelds and the Android app.
+
+- **Audio - Music: None / AdLib / GBC Music** (was AdLib Music: On / Off - a settings.cfg's 0 / 1 read as before).
+  GBC Music plays your own Gold Box Companion music pack: copy the Companion's `GBC` folder (its `Music` folder
+  with the mood folders - World, Combat, Victory, Town, Dungeon - and its text file for each game) beside your
+  games, put music in the folders (the Companion's own packs from its site work as they are), then Rescan Game
+  Files. As the Companion plays it: Combat in a fight, a Victory track after a fight won, World on an overland, each
+  area's folder while exploring - a random track, the next when it ends, a short fade between. MP3, OGG and WAV
+  play; the Companion's AIFF and tracker modules don't (the scan says how many). Greyed out without a pack.
+- **Sound Effects Volume and Music Volume**, each its own line (was one Volume): the music is mixed under the game's
+  sounds, never stopped by them. The Android drawer shows both as sliders and Music as a list.
+- The scan's new lines: "Found the Gold Box Companion's music" / "  17 tracks in 5 folders, 9 games' settings."
+  Nothing is converted - the tracks are decoded as they play (dr_mp3, dr_wav, stb_vorbis: public domain / MIT-0,
+  `src/third_party`, compiled inside audio_sdl.cpp - the app's build list needs no new file).
+- Checked: `musicpack_test` (a pack's tracks played through SDL's mixer to a file - which folder for each of the
+  game's states, the music heard, silence when off; 440 Hz tones in WAV 48 kHz, MP3 44.1 kHz and OGG 32 kHz
+  come out at 440 Hz; a 15 kHz tone at 44.1 kHz is filtered out instead of folding back to 7 kHz; 20 damaged
+  tracks under ASan / UBSan), and the port itself: Curse's save A with GBC Music - silent at the title, a Town
+  track in Tilverton after Begin Adventuring.
+
 ## [0.45.0] - 2026-12-04
 
 Built on the CYD engine 0.258.1 (unchanged). The Android app's two screens (Tom, 2026-12-04 - the AYN Thor, the RG DS,

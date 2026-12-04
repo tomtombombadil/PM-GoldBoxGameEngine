@@ -194,6 +194,12 @@ and maintains it; it is the primary output of the Claude Project
   Launcher folder is there, else the game's own logo from its folder's
   `goggame-*.ico` / `.dll` as the CYD. If a picture of our own is ever
   needed: mock it up for Tom first.
+- **The Gold Box Companion's music packs** (Tom, 2026-12-04; v0.46.0 - here and on Android, never the CYDs): Audio's
+  Music is None / AdLib / GBC Music, with Sound Effects Volume and Music Volume apart (Tom). `src/musicpack.*` -
+  compiled inside audio_sdl.cpp (`musicpack.inc`) so the app's build list needs no new file; the scan reads the
+  player's GBC/Music into `_CYD/GBCMUSIC.TXT`, the tracks decoded as they play (not converted - Tom's process-once
+  rule is about what's MADE from files; decoding a track as it plays is playing it). Check with
+  `build/musicpack_test` after a change there.
 - **Every engine extra has its switch here** (Tom, 2026-11-14: "The
   cheats, quick actions, game fixes, and all that extra functionality
   needs to be added"): a new `play::Options` field or Game-menu tab in

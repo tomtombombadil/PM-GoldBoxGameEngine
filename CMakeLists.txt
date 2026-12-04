@@ -46,6 +46,16 @@ if(PM_STATIC_RUNTIME)
     target_link_options(goldbox PRIVATE -static-libstdc++ -static-libgcc)
 endif()
 
+# Claude's check of the music packs (not in the package; tools/musicpack_test.cpp)
+add_executable(musicpack_test EXCLUDE_FROM_ALL tools/musicpack_test.cpp src/platform_sdl.cpp src/audio_sdl.cpp)
+target_include_directories(musicpack_test PRIVATE src)
+if(TARGET SDL2::SDL2)
+    target_link_libraries(musicpack_test PRIVATE gbengine SDL2::SDL2 Threads::Threads)
+else()
+    target_include_directories(musicpack_test PRIVATE ${SDL2_INCLUDE_DIRS})
+    target_link_libraries(musicpack_test PRIVATE gbengine ${SDL2_LIBRARIES} Threads::Threads)
+endif()
+
 # Claude's check tool (not in the package): what each made journal holds
 add_executable(jlist EXCLUDE_FROM_ALL tools/jlist.cpp src/library.cpp src/platform_sdl.cpp src/audio_sdl.cpp)
 target_include_directories(jlist PRIVATE src)

@@ -40,6 +40,7 @@
 
 #include "host.h"
 #include "jour.h"
+#include "musicpack.h"
 #include "cluemaps.h"
 #include "art.h"
 #include "library.h"
@@ -622,6 +623,8 @@ void        draw_jlist();
 void        draw_scan();
 uint8_t     sound_shown();
 const char* sound_name(uint8_t m);
+const char* music_name(uint8_t m) { return m == 0 ? "None" : m == 2 ? "GBC Music" : "AdLib"; }
+void apply_music();
 void        sound_cycle(int step);
 
 // ---- The network jobs (tools/update.sh, tools/sendlogs.sh) ------------------
@@ -842,7 +845,7 @@ enum MenuItem : uint8_t {
     // the pages
     MDisplayPg, MAudioPg, MPlayPg, MJournal, MCheats, MQuickPg, MControlsPg, MSystemPg, MLeaveGame, MExit,
     MDisplay, MClueDark, MRotation, MChooser, MJFont, MGameScreen,  // Display (all but the first two: Android's)
-    MSound, MMusic, MVolume,                // Audio
+    MSound, MMusic, MVolume, MMusicVol,     // Audio
     MOriginal, MEnhancePg, MRulesPg, MFixGamesPg,       // Game Play
     MFont, MClueMaps, MRolls, MSaveInfo, MAutoJoin, MKeepMem, MCampFix, MCoins, MOil, MAddInfo, MMoreGuys, MPortrait, MGallery,    // Enhancements
     MRule,                                  // AD&D 1E Rules (arg: rules::adnd_info's row)
@@ -1022,9 +1025,11 @@ void menu_build()
 #endif
         break;
     case Page::Audio:
+        // (Tom, 2026-12-04: the effects and the music each with its own volume)
         add(MSound);
-        add(MMusic);
         add(MVolume);
+        add(MMusic);
+        add(MMusicVol);
         break;
     case Page::Play:
         add(MOriginal);
@@ -1193,8 +1198,9 @@ void menu_label(const MItem& it, char* out, size_t cap)
         break;
     }
     case MSound: snprintf(out, cap, "Game Sound: %s", sound_name(sound_shown())); break;
-    case MMusic: snprintf(out, cap, "AdLib Music: %s", cfg.music ? "On" : "Off"); break;
-    case MVolume: snprintf(out, cap, "Volume: %d%%", cfg.volume); break;
+    case MMusic: snprintf(out, cap, "Music: %s", music_name(cfg.music)); break;
+    case MVolume: snprintf(out, cap, "Sound Effects Volume: %d%%", cfg.volume); break;
+    case MMusicVol: snprintf(out, cap, "Music Volume: %d%%", cfg.music_volume); break;
     case MFont: snprintf(out, cap, "Game Font: %s", kFont[cfg.font]); break;
     case MPadMoves: snprintf(out, cap, "D-Pad Walks: %s", cfg.pad_moves ? "On" : "Off"); break;
     case MSwap: snprintf(out, cap, "Confirm Button: %s", confirm_name()); break;
@@ -1294,8 +1300,11 @@ const char* menu_help(const MItem& it)
     case MSound:
         return "The games' sound effects: Tandy or PC Speaker, or the Darkness / Gateway / Treasures recordings "
                "when that game is here.";
-    case MMusic: return "The later games' own music (made from your game files when the games are found).";
-    case MVolume: return "How loud. Left / Right change it.";
+    case MMusic:
+        return "None; AdLib - the later games' own music, made from your game files; GBC Music - your Gold Box "
+               "Companion music pack (its Music folder in GBC beside the games).";
+    case MVolume: return "How loud the game's sound effects are. Left / Right change it.";
+    case MMusicVol: return "How loud the music is. Left / Right change it.";
     case MFont: return "The game's letters: its own, the engine's Clear (easier to read), Darkness's, or Clear Caps.";
     case MPadMoves: return "On: exploring, the D-pad walks and L1 R1 L2 R2 move the highlights. Off: the D-pad moves them.";
     case MSwap: return "Which of A and B chooses; the other goes back.";
@@ -2295,6 +2304,16 @@ void sound_cycle(int step)
     cfg.sound = kOrder[at];
 }
 
+// Settings' Music and Music Volume (Tom, 2026-12-04): AdLib - the engine's own songs; GBC Music - the player's
+// Gold Box Companion music pack (musicpack.h), the engine's songs off meanwhile
+void apply_music()
+{
+    play::set_music(cfg.music == 1);
+    play::set_music_volume(static_cast<uint8_t>(cfg.music_volume * 255 / 100));
+    musicpack::set_volume(cfg.music_volume);
+    musicpack::set_on(cfg.music == 2 && playing);
+}
+
 void apply_sound()
 {
     const uint8_t m = sound_shown();
@@ -2310,7 +2329,7 @@ void apply_sound()
                 break;
             }
     play::set_sound(mode, static_cast<uint8_t>(cfg.volume * 255 / 100), rec_dir.empty() ? nullptr : rec_dir.c_str(), rec);
-    play::set_music(cfg.music);
+    apply_music();
 }
 
 void apply_options()
@@ -2750,6 +2769,15 @@ bool discover(bool all, bool pictures = true)
             f.close();
         }
     }
+    // The Gold Box Companion's music pack (Tom, 2026-12-04): its folder and settings read into one list, once
+    // (anew on Rescan) - nothing converted; the tracks are decoded as they play
+    {
+        struct Ctx { bool* any; } mc{&any};
+        musicpack::scan(all, [](const char* l, bool same, void* c) {
+            scan_begin(*static_cast<Ctx*>(c)->any);
+            scan_say(l, same, nullptr);
+        }, &mc);
+    }
 #ifdef __ANDROID__
     font_pics_make(nullptr);        // (the Clear, Clear CAPS and Darkness names - once, when missing)
 #endif
@@ -2803,6 +2831,8 @@ void leave_game()
     journal_queue.clear();
     jlist_open = false;
     audio_stop();
+    musicpack::set_on(false);
+    musicpack::set_game(games::Game::Unknown);
     if (ed_open) play::edit_end(true);      // (the editor's session closed before the game: its changes kept)
     play::close();
     panel::leave();
@@ -2873,6 +2903,8 @@ void start_game()
     }
     play::set_present_now(present_now);
     playing = true;
+    musicpack::set_game(here);          // (its Gold Box Companion music settings, when Music is GBC Music)
+    apply_music();
     screen = Screen::Play;
     sync_palette(true);
     plat::log("[port] playing %s from games/%s\n", games::title(here), g.data_dir.c_str());
@@ -3725,14 +3757,21 @@ void menu_change(int step)
         if (playing && !menu_dry) apply_sound();
         break;
     case MMusic:
-        cfg.music = !cfg.music;
-        play::set_music(cfg.music);
+        cfg.music = static_cast<uint8_t>((cfg.music + (step < 0 ? 2 : 1)) % 3);
+        if (cfg.music == 2 && !musicpack::available())          // (no pack found by the scan: passed over)
+            cfg.music = static_cast<uint8_t>((cfg.music + (step < 0 ? 2 : 1)) % 3);
+        if (!menu_dry) apply_music();
         break;
-    case MVolume: {
-        int v = cfg.volume + (step < 0 ? -10 : 10);
+    case MVolume:
+    case MMusicVol: {
+        uint8_t& vol = m == MVolume ? cfg.volume : cfg.music_volume;
+        int v = vol + (step < 0 ? -10 : 10);
         if (step == 0 && v > 100) v = 0;
-        cfg.volume = static_cast<uint8_t>(v < 0 ? 0 : v > 100 ? 100 : v);
-        if (playing) apply_sound();
+        vol = static_cast<uint8_t>(v < 0 ? 0 : v > 100 ? 100 : v);
+        if (m == MVolume ? playing : !menu_dry) {
+            if (m == MVolume) apply_sound();
+            else apply_music();
+        }
         break;
     }
     case MFont:
@@ -4844,9 +4883,11 @@ void android_op(int op, int index, int value)
     case shell::MenuSet:
         if (!line) break;
         menu_sel = index;
-        if (menu_items[index].m == MVolume) {
-            cfg.volume = static_cast<uint8_t>(value < 0 ? 0 : value > 100 ? 100 : value);
-            if (playing) apply_sound();
+        if (menu_items[index].m == MVolume || menu_items[index].m == MMusicVol) {
+            const bool fx = menu_items[index].m == MVolume;
+            (fx ? cfg.volume : cfg.music_volume) = static_cast<uint8_t>(value < 0 ? 0 : value > 100 ? 100 : value);
+            if (fx && playing) apply_sound();
+            if (!fx) apply_music();
             settings_save(conf_dir, cfg);
         }
         break;
@@ -4894,6 +4935,11 @@ std::vector<std::pair<std::string, bool>> menu_choice_list(int i)
     if (m == MSound && !own_sound(sound_game())) {
         for (uint8_t v : {kSndOff, kSndPc, kSndTandy, kSndGateway, kSndTreasures, kSndDarkness})
             out.push_back({sound_name(v), sound_ok(v)});
+        return out;
+    }
+    if (m == MMusic) {
+        // (GBC Music only with a music pack found by the scan)
+        for (uint8_t v = 0; v < 3; ++v) out.push_back({music_name(v), v != 2 || musicpack::available()});
         return out;
     }
     if (m == MFont) {
@@ -5092,10 +5138,10 @@ std::string android_menu_text()
         else if (it.m == MJournal || it.m == MQuick) kind = 'P';   // (open a page of their own)
         else if (it.m == MDevJump || it.m == MDevDoors) kind = 'P';
         else if (it.m == MDevMap || it.m == MDevDoor) kind = 'A';   // (a map's name may hold ": ")
-        else if (it.m == MVolume) {
+        else if (it.m == MVolume || it.m == MMusicVol) {
             kind = 'L';
-            name = "Volume";
-            value = std::to_string(cfg.volume);
+            name = it.m == MVolume ? "Sound Effects Volume" : "Music Volume";
+            value = std::to_string(it.m == MVolume ? cfg.volume : cfg.music_volume);
         } else if (page_of(it.m) != Page::Top || dots) {
             kind = 'P';
             if (dots) name.resize(name.size() - 3);
@@ -6495,6 +6541,8 @@ int main(int argc, char** argv)
             play::tick(plat::now_ms(), cv);
             after_input();
         }
+        // (the Gold Box Companion's music: what the game is doing - a fade and the next track; outside a game none)
+        musicpack::update(playing ? play::music_now() : play::MusicNow{});
         if (playing) {
             sync_palette(false);
             const play::Input in = play::input();

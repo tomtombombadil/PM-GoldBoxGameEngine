@@ -3,7 +3,8 @@
 // (engine 0.198), of 16-bit ones (audio_wide) - and SDL's audio thread
 // pulls from it; the device is 16-bit, the 8-bit sounds widened. The boards' rules still hold - the filler runs on another thread
 // than the game's (their sound task), and audio_stop returns only once
-// that thread is out of the filler.
+// that thread is out of the filler. The Gold Box Companion's music packs (musicpack.inc) are mixed in
+// under the engine's sound - a sound effect never stops them.
 #include "host.h"
 
 #include "platform/audio.h"
@@ -19,6 +20,13 @@ AudioFill   fill_fn = nullptr;      // (changed only inside SDL_LockAudioDevice)
 AudioFill16 fill16_fn = nullptr;    // (the one or the other)
 void*       fill_ctx = nullptr;
 bool      held = false;
+
+} // namespace
+
+// The Gold Box Companion's music packs (musicpack.h): their decoders and mixer, under `dev`'s lock as the rest
+#include "musicpack.inc"
+
+namespace {
 
 void pull(void*, Uint8* out8, int len)
 {
@@ -39,6 +47,7 @@ void pull(void*, Uint8* out8, int len)
         }
     }
     if (done < total) memset(out + done, 0, static_cast<size_t>(total - done) * 2);
+    musicpack::mix(out, total);         // (the player's own music under the game's sounds - Settings' GBC Music)
 }
 
 } // namespace

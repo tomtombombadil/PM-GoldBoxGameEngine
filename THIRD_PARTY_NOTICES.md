@@ -18,6 +18,15 @@
   - **QR Code generator library (C)**, Copyright (c) Project Nayuki, MIT
     License, https://www.nayuki.io/page/qr-code-generator-library.
 
+## The front end's own copies (`src/third_party/`, the music packs - v0.46.0)
+- **dr_mp3** v0.7.4 and **dr_wav** v0.14.6 (2026-10-31), David Reid,
+  https://github.com/mackron/dr_libs - public domain or MIT No Attribution
+  (their texts at each file's end); unchanged. MP3 and WAV decoding for
+  the player's Gold Box Companion music.
+- **stb_vorbis** v1.22 (nothings/stb, 2026-10-31's), Sean Barrett,
+  https://github.com/nothings/stb - public domain or MIT (its text at the
+  file's end); unchanged. OGG Vorbis decoding for the same.
+
 ## From Tom's own projects (MIT)
 - **Pocket Curator** (tomtombombadil/PocketCurator): the one-file
   installer, the staged self-update (download, verify, READY flag, applied

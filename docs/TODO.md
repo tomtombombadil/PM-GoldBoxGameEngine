@@ -4,6 +4,11 @@ Tick off with the version that did it. Never ask Tom the same thing twice. Tom's
 a finished one moves to Done.
 
 ## Tom
+- [ ] v0.46.0 **GBC Music** on a handheld (and the app once its pin moves): copy the Gold Box Companion's `GBC` folder
+      (with music in its Music folders - the Companion's own pack from gbc.zorbus.net works as it is) beside your
+      games, Rescan Game Files (the scan says "Found the Gold Box Companion's music"), then Audio - Music: GBC Music.
+      Listen: a Town / Dungeon track by area, Combat in a fight, a fanfare after a win, sound effects over the music
+      without cutting it; Sound Effects Volume and Music Volume each on its own.
 - [ ] **Developer Mode (0.41.0)** on a handheld: System › Device Info, press Select seven times, then System ›
       Developer - Developer Mode on (in a game, exploring), Jump to Map, Jump Here, a save (it should refuse),
       Developer Mode off (the game as it was).
@@ -85,17 +90,10 @@ a finished one moves to Done.
       720 - not on a device.)
 ## Claude
 
-- [ ] **The Gold Box Companion's music packs** (Tom, 2026-12-04: the PortMaster and Android builds only, never the
-      CYDs): the player's own `GBC/Music` (copied beside the games, as `GBC` is for its icons - the CYD repo's
-      TODO / CLAUDE.md "music packs" for what the Companion reads: MP3, OGG, WAV, AIFF, XM / IT / S3M / MOD / MTM /
-      UMX in World / Combat / Victory / Town / Dungeon, and `Music/NN. <Game>.txt` mapping each script block
-      `area_NNN` to a folder). Here: Audio's Music line a choice of three - None, AdLib (the engine's songs, as
-      now), GBC Music (the engine's `set_music(false)`, ours playing); the scan lists the tracks and reads the
-      text files (nothing converted - decoded while it plays: dr_mp3 / stb_vorbis, public domain, in
-      THIRD_PARTY_NOTICES; modules only if a permissive decoder is found); mixed with the sound effects in
-      `audio_sdl.cpp` (a track never stopped by a step - the CYD's one-output rule doesn't hold here); a random
-      track of the folder, the next when it ends, Victory once after a fight. Needs the engine's call for what the
-      music follows (CYD TODO). The Android app shows the line through `android_*_text` as every menu line.
+- [x] v0.46.0 **The Gold Box Companion's music packs** (Tom, 2026-12-04: here and on Android, not the CYDs) -
+      Audio: Music None / AdLib / GBC Music, Sound Effects Volume, Music Volume; `src/musicpack.*` (SPEC 6
+      "Music"); the engine's `play::music_now()` (CYD 0.259.0). The app: its pin move only (no new file in its
+      build list) - the APK chat's.
 - [ ] v0.44.2's Android parts (shell.cpp: a menu tap's numbers and the Character Editor's text carried in the event)
       were compiled here with `__ANDROID__` only, not by the NDK - the APK repo's session builds them when it moves
       its pin (its own call; not to be raised with Tom).

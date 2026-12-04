@@ -33,7 +33,8 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # Every page of the menu (the CYD's tree, v0.12.0): each switch changed and changed back
 ENHANCE = ("Game_Font", "Show_Rolls", "Savegame", "Auto_Join", "Keep_Mem", "Camp_Fix", "Coin_Exch", "Flasks", "Character_Info", "More_Char", "Icon_Portrait", "Icon_Gallery")
 MENU_TOUR = ("menu:Display,a,menu:Picture,right,left,b,"
-             "menu:Audio,a,menu:Game_Sound,right,left,menu:AdLib,right,left,menu:Volume,right,left,b,"
+             "menu:Audio,a,menu:Game_Sound,right,left,menu:Sound_Effects_Volume,right,left,menu:Music:,right,left,"
+             "menu:Music_Volume,right,left,b,"
              "menu:Game_Play,a,menu:Original,a,a,menu:Enh,a," + "".join(f"menu:{m},right,left," for m in ENHANCE) + "menu:Back,a,"
              "menu:AD&D,a,menu:Magic_Missile,right,left,menu:Thrown,a,a,b,"
              "menu:Game_Fixes,a,menu:Every_Game,a,a,a,b,menu:PoolRad,a,a,a,b,menu:Queen,a,a,a,l2,r2,b,b,b,"
@@ -232,7 +233,7 @@ def main():
         # (a settings file from before these menus: its one Game Fixes switch off = every fix off;
         # the switches that are gone - Cheats 128, Readable Messages 512 - read as on)
         (conf / "settings.cfg").write_text("comforts_off=%d\n" % (16 + 128 + 512 + 32))
-        run(exe, t / "nothing", conf, "wait:100,start,menu:Audio,a,menu:Volume,right,quit")
+        run(exe, t / "nothing", conf, "wait:100,start,menu:Audio,a,menu:Sound_Effects_Volume,right,menu:Music_Volume,right,quit")
         cfg = (conf / "settings.cfg").read_text()
         assert "fixes_off=18446744073709551615" in cfg and "comforts_off=32\n" in cfg, cfg
         (conf / "settings.cfg").unlink()

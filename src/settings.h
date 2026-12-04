@@ -11,7 +11,9 @@ struct Settings {
     uint8_t font = 0;           // the game's text: 0 its own, 1 Clear, 2 Darkness's, 3 Clear Caps
     bool    swap_ab = false;    // Confirm / Back the other way round
     bool    ab_set = false;     // the firmware's default was applied, or the player chose (never applied again)
-    bool    music = true;       // the games' own music (the later games)
+    uint8_t music = 1;          // Music (Tom, 2026-12-04): 0 None, 1 AdLib (the later games' own songs), 2 GBC Music (the
+                                // Gold Box Companion's music packs - musicpack.h); settings.cfg's music=0 / 1 before then
+    uint8_t music_volume = 70;  // percent - Music Volume (the effects' is `volume`: Sound Effects Volume)
     bool    pad_moves = true;
     uint8_t chooser = 0;
     uint8_t game_screen = 0;    // Android, two screens: the game's - 0 Primary, 1 Secondary (the app keeps it; not in settings.cfg)
