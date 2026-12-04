@@ -3,6 +3,17 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.48.0] - 2026-12-04
+
+Built on the CYD engine 0.260.0 (was 0.259.1: GOG Secret's and GOG Gateway's cluebooks; the Krynn gods' special
+spells 101 - 107 cast).
+
+- **GOG Secret's and GOG Gateway's cluebooks recognised** (Tom, 2026-12-04, his RG DS with the GOG games: those two
+  weren't): their maps cut, straightened and named as the other books' are. Their scans have no text layer, so
+  they have no Map Markers key. The cluebook list's stamp is "15": a device updated from an older version makes
+  every game's cluebook maps again at its first start (the Steam books' unchanged).
+- Checked: the smoke test.
+
 ## [0.47.0] - 2026-12-04
 
 Built on the CYD engine 0.259.1 (unchanged). The Android app's two screens made simpler (Tom, 2026-12-04, from his AYN

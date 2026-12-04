@@ -30,8 +30,9 @@ constexpr char kList[] = "CLUEMAPS.TXT";
 // (0.34.0, engine 0.246.0): Death Knights', Pool of Radiance's and Treasures' keys. "12" (0.35.0, engine 0.247.0):
 // Secret's, Curse's and Gateway's keys. "13" (0.40.0, engine 0.252.0): Curse's Teshwave ruins laid out as its
 // cluebook draws them (24 x 15). "14" (0.43.0, engine 0.257.0): Champions' Flying Citadel, its drawings at the game's
-// places, and its keys.
-constexpr char kStamp[] = "14";
+// places, and its keys. "15" (0.48.0, engine 0.260.0): GOG Secret's and GOG Gateway's books (their own scans, no
+// text layer - Tom, 2026-12-04: not recognised on his RG DS), named by the engine's table.
+constexpr char kStamp[] = "15";
 std::string names_key, names_text;      // (CLUEMAPS.TXT as last read: name())
 
 // A PDF on the device's own disc (jour::documents gives the host's paths)
