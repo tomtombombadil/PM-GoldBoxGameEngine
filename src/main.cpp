@@ -4719,7 +4719,9 @@ constexpr int kOpChooserPlay = 10, kOpLookAgain = 11, kOpChooserSelect = 12, kOp
               kOpChooserMode = 14, kOpJournalClose = 15, kOpReport = 18, kOpPick = 19, kOpKey = 20,
               // (Developer Mode: the square picked - index x + 256 y, value the facing; the picker cancelled; the
               // version tapped seven times; the strip's Jump Here)
-              kOpJump = 21, kOpJumpCancel = 22, kOpDevUnlock = 23, kOpDevHere = 24;
+              kOpJump = 21, kOpJumpCancel = 22, kOpDevUnlock = 23, kOpDevHere = 24,
+              // (two screens: the open journal / PDF moved to the screen without the game - the game goes on)
+              kOpJournalAway = 25;
 void menu_pick(int i, int k);
 void press(int b);
 
@@ -4829,6 +4831,15 @@ void android_op(int op, int index, int value)
             cfg.developer = true;
             settings_save(conf_dir, cfg);
             if (menu_open) menu_build();
+        }
+        return;
+    }
+    if (op == kOpJournalAway) {
+        // (Tom, 2026-12-04: the app's viewer keeps what it shows; the game and its menu let go of it)
+        if (jour::active()) jour::close(cv);
+        if (jlist_open) {
+            jlist_open = false;
+            menu_open = false;
         }
         return;
     }

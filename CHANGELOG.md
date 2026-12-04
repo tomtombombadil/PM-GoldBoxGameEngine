@@ -15,6 +15,7 @@ Thor: "It seems kludged together") - Android only.
 - **The journal on the other screen lets the game go on**: an entry or the Map Markers sent to the app's viewer is
   closed here at once (`journal_detach` - the activity's `journalAway`), the next queued entry coming when the viewer
   closes; a PDF from the Journal list closes the menu behind it.
+  Op 25 (`kOpJournalAway`): the same for an open entry / PDF the player moves to the other screen.
 - Checked: the smoke test.
 
 ## [0.46.0] - 2026-12-04
