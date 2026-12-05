@@ -3,6 +3,15 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.59.1] - 2026-12-05
+
+Built on the CYD engine 0.265.0 (unchanged).
+
+- **The Android app's Device Info counted the cluebook's maps wrong**: "Found, recognised and processed (508 maps)"
+  for Champions' 15 - it counted every line of the scan's list (each map's named regions, its key's entries and
+  pages) instead of the maps. Now each map once: Champions 15, Curse 14, PoolRad 25, Darkness 25, Secret 25 (GOG
+  24), Gateway 20, Treasures 28, Knights 16, Queen 15. The handhelds have no such line; built in the app's repo here.
+
 ## [0.59.0] - 2026-12-05
 
 Built on the CYD engine 0.265.0 (unchanged since 0.58.0; it carries 0.264.4 - 0.264.6 from this session). Tom,

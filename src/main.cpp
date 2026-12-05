@@ -1780,9 +1780,9 @@ std::vector<std::pair<std::string, std::string>> device_lines()
         // (the cluebook: CLUEMAPS.TXT - "maps 3" and a line a map, or "none 3<tab>why")
         std::string clue = "Not found";
         if (FILE* f = fopen(pm::host_path((cache + "/CLUEMAPS.TXT").c_str()).c_str(), "r")) {
-            char l[256];
+            char l[512];
             int maps = -1;
-            std::string why;
+            std::string why, seen;
             while (fgets(l, sizeof l, f)) {
                 l[strcspn(l, "\r\n")] = 0;
                 if (maps < 0 && !strncmp(l, "maps", 4)) maps = 0;
@@ -1790,7 +1790,18 @@ std::vector<std::pair<std::string, std::string>> device_lines()
                     const char* t = strchr(l, '\t');
                     why = t ? t + 1 : "";
                     break;
-                } else if (maps >= 0 && l[0]) ++maps;
+                } else if (maps >= 0 && !strncmp(l, "GEO", 3)) {
+                    // (a map: its GEO file and block, counted once - the list's other lines are a map's named
+                    // regions, its key's entries (K), its key's pages (P) and the files read (F); counting every line
+                    // said "508 maps" for Champions' 15 - 2026-12-05)
+                    const char* t = strchr(l, '\t');
+                    const char* t2 = t ? strchr(t + 1, '\t') : nullptr;
+                    const std::string key = "|" + std::string(l, t2 ? static_cast<size_t>(t2 - l) : strlen(l)) + "|";
+                    if (seen.find(key) == std::string::npos) {
+                        seen += key;
+                        ++maps;
+                    }
+                }
             }
             fclose(f);
             if (maps > 0) clue = "Found, recognised and processed (" + std::to_string(maps) + " maps)";
