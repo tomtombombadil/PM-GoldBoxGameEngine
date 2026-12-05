@@ -3,6 +3,21 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.56.0] - 2026-12-05
+
+Built on the CYD engine 0.264.3 (unchanged). Tom, 2026-12-05 09:51: with the pack's text files in, Pool of Radiance's
+music played - and went on playing after the game was left.
+
+- **The GBC music stops when you leave the game** (since 0.46.0 it played on at the game list: leaving cleared the
+  folder playing, and the fade-out was then taken for "back to the folder that plays" and brought back up). Also
+  when Music is set to None in a game. `musicpack_test` has the case now (it fails on 0.55.0).
+- **Audio - Check for GBC Music** (Tom): looks for the music pack and reads it again - after adding a pack, or after
+  changing its music or text files - without Rescan Game Files; what it found in a notice. GBC Music chosen and the
+  pack gone: Music goes back to None.
+- **The scan says when a pack has no game settings files** ("01. Pool of Radiance.txt" ...): "nothing will play"
+  (Tom's had none at first: tracks found, silence in Phlan).
+- Checked: the smoke test; `musicpack_test` on a pack of tones (every check, the new one included).
+
 ## [0.55.0] - 2026-12-05
 
 Built on the CYD engine 0.264.3 (unchanged). Tom, 2026-12-05: a GBC music pack on his Tab S2 - the scan's lines

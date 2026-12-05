@@ -138,6 +138,24 @@ int main(int argc, char** argv)
         printf("    loudness %.0f\n", l_off);
         check(l_off < 50, "and nothing is heard");
     }
+    // The game left while music plays (the port's leave_game: off, no game, then the loop's empty state each frame) -
+    // 0.46.0's fade came back up and played on at the game list (Tom, 2026-12-05)
+    musicpack::set_game(g);
+    musicpack::set_on(true);
+    m = play::MusicNow{};
+    m.scene = play::MusicScene::Explore;
+    m.block = town;
+    hold(m, 3000);
+    check(in_folder("Town"), "back in a game: a Town track");
+    musicpack::set_on(false);
+    musicpack::set_game(games::Game::Unknown);
+    hold(play::MusicNow{}, 2000);
+    check(!*musicpack::playing(), "the game left: nothing plays");
+    if (out) {
+        const double l_left = loudness(out, 500);
+        printf("    loudness %.0f\n", l_left);
+        check(l_left < 50, "and nothing is heard");
+    }
     pm::audio_end();
     SDL_Quit();
     printf("%s\n", fails ? "musicpack_test: FAILED" : "musicpack_test: all checks passed");

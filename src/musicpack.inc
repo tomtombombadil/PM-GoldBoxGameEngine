@@ -581,6 +581,9 @@ bool scan(bool all, Say say, void* ctx)
                      static_cast<int>(folders.size()), games);
             say(line, false, ctx);
         }
+        if (!games)
+            say("  No game settings files (\"01. Pool of Radiance.txt\" ...) in its Music folder: nothing will play.",
+                false, ctx);
         if (others) {
             snprintf(line, sizeof line, "  %d tracks not played (AIFF / modules).", others);
             say(line, false, ctx);
@@ -673,7 +676,9 @@ void update(const play::MusicNow& now)
     }
     last_scene = now.scene;
     // Back to the folder playing while it fades: it comes back up
-    if (want == cur_folder && live && fading && !faded) {
+    // (never for "" - nothing asked for: Music turned off, the game left - 0.46.0 brought the fade back up there
+    // and the music played on at the game list: Tom, 2026-12-05)
+    if (!want.empty() && want == cur_folder && live && fading && !faded) {
         if (dev) SDL_LockAudioDevice(dev);
         gain_step = 65536 / kFadeSamples;
         if (dev) SDL_UnlockAudioDevice(dev);

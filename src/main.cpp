@@ -847,7 +847,7 @@ enum MenuItem : uint8_t {
     // the pages
     MDisplayPg, MAudioPg, MPlayPg, MJournal, MCheats, MQuickPg, MControlsPg, MSystemPg, MLeaveGame, MExit,
     MDisplay, MClueDark, MRotation, MChooser, MJFont, MGameScreen, MMapScreen, MPartyScreen, MJournalScreen,  // Display (all but the first two: Android's)
-    MSound, MMusic, MVolume, MMusicVol,     // Audio
+    MSound, MMusic, MVolume, MMusicVol, MGbcCheck,      // Audio
     MOriginal, MEnhancePg, MRulesPg, MFixGamesPg,       // Game Play
     MFont, MClueMaps, MRolls, MSaveInfo, MAutoJoin, MKeepMem, MCampFix, MCoins, MOil, MThrownStr, MBundles, MAddInfo, MMoreGuys, MPortrait, MGallery,    // Enhancements
     MRule,                                  // AD&D 1E Rules (arg: rules::adnd_info's row)
@@ -1042,6 +1042,7 @@ void menu_build()
         add(MVolume);
         add(MMusic);
         add(MMusicVol);
+        add(MGbcCheck);         // (Tom, 2026-12-05: the music pack looked for / read again without a full Rescan)
         break;
     case Page::Play:
         add(MOriginal);
@@ -1239,6 +1240,7 @@ void menu_label(const MItem& it, char* out, size_t cap)
     case MClueMaps: snprintf(out, cap, "Cluebook Maps: %s", cfg.clue_maps ? "On" : "Off"); break;
     case MClueDark: snprintf(out, cap, "Cluebook Map Colors: %s", cfg.clue_dark ? "Dark" : "As Printed"); break;
     case MRescan: snprintf(out, cap, "Rescan Game Files"); break;
+    case MGbcCheck: snprintf(out, cap, "Check for GBC Music"); break;
     case MClean: snprintf(out, cap, "Clean Up Game Files"); break;
     case MDevice: snprintf(out, cap, "Device Info"); break;
     case MAbout: snprintf(out, cap, "About"); break;
@@ -1328,6 +1330,9 @@ const char* menu_help(const MItem& it)
                "Companion music pack (its Music folder in GBC beside the games).";
     case MVolume: return "How loud the game's sound effects are. Left / Right change it.";
     case MMusicVol: return "How loud the music is. Left / Right change it.";
+    case MGbcCheck:
+        return "Looks for a Gold Box Companion music pack (GBC/Music beside your games, or in a game's folder) and reads "
+               "it again - after you add or change its music or its text files. Nothing else is scanned.";
     case MFont: return "The game's letters: its own, the engine's Clear (easier to read), Darkness's, or Clear Caps.";
     case MPadMoves: return "On: exploring, the D-pad walks and L1 R1 L2 R2 move the highlights. Off: the D-pad moves them.";
     case MSwap: return "Which of A and B chooses; the other goes back.";
@@ -2375,6 +2380,26 @@ void sound_cycle(int step)
         if (sound_ok(kOrder[at])) break;
     }
     cfg.sound = kOrder[at];
+}
+
+// Audio - Check for GBC Music (Tom, 2026-12-05): the music pack's scan step alone - found or read again - its lines
+// in a notice; GBC Music chosen and the pack gone: back to None
+void apply_music();
+void gbc_check()
+{
+    static std::string said;
+    said.clear();
+    musicpack::scan(true, [](const char* l, bool, void*) {
+        while (*l == ' ') ++l;
+        said += l;
+        said += '\n';
+    }, nullptr);
+    if (said.empty())
+        said = "No GBC music pack found. Copy the Gold Box Companion's GBC folder (with its Music folder) beside your "
+               "games, then check again.\n";
+    if (cfg.music == 2 && !musicpack::available()) cfg.music = 0;
+    apply_music();
+    show_notice("Check for GBC Music", said);
 }
 
 // Settings' Music and Music Volume (Tom, 2026-12-04): AdLib - the engine's own songs; GBC Music - the player's
@@ -4732,6 +4757,7 @@ void menu_press(int b)
             }
             break;
         case MDevExport: dev_export(); break;
+        case MGbcCheck: gbc_check(); break;
         case MDevImport: dev_import(); break;
         case MRescan:
             if (playing) leave_game();          // (in a game: leaves it first - the CYD's)
