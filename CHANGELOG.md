@@ -3,6 +3,19 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.50.0] - 2026-12-04
+
+Built on the CYD engine 0.261.0 (was 0.260.1: Secret's Western Crevasses - `play::big_pos`).
+
+- **Secret of the Silver Blades' Western Crevasses on the cluebook's own drawing** (Tom, 2026-12-04: "start on the
+  Crevasses and continue until you're finished with the Secret maps"). The game builds the Crevasses (and the Ruins
+  and the Mines) as one small map the scripts move the party across; the book draws the corridors by the game's own
+  counters. `draw_clue_map` takes the party's place from `play::big_pos` and shows the part of the drawing round it,
+  32 squares tall, as wide as the room - the whole 255-square drawing would be unreadable. A saved game read there
+  doesn't know which lap of the drawing the party is on: the one whose square the book draws ink round is taken.
+  Checked: a game saved at the book's [144,82] shows its arrow at the junction marker 4 points to.
+- The cluebook list's stamp "17": each device's cluebook maps made again at the next start (the new drawing).
+
 ## [0.49.0] - 2026-12-04
 
 Built on the CYD engine 0.260.1 (was 0.260.0: a text-less cluebook's key pages).

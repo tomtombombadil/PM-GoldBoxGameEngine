@@ -135,12 +135,60 @@ bool draw_clue_map(int zx, int zy, int zw, int zh, bool square)
     int pu = play::pos_x(), pv = play::pos_y();
     if (const cluebook::Layout* l = layout_now())
         if (!cluebook::laid(*l, play::pos_x(), play::pos_y(), &pu, &pv)) return false;
+    // (Secret's big areas - the Crevasses, the Ruins, the Mines: the book's drawing by the game's own counters; the
+    // party's place from them - big_pos - and the part of the drawing round it shown, its corridors legible)
+    int src_x = 0, src_y = 0, src_w = pic->w, src_h = pic->h;
+    int big_wrap = 0;
+    bool big_known = true;
+    const bool big = play::big_pos(&pu, &pv, &big_wrap, &big_known);
+    if (big && pic->square > 0) {
+        const int sq = pic->square, cols = pic->w / sq - 2 * cluebook::kMargin, rows = pic->h / sq - 2 * cluebook::kMargin;
+        // (a saved game read here: the lap a guess - the lap whose square the book draws a corridor round)
+        auto ink = [&](int u, int v) {
+            if (u < 0 || v < 0 || u >= cols || v >= rows) return -1L;
+            long dark = 0;
+            for (int j = (cluebook::kMargin + v - 1) * sq; j < (cluebook::kMargin + v + 2) * sq && j < pic->h; ++j)
+                for (int i = (cluebook::kMargin + u - 1) * sq; i < (cluebook::kMargin + u + 2) * sq && i < pic->w; ++i)
+                    if (j >= 0 && i >= 0) {
+                        const uint8_t* q = &pic->rgb[(static_cast<size_t>(j) * pic->w + i) * 3];
+                        dark += 255 - (q[0] * 3 + q[1] * 6 + q[2]) / 10;
+                    }
+            return dark;
+        };
+        if (!big_known && big_wrap > 0) {
+            long best = ink(pu, pv);
+            const long mine = best;
+            int bu = pu;
+            for (int k = -3; k <= 3; ++k) {
+                const long d = k ? ink(pu + k * big_wrap, pv) : -1;
+                if (d > best) best = d, bu = pu + k * big_wrap;
+            }
+            if (mine < best * 6 / 10) pu = bu;
+        }
+        if (pu < 0 || pv < 0 || pu >= cols || pv >= rows) return false;     // (somewhere the book doesn't draw)
+        // (the window: 32 squares tall, as wide as the room's shape lets it - the whole drawing when it is smaller)
+        const double room = static_cast<double>(square ? zw - 4 : zw - 6) / (zh - 6) / (square ? 1.0 : 1.2);
+        int wh = 32 < rows ? 32 : rows, ww = static_cast<int>(wh * room + 0.5);
+        if (ww > cols) ww = cols;
+        if (ww < 8) ww = 8;
+        int u0 = pu - ww / 2, v0 = pv - wh / 2;
+        if (u0 + ww > cols) u0 = cols - ww;
+        if (v0 + wh > rows) v0 = rows - wh;
+        if (u0 < 0) u0 = 0;
+        if (v0 < 0) v0 = 0;
+        src_x = (cluebook::kMargin + u0) * sq;
+        src_y = (cluebook::kMargin + v0) * sq;
+        src_w = ww * sq;
+        src_h = wh * sq;
+        pu -= u0 + cluebook::kMargin;           // (the arrow below adds the margin back)
+        pv -= v0 + cluebook::kMargin;
+    }
     const std::string name = cluemaps::name(clue_cache, file, block, play::pos_x(), play::pos_y());
     const int head = name.empty() ? 0 : 11;
     // (beside the game the buffer's pixels are 1.2 times as tall as wide on the screen - the drawn map's 12 x 10
     // squares: the picture 1.2 times as wide as tall here; under the game the pixels are square)
     // (the Dark Queen's maps aren't square: the picture's own shape)
-    const double stretch = (square ? 1.0 : 1.2) * pic->w / pic->h;
+    const double stretch = (square ? 1.0 : 1.2) * src_w / src_h;
     int ph = square ? zh - 4 - head : zh - 6 - head;
     if ((square ? zw - 4 : zw - 6) < ph * stretch) ph = static_cast<int>((square ? zw - 4 : zw - 6) / stretch);
     const int pw = static_cast<int>(ph * stretch);
@@ -156,11 +204,13 @@ bool draw_clue_map(int zx, int zy, int zw, int zh, bool square)
         flip = sum * 3 * 7 / pic->rgb.size() > 128;
     }
     // (each screen pixel the mean of the picture's pixels under it)
-    const double kx = static_cast<double>(pic->w) / pw, ky = static_cast<double>(pic->h) / ph;
+    const double kx = static_cast<double>(src_w) / pw, ky = static_cast<double>(src_h) / ph;
     for (int y = 0; y < ph; ++y) {
-        const int y0 = static_cast<int>(y * ky), y1 = static_cast<int>((y + 1) * ky) > y0 ? static_cast<int>((y + 1) * ky) : y0 + 1;
+        const int y0 = src_y + static_cast<int>(y * ky),
+                  y1 = src_y + static_cast<int>((y + 1) * ky) > y0 ? src_y + static_cast<int>((y + 1) * ky) : y0 + 1;
         for (int x = 0; x < pw; ++x) {
-            const int x0 = static_cast<int>(x * kx), x1 = static_cast<int>((x + 1) * kx) > x0 ? static_cast<int>((x + 1) * kx) : x0 + 1;
+            const int x0 = src_x + static_cast<int>(x * kx),
+                      x1 = src_x + static_cast<int>((x + 1) * kx) > x0 ? src_x + static_cast<int>((x + 1) * kx) : x0 + 1;
             uint32_t r = 0, g = 0, b = 0, n = 0;
             for (int j = y0; j < y1 && j < pic->h; ++j)
                 for (int i = x0; i < x1 && i < pic->w; ++i) {
