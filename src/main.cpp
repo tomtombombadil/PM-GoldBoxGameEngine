@@ -2698,6 +2698,14 @@ void scan_begin(bool& any)
     scan_log.clear();
     scan_done = scan_progress = scan_summary = false;
     screen = Screen::Scan;
+    // (the scan's lines kept apart, for Report a Problem / Send Logs - log.txt is replaced at the next start: Tom,
+    // 2026-12-06. Into SCANLOG.NEW; a scan that found games anew keeps it as SCANLOG.TXT - discover's end)
+    {
+        const std::string dir = std::string(games::kRootDir) + "/" + library::kCacheDir;
+        plat::mkdir(dir.c_str());
+        pm::log_also(pm::host_path((dir + "/SCANLOG.NEW").c_str()).c_str());
+        plat::log("Gold Box Game Engine %s, engine %s - the scan's log\n", PM_VERSION, CYD_VERSION);
+    }
     video::set_wide(true);
     scan_say("Searching for Gold Box games...", false, nullptr);
 }
@@ -2934,6 +2942,12 @@ bool discover(bool all, bool pictures = true)
         scan_say("Done.", false, nullptr);
         // (pictures alone: nothing to read - straight back to the list)
         if (!found_new) screen = Screen::Games;
+        // (the scan's own log: kept when it found games anew - a pictures-only pass never replaces it)
+        pm::log_also(nullptr);
+        const std::string dir = std::string(games::kRootDir) + "/" + library::kCacheDir;
+        const std::string fresh = pm::host_path((dir + "/SCANLOG.NEW").c_str());
+        if (found_new || all) rename(fresh.c_str(), pm::host_path((dir + "/SCANLOG.TXT").c_str()).c_str());
+        else remove(fresh.c_str());
     }
     if (pictures) shape_seen = video::shape_serial();
     return any;

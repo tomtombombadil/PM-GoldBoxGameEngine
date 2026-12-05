@@ -114,10 +114,19 @@ uint32_t random_seed()
     return s ? s : 1;
 }
 
+FILE* log_copy = nullptr;       // (pm::log_also's file)
+
 void log(const char* fmt, ...)
 {
     va_list a;
     va_start(a, fmt);
+    if (log_copy) {
+        va_list b;
+        va_copy(b, a);
+        vfprintf(log_copy, fmt, b);
+        va_end(b);
+        fflush(log_copy);
+    }
     vprintf(fmt, a);
     va_end(a);
     fflush(stdout);
@@ -412,3 +421,11 @@ unsigned free_kb() { return 999; }
 unsigned largest_kb() { return 999; }
 
 } // namespace memlog
+
+namespace pm {
+void log_also(const char* host_path)
+{
+    if (plat::log_copy) fclose(plat::log_copy);
+    plat::log_copy = host_path ? fopen(host_path, "w") : nullptr;
+}
+} // namespace pm

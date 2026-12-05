@@ -40,10 +40,12 @@ add "$game/log.prev.txt" "log.prev.txt" 300000
 add "$game/device.txt" "device.txt" 4000
 add "$game/update.log" "update.log" 60000
 add "$game/conf/settings.cfg" "settings.cfg" 8000
+# (the last scan's own log - log.txt is replaced at each start: v0.57.3)
+add "$game/games/_CYD/SCANLOG.TXT" "scanlog.txt" 400000
 for f in "$game"/games/_CYD/*.TXT "$game"/games/_CYD/*/*.TXT; do
   [ -f "$f" ] || continue
   # (a journal's text is the player's game, the scan's marks say nothing: not logs)
-  case "$f" in */BOOK.TXT|*/PMSCAN.TXT|*/PMPREP.TXT) continue ;; esac
+  case "$f" in */BOOK.TXT|*/PMSCAN.TXT|*/PMPREP.TXT|*/_CYD/SCANLOG.TXT) continue ;; esac
   rel="${f#"$game"/games/_CYD/}"
   add "$f" "engine_$(printf '%s' "$rel" | tr -c 'A-Za-z0-9._-' '_')" 60000
 done

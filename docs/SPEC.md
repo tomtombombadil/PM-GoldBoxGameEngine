@@ -560,7 +560,8 @@ hotkey.
     port's keyboard, with @ . _ -; X = No Thanks), kept in settings
     (`reply_email`, `reply_asked`), changed or cleared at Settings -
     Reply Address. Never required.
-  - Sent: log.txt, log.prev.txt, device.txt, update.log, settings.cfg,
+  - Sent: log.txt, log.prev.txt, device.txt, update.log, settings.cfg, the last scan's own log (`_CYD/SCANLOG.TXT`
+    as scanlog.txt - every line the scan wrote, kept apart since v0.57.3 because log.txt is replaced at each start),
     the engine's `_CYD/*.TXT` logs - never BOOK.TXT (a journal's text),
     game files or saves.
   - **Android: Report a Problem** (v0.22.0; Tom, 2026-11-28) in its place - no relay, no Reply Address:

@@ -3,6 +3,20 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.57.3] - 2026-12-05
+
+Built on the CYD engine 0.264.3 (unchanged). Tom, 2026-12-06: "Make sure that the logs sent with the Report a
+Problem include the scan logs" - the player's two reports had none (log.txt is replaced at every start, and the run
+before had not scanned either).
+
+- **The scan keeps its own log, `_CYD/SCANLOG.TXT`**: every line the scan writes - the scan page's lines and the
+  engine's own ("[journal] ...", "[cluemaps] ...", "[pdf] ...") - with the versions at its head. Made as SCANLOG.NEW
+  while the scan runs; kept when the scan found games anew or was a Rescan (a pass that only remakes pictures leaves
+  the last one). Report a Problem takes it (the engine's notes); **Send Logs takes it as `scanlog.txt`**, whole (up to
+  400 KB), before the engine's other notes.
+- Checked: the smoke test; a scan of GOG PoolRad and Gateway - SCANLOG.TXT has the journal, cluebook and PDF lines,
+  and is still there after the next start.
+
 ## [0.57.2] - 2026-12-05
 
 Built on the CYD engine 0.264.3 (unchanged). Two reports from a player's Galaxy S22 Ultra (app 0.44.0, GOG folders):

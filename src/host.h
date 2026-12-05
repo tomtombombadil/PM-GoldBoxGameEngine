@@ -21,6 +21,10 @@ std::string host_path(const char* card_path);
 // The folders host_path remembered, forgotten (a folder removed or renamed - plat::rmdir / rename do it)
 void paths_forget();
 
+// The log's lines also written to this file (a host path) until called again with nullptr - the scan's own log,
+// kept apart from log.txt, which the next start replaces (Tom, 2026-12-06: a report must carry the scan's lines)
+void log_also(const char* host_path);
+
 // Sound: opens SDL's audio device (false: none - the game runs silent)
 bool audio_begin();
 void audio_end();
