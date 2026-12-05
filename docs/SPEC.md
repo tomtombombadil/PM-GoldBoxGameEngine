@@ -623,7 +623,7 @@ hotkey.
    button-driven screen here): done - the journal's entries, the
    Enhanced Map/Party Display (map, party, battle; beside the game on wide panels), the
    sound sets, music, Cheats, Quick Actions, the comfort switches (v0.6);
-   still to do - the journal as a whole book.
+   the journal as a whole book (v0.59.0, where the scan read its text).
 5. **Game art in the list** - done (Steam box art v0.4, the GOG logo
    v0.6).
 6. **PortMaster submission** (Tom's call): screenshot, testing thread,
