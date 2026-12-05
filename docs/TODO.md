@@ -109,6 +109,8 @@ a finished one moves to Done.
 - [ ] **GOG's Dark Queen journal** is its PDF's OCR text (no picture table): its maps 12 / 25 / 64 are their headings
       alone, 52 / 68 OCR slips - the engine's (CYD TODO, 2026-12-05). Known gaps of the books themselves: Darkness 13
       is a lone "-" in the Gold Box Companion's file; Death Knights has no entry 13 in any source.
+      With it (Tom, 2026-12-05): Steam Treasures' entry 42 gets its title "The Guard's Note" (the CYD TODO's item -
+      the engine's journal fixes); the pin move that brings it bumps `kScanTag` so journals are made again.
 - [ ] Before a PortMaster submission (their packaging page, read
       2026-11-16; Tom asked how we stand): HAVE - folder / script names,
       port.json, README (notes, controls, compile, thanks), gameinfo.xml,
@@ -135,7 +137,7 @@ a finished one moves to Done.
       **Whole Journal** on the handhelds (BOOK.TXT, seen in Steam Curse by buttons: list, pages, back); **journal
       entries cut short finished from the book** (engine 0.264.6 - every text entry of both releases looked at with
       `jlist -check`; Steam Treasures 42's missing heading is the Gold Box Companion's own file - its book's text layer
-      has it garbled, "THE (jVARDS' NOTE", so left); the Journal list's key line moved inside its box; port.json's
+      has it garbled, "THE (jVARDS' NOTE"; Tom gave its title, "The Guard's Note" - an engine item, below); the Journal list's key line moved inside its box; port.json's
       store / availability / glibc. **Restoration and No Race Limits**: engine 0.264.4. **The Dark Queen's overland by
       buttons** (a save made with the CYD playsim from Hizden's exit): Down / Up / Right / Left step south / north /
       east / west, the same picture back each time, L1 north-west (the ocean: "you need a ship"), R1 north-east into
