@@ -147,7 +147,8 @@ direction keys (`play::fight_dir`, `fight_select`), typed keys
   **The battle map** (v0.60.0, engine 0.266.0; Tom, 2026-12-05 - as the Gold Box Companion's): every fighter a box
   of its real footprint (`PanelDot::w / h`) - red foes, green the party, blue allies -, its hit points in it in a
   3 x 5 figure (`tiny_text`), its fill draining with them, one mark for its state (`mark_of`: Z H S F C P B); foes
-  none of the party sees left out (the engine). **Zoom** (`panel::battle_zoom`, settings.cfg `battle_zoom`): 0 the
+  none of the party sees left out (the engine - an invisible one shows when a party member with Detect Invisibility,
+  awake and not blind, sees it: engine 0.266.1). **Zoom** (`panel::battle_zoom`, settings.cfg `battle_zoom`): 0 the
   field fitted, colours only (the blinking and the game screen's window as before), 1 squares 16 x 13 (square
   pixels 16), 2 24 x 20 (22) - the figures then larger. **The view** follows the one acting, or the one / the square
   aimed at, kept on the field; the app's drag moves it and it stays there (`battle_pan`) until Follow the Action

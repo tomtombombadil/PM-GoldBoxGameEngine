@@ -3,6 +3,16 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.60.2] - 2026-12-05
+
+Built on the CYD engine 0.266.1. Tom: "Did you check spell effects and visibility? Such as a caster using detect
+invisibility?"
+
+- **Invisible foes and Detect Invisibility**: a foe made invisible (or blinked away) is shown on the battle map when a
+  party member standing can see it - Detect Invisibility lets its caster see the invisible (AD&D: "able to clearly
+  see any objects which are invisible"; 5 rounds a level, as the games time it) - but not while that caster is
+  asleep, held, paralysed, stunned or blind. Blink still hides (a teleport, not invisibility).
+
 ## [0.60.1] - 2026-12-05
 
 Built on the CYD engine 0.266.0 (unchanged since 0.60.0).
@@ -11,6 +21,7 @@ Built on the CYD engine 0.266.0 (unchanged since 0.60.0).
   for Champions' 15 - it counted every line of the scan's list (each map's named regions, its key's entries and
   pages) instead of the maps. Now each map once: Champions 15, Curse 14, PoolRad 25, Darkness 25, Secret 25 (GOG
   24), Gateway 20, Treasures 28, Knights 16, Queen 15. The handhelds have no such line; built in the app's repo here.
+
 ## [0.60.0] - 2026-12-05
 
 Built on the CYD engine 0.266.0 (with it 0.265.1: GOG's Dark Queen journal's picture table). Tom, 2026-12-05: "Can we adapt our combat map like this?" - the Gold Box Companion's
