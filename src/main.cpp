@@ -2432,6 +2432,7 @@ void gbc_check()
     static std::string said;
     said.clear();
     musicpack::scan(true, [](const char* l, bool, void*) {
+        plat::log("[music] check: %s\n", l);
         while (*l == ' ') ++l;
         said += l;
         said += '\n';
@@ -2439,7 +2440,10 @@ void gbc_check()
     if (said.empty())
         said = "No GBC music pack found. Copy the Gold Box Companion's GBC folder (with its Music folder) beside your "
                "games, then check again.\n";
-    if (cfg.music == 2 && !musicpack::available()) cfg.music = 0;
+    if (cfg.music == 2 && !musicpack::available()) {
+        cfg.music = 0;
+        settings_save(conf_dir, cfg);
+    }
     apply_music();
     show_notice("Check for GBC Music", said);
 }

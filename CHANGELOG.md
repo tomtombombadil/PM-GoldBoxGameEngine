@@ -3,6 +3,18 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.57.1] - 2026-12-05
+
+Built on the CYD engine 0.264.3 (unchanged). Tom's Thor (2026-12-05 10:36, his report): the GBC folder copied in
+with an update - the start's scan didn't find it, Audio - Check for GBC Music did.
+
+- **A start's scan looks again when the pack's place has changed** - one copied in since a scan that found none, or
+  the one it listed gone. It kept the old list whenever it had one (0.51's "none" there), so only Rescan or Check
+  found the pack. The look is one folder test and the games folder's listing.
+- Check for GBC Music's lines go in the log ("[music] check: ..."); its going back to None when the pack is gone is
+  saved.
+- Checked: the smoke test (a pack copied in is found by the next start; taken away, Check puts Music back to None).
+
 ## [0.57.0] - 2026-12-05
 
 Built on the CYD engine 0.264.3 (unchanged). Tom, 2026-12-05 10:15 (the mock-up

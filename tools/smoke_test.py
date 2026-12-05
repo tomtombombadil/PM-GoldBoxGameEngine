@@ -249,10 +249,14 @@ def main():
             w.setnchannels(1); w.setsampwidth(2); w.setframerate(22050)
             w.writeframes(b"".join(struct.pack("<h", (i * 40) % 8000) for i in range(22050)))
         (gbc / "GBC" / "Music" / "01. Pool of Radiance.txt").write_text("<area_000_folder>\nTown\\\n</area_000_folder>\n")
+        # (a pack copied in after a scan that found none: the next start finds it - Tom's Thor, 2026-12-05)
         run(exe, gbc, conf, "wait:100,start,menu:Audio,a,menu:Music:,right,right,quit")
-        assert "music=0" in (conf / "settings.cfg").read_text(), "the pack found without Rescan or Check"
-        run(exe, gbc, conf, "wait:100,start,menu:Audio,a,menu:Check_for_GBC,a,b,menu:Music:,right,right,quit")
-        assert "music=2" in (conf / "settings.cfg").read_text(), "Check for GBC Music didn't find the pack"
+        assert "music=2" in (conf / "settings.cfg").read_text(), "the start's scan kept the old 'no pack' list"
+        # (the pack taken away, then Check: none - GBC Music goes back to None)
+        import shutil
+        shutil.rmtree(gbc / "GBC")
+        run(exe, gbc, conf, "wait:100,start,menu:Audio,a,menu:Check_for_GBC,a,b,quit")
+        assert "music=0" in (conf / "settings.cfg").read_text(), "Check for GBC Music kept a pack that is gone"
         (conf / "settings.cfg").unlink()
         # 1b. A firmware with A and B reversed (Knulli; the launch script's
         # --ab-reversed): Confirm starts on B, once - the player's change stands
