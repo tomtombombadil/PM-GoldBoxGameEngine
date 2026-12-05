@@ -20,6 +20,8 @@
 #include "game/play.h"
 #include "engine/games.h"
 
+#include <string>
+
 namespace musicpack {
 
 // The scan's step: the folder looked for (/GOLDBOX/GBC/Music, else a game's own GBC/Music - Steam's folders
@@ -29,6 +31,10 @@ using Say = void (*)(const char* line, bool same_line, void* ctx);
 bool scan(bool all, Say say, void* ctx);
 // A pack with tracks was found (the index): GBC Music can be chosen
 bool available();
+// Where the scan found the pack ("/GOLDBOX/GBC/Music", "/GOLDBOX/<a game's folder>/GBC/Music"; "" none) and how
+// many tracks it can play - Device Info's and Your Games' line (Tom, 2026-12-05)
+std::string root();
+int tracks();
 // The game whose folders to follow (Unknown: none - silence)
 void set_game(games::Game g);
 // On (Settings' Music = GBC Music, a game open) or off - off fades out what plays

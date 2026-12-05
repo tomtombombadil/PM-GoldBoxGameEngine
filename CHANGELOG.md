@@ -3,6 +3,21 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.55.0] - 2026-12-05
+
+Built on the CYD engine 0.264.3 (unchanged). Tom, 2026-12-05: a GBC music pack on his Tab S2 - the scan's lines
+flashed past, then no music in Phlan and a crash turning GBC Music on.
+
+- **The GBC music pack in Device Info** (a line on every device: found beside the games or inside a game's folder -
+  which one - and how many tracks it can play) **and on the Android app's Your Games** (its own entry under the nine
+  games). The scan's own lines say where too ("Beside your games (GBC/Music)." / "Inside a game's folder: ...").
+- **The Android app's scan waits at the end of its log again**: Continue, then Your Games with Play (since 0.30.0 the
+  log was replaced by Your Games the moment it was done, so its lines could not be read).
+- **Android: SDL's log lines reach the log file** (they went to logcat alone - the music player's "[music]" lines
+  among them), and **the run before's log is kept** as `log-previous.txt` beside it (a crash's last lines, for the
+  app's Report a Problem).
+- Checked: the smoke test.
+
 ## [0.54.0] - 2026-12-05
 
 Built on the CYD engine 0.264.3 (was 0.264.1).

@@ -1505,6 +1505,28 @@ std::string android_device_info();
 #endif
 std::vector<std::pair<std::string, std::string>> device_lines_cache;     // (Android: Device Info's, while open)
 std::string app_art_path(const library::GameDir& g);
+
+// The GBC music pack the scan found (Tom, 2026-12-05: on Your Games and Device Info, and whether it's beside the
+// games or inside a game's folder). `where`: "" beside the games, else the game folder's name; false: none found.
+bool music_pack(std::string& where, int& tracks)
+{
+    const std::string r = musicpack::root();
+    tracks = musicpack::tracks();
+    where.clear();
+    if (r.empty()) return false;
+    static const char kTail[] = "/GBC/Music";
+    if (r != "/GOLDBOX/GBC/Music" && r.size() > 9 + sizeof kTail - 1)
+        where = r.substr(9, r.size() - 9 - (sizeof kTail - 1));
+    return true;
+}
+std::string music_pack_words()
+{
+    std::string where;
+    int n = 0;
+    if (!music_pack(where, n)) return "Not found (no GBC folder beside your games or in a game's folder)";
+    std::string w = where.empty() ? "Found beside your games" : "Found inside a game's folder (" + where + ")";
+    return w + (n ? " - " + std::to_string(n) + " tracks" : " - but no tracks it can play");
+}
 std::vector<std::pair<std::string, std::string>> device_lines()
 {
     std::vector<std::pair<std::string, std::string>> out;
@@ -1610,6 +1632,8 @@ std::vector<std::pair<std::string, std::string>> device_lines()
     }
     for (const library::GameDir& g : games_found)
         if (g.game == G::Unknown || g.game == G::UnlimitedAdventures) game_lines(g, g.folder.c_str());
+    out.push_back({"\x01GBC Music Pack", ""});
+    out.push_back({"Music Pack", music_pack_words()});
     device_lines_cache = out;
     return out;
 #endif
@@ -1631,6 +1655,7 @@ std::vector<std::pair<std::string, std::string>> device_lines()
         const char* title = g.game == games::Game::Unknown ? g.folder.c_str() : games::title(g.game);
         out.push_back({title, release_name(g)});
     }
+    out.push_back({"GBC Music", music_pack_words()});
     return out;
 }
 
@@ -2439,6 +2464,7 @@ constexpr char kScanTag[] = "scan 9";       // (2: engine 0.198.1 - journals rea
 std::vector<std::string> scan_log;
 bool                     scan_done = false, scan_progress = false;
 bool                     scan_from_menu = false;  // (the Android app: Rescan / Clean Up - Continue back to the menu)
+bool                     scan_summary = false;    // (the Android app: the scan's log read, Your Games shown)
 #ifdef __ANDROID__
 #define SCAN_TITLE "Processing Game Files"      // (the app's - Tom, 2026-11-28; the handhelds keep theirs)
 #else
@@ -2599,7 +2625,7 @@ void scan_begin(bool& any)
     any = true;
     scan_title = SCAN_TITLE;
     scan_log.clear();
-    scan_done = scan_progress = false;
+    scan_done = scan_progress = scan_summary = false;
     screen = Screen::Scan;
     video::set_wide(true);
     scan_say("Searching for Gold Box games...", false, nullptr);
@@ -5358,7 +5384,10 @@ std::string android_scan_text()
     std::string t = "scan\t";
     field(t, scan_title);
     t += scan_done ? "\t1\t" : "\t0\t";
-    t += scan_from_menu ? "Continue" : "Play";
+    // (a game scan's log waits at its end with Continue, then Your Games with Play - Tom, 2026-12-05: the pause
+    // had gone, the log replaced by Your Games the moment it was done)
+    const bool summary_next = scan_done && !scan_summary && !strcmp(scan_title, SCAN_TITLE);
+    t += summary_next || scan_from_menu ? "Continue" : "Play";
     for (const std::string& l : scan_log) {
         t += '\n';
         field(t, l.c_str());
@@ -5386,6 +5415,7 @@ std::string android_scan_text()
                     flush();
                     const std::string h = r.first.substr(1);
                     if (h == "This Device") continue;
+                    if (h == "GBC Music Pack") break;       // (its own line, after the games')
                     in_games = true;
                     title = h;
                     version = art = journal = clue = music = "";
@@ -5403,9 +5433,18 @@ std::string android_scan_text()
                 else if (r.first == "Music") music = begins("Found and processed") ? "1" : "0";
             }
             flush();
+            // the GBC music pack: found 1 / 0, then "" beside the games or the game folder it's in, then its tracks
+            {
+                std::string where;
+                int n = 0;
+                const bool found = music_pack(where, n);
+                results += found ? "\n\x03" "1\t" : "\n\x03" "0\t";
+                field(results, where.c_str());
+                results += '\t' + std::to_string(n);
+            }
             made = true;
         }
-        t += results;
+        if (scan_summary) t += results;
     }
     return t;
 }
@@ -5459,6 +5498,13 @@ void press(int b)
     }
     if (screen == Screen::Scan) {
         if (scan_done && (b == BA || b == BB || b == BStart)) {
+#ifdef __ANDROID__
+            // (the log first, then Your Games - a game scan's, not Clean Up's)
+            if (!scan_summary && !strcmp(scan_title, SCAN_TITLE)) {
+                scan_summary = true;
+                return;
+            }
+#endif
             screen = Screen::Games;
             // (the Android app: Rescan / Clean Up came from the menu - back to it, on the page it was on)
             if (scan_from_menu) {
@@ -6532,8 +6578,31 @@ int main(int argc, char** argv)
         else if (a == "--log" && v) {
             // (Android: no console - the log goes in a file beside the games)
             const char* path = argv[++i];
+#ifdef __ANDROID__
+            // (the run before's log kept beside it - a crash's last lines for Report a Problem: Tom, 2026-12-05)
+            {
+                std::string prev = path;
+                const size_t dot = prev.rfind('.'), slash = prev.rfind('/');
+                prev = (dot != std::string::npos && (slash == std::string::npos || dot > slash) ? prev.substr(0, dot) : prev) +
+                       "-previous.txt";
+                rename(path, prev.c_str());
+            }
+#endif
             if (freopen(path, "w", stdout)) setvbuf(stdout, nullptr, _IOLBF, 0);
             if (!freopen(path, "a", stderr)) {}
+#ifdef __ANDROID__
+            // (SDL_Log goes to logcat alone on Android - the music player's lines and the rest never reached the
+            // log: written there too, logcat kept)
+            static SDL_LogOutputFunction to_logcat = nullptr;
+            static void* to_logcat_data = nullptr;
+            SDL_LogGetOutputFunction(&to_logcat, &to_logcat_data);
+            SDL_LogSetOutputFunction(
+                [](void*, int cat, SDL_LogPriority pri, const char* msg) {
+                    fprintf(stderr, "%s\n", msg);
+                    if (to_logcat) to_logcat(to_logcat_data, cat, pri, msg);
+                },
+                nullptr);
+#endif
         }
         else if (a == "--script" && v) {
             std::string s = argv[++i];

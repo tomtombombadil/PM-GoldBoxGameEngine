@@ -564,6 +564,12 @@ bool scan(bool all, Say say, void* ctx)
     if (say) {
         char line[96];
         say("Found the Gold Box Companion's music", false, ctx);
+        // (where: beside the games, or inside a game's own folder - Tom, 2026-12-05)
+        const std::string in = root == "/GOLDBOX/GBC/Music" ? std::string()
+                                                             : root.substr(9, root.size() - 9 - strlen("/GBC/Music"));
+        snprintf(line, sizeof line, in.empty() ? "  Beside your games (GBC/Music)." : "  Inside a game's folder: %s/GBC/Music.",
+                 in.c_str());
+        say(line, false, ctx);
         // (its folders: the distinct keys)
         std::vector<std::string> folders;
         for (const auto& t : p.tracks)
@@ -587,6 +593,18 @@ bool available()
 {
     if (!index_read) read_index();
     return pack.any;
+}
+
+std::string root()
+{
+    if (!index_read) read_index();
+    return pack.root;
+}
+
+int tracks()
+{
+    if (!index_read) read_index();
+    return static_cast<int>(pack.tracks.size());
 }
 
 void set_game(games::Game g)
