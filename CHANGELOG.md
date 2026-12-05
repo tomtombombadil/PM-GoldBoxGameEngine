@@ -3,6 +3,15 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.52.0] - 2026-12-04
+
+Built on the CYD engine 0.263.0 (was 0.262.0: Secret's Mines).
+
+- **Secret's Mines - all ten levels on the cluebook's own drawings**, the party's arrow on them (the engine gives
+  each level a map block of its own, 201 - 210, so the front end picks its picture as any map's). GOG Secret's book
+  prints Mine Level 1's map on Level 3's page: there Level 3 shows the drawn map. The stamp "19": the maps made
+  again at the next start. With this every map Secret's cluebook draws is shown.
+
 ## [0.51.0] - 2026-12-04
 
 Built on the CYD engine 0.262.0 (was 0.261.0: Secret's Eastern Crevasses and Ruins of Old Verdigris).
