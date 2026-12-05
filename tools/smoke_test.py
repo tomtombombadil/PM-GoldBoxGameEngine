@@ -249,9 +249,12 @@ def main():
             w.setnchannels(1); w.setsampwidth(2); w.setframerate(22050)
             w.writeframes(b"".join(struct.pack("<h", (i * 40) % 8000) for i in range(22050)))
         (gbc / "GBC" / "Music" / "01. Pool of Radiance.txt").write_text("<area_000_folder>\nTown\\\n</area_000_folder>\n")
-        # (a pack copied in after a scan that found none: the next start finds it - Tom's Thor, 2026-12-05)
+        # (a pack copied in after a scan that found none: a plain start doesn't look - Tom, 2026-12-06: "I want the
+        # app to start quickly" - Check for GBC Music finds it)
         run(exe, gbc, conf, "wait:100,start,menu:Audio,a,menu:Music:,right,right,quit")
-        assert "music=2" in (conf / "settings.cfg").read_text(), "the start's scan kept the old 'no pack' list"
+        assert "music=0" in (conf / "settings.cfg").read_text(), "a plain start looked for the pack"
+        run(exe, gbc, conf, "wait:100,start,menu:Audio,a,menu:Check_for_GBC,a,b,menu:Music:,right,right,quit")
+        assert "music=2" in (conf / "settings.cfg").read_text(), "Check for GBC Music didn't find the pack"
         # (the pack taken away, then Check: none - GBC Music goes back to None)
         import shutil
         shutil.rmtree(gbc / "GBC")

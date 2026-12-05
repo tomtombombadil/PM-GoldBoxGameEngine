@@ -2892,6 +2892,7 @@ bool discover(bool all, bool pictures = true)
         scan_say(line, false, nullptr);
         // Its cluebook's maps, from the player's own PDF (the Companion's Cluebook Maps)
         cluemaps::make(g, cache, scan_say);
+        jour::pdf_notes(g, cache);      // (which PDFs these were - a report about one not recognised shows them)
         // Its music (the later games), from its own files
         // (engine 0.199: the Dark Queen's and Champions' too - by the game's profile, as the CYD's scan)
         const profile::Profile* prof = profile::first(g.game);
@@ -2920,7 +2921,7 @@ bool discover(bool all, bool pictures = true)
     // (anew on Rescan) - nothing converted; the tracks are decoded as they play
     {
         struct Ctx { bool* any; } mc{&any};
-        musicpack::scan(all, [](const char* l, bool same, void* c) {
+        musicpack::scan(all || found_new, [](const char* l, bool same, void* c) {
             scan_begin(*static_cast<Ctx*>(c)->any);
             scan_say(l, same, nullptr);
         }, &mc);

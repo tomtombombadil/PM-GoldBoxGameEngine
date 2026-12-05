@@ -3,6 +3,22 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.57.2] - 2026-12-05
+
+Built on the CYD engine 0.264.3 (unchanged). Two reports from a player's Galaxy S22 Ultra (app 0.44.0, GOG folders):
+PoolRad's journal "found, but not processed", Gateway's cluebook "found, but this edition isn't recognised".
+
+- **A journal one folder down in the game's folder is made** (GOG Galaxy puts a game's extras in
+  `<game>/!Downloads` - the player's Clean Up report shows PoolRad's): the Journal list looked one folder down, the
+  journal step didn't, so Device Info said found but not processed. Checked: GOG PoolRad with its journal moved into
+  `!Downloads` - 99 entries made.
+- **The scan notes each game's PDFs** in `_CYD/<folder>/PDFS.TXT` (and the log): the name with its folder, bytes, pages
+  and the trailer's /ID, and whether it is a journal edition the engine knows - so a report about a PDF not
+  recognised says which file it was. (The cluebooks are told apart by their pages; the journals by bytes and /ID.)
+- **A start no longer looks for the GBC pack** (Tom, 2026-12-06: "I want the app to start quickly" - 0.57.1's look on
+  every start taken out): a scan that finds games anew, Rescan Game Files and Audio - Check for GBC Music look.
+- Checked: the smoke test; GOG PoolRad and Gateway scanned with their PDFs (the notes as above).
+
 ## [0.57.1] - 2026-12-05
 
 Built on the CYD engine 0.264.3 (unchanged). Tom's Thor (2026-12-05 10:36, his report): the GBC folder copied in

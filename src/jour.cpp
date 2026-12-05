@@ -386,6 +386,60 @@ std::vector<Document> documents(const library::GameDir& g)
     return out;
 }
 
+// Each PDF of the game's, as the scan saw it (Tom, 2026-12-06: a player's journal and cluebook "not recognised" -
+// the report said nothing of which files they were): _CYD/<folder>/PDFS.TXT, a line a PDF - its name, bytes, pages and
+// the trailer's /ID (what the journal tables know an edition by; the cluebooks go by the pages). Report a Problem /
+// Send Logs carry it.
+void pdf_notes(const library::GameDir& g, const std::string& cache)
+{
+    struct Src : dax::ByteSource {
+        FILE* f = nullptr;
+        uint32_t n = 0;
+        explicit Src(const std::string& p)
+        {
+            f = fopen(p.c_str(), "rb");
+            if (f && fseek(f, 0, SEEK_END) == 0) {
+                const long e = ftell(f);
+                n = e > 0 && e < 0x7FFFFFFFL ? static_cast<uint32_t>(e) : 0;
+            }
+        }
+        ~Src() override { if (f) fclose(f); }
+        size_t read_at(uint32_t pos, uint8_t* buf, size_t k) override
+        {
+            if (!f || fseek(f, pos, SEEK_SET) != 0) return 0;
+            return fread(buf, 1, k, f);
+        }
+        uint32_t size() const override { return n; }
+    };
+    std::string out = "pdfs 1\n";
+    for (const Document& d : documents(g)) {
+        Src src(d.path);
+        std::unique_ptr<pdf::Doc> doc(new (std::nothrow) pdf::Doc);
+        uint32_t* more = nullptr;
+        int pages = -1;
+        bool known = false;
+        if (doc && src.f && pdf::open_large(src, *doc, &more)) {
+            std::vector<int> objs(4000);
+            pages = pdf::pages(src, *doc, objs.data(), static_cast<int>(objs.size()));
+            known = journal::find_table(src.size(), doc->id) != nullptr;
+        }
+        free(more);
+        // (its name with the folder it is in: "!Downloads/Cluebook.pdf")
+        size_t slash = d.path.rfind('/');
+        if (slash != std::string::npos && slash > 0) slash = d.path.rfind('/', slash - 1);
+        char line[400];
+        snprintf(line, sizeof line, "%s\t%u bytes\t%d pages\t/ID %s%s\n",
+                 slash == std::string::npos ? d.path.c_str() : d.path.c_str() + slash + 1, src.size(), pages,
+                 doc && doc->id[0] ? doc->id : "-", known ? "\ta journal edition the engine knows" : "");
+        out += line;
+        plat::log("[pdf] %s: %s", g.folder.c_str(), line);
+    }
+    if (FILE* f = fopen(pm::host_path((cache + "/PDFS.TXT").c_str()).c_str(), "wb")) {
+        fwrite(out.data(), 1, out.size(), f);
+        fclose(f);
+    }
+}
+
 void prepare(const library::GameDir& g, const std::string& cache, Say say)
 {
     if (g.game == games::Game::Unknown) return;
@@ -394,6 +448,21 @@ void prepare(const library::GameDir& g, const std::string& cache, Say say)
     std::string pdf = find_pdf(g.folder);
     if (pdf.empty() && g.data_dir != g.folder) pdf = find_pdf(g.data_dir);
     if (pdf.empty()) pdf = find_pdf(g.folder + "/Documentation");
+    // (one folder down too, as the Journal list looks - GOG Galaxy puts a game's extras in "<game>/!Downloads": a
+    // player's PoolRad journal there was listed but never made - Tom, 2026-12-06)
+    if (pdf.empty()) {
+        plat::File d = plat::open(card(g.folder).c_str());
+        std::vector<std::string> subs;
+        for (plat::File e = d && d.isDirectory() ? d.openNextFile() : plat::File(); e; e = d.openNextFile()) {
+            const std::string name = e.name();
+            if (e.isDirectory() && name[0] != '.' && name[0] != '_' && strcasecmp(name.c_str(), "GBC") != 0)
+                subs.push_back(name);
+            e.close();
+        }
+        std::sort(subs.begin(), subs.end());
+        for (const std::string& s : subs)
+            if (pdf.empty()) pdf = find_pdf(g.folder + "/" + s);
+    }
     const std::string gbc = find_gbc(g.folder);
     if (pdf.empty() && gbc.empty()) {
         plat::log("[journal] %s: no journal PDF in games/%s\n", title, g.folder.c_str());

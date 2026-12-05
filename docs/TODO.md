@@ -68,6 +68,9 @@ a finished one moves to Done.
       download links; keep the Buck Rogers name out of the port's title.
 
 ## Claude
+- [ ] **A player's GOG Gateway cluebook not recognised** (report 2026-12-06, Galaxy S22 Ultra; app 0.44.0): found, but
+      not GOG's 31-page book nor Steam's 33. Which file it is: its PDFS.TXT after a Rescan on 0.57.2+ (app 0.46.1+) -
+      then a table for that edition if it is a real cluebook (the player's own copy needed to make it).
 - [ ] **Restoration and No Race Limits** (found 2026-12-05 checking the old "Restoration ... level == limit" item):
       Restoration has race limits of its own (the original's routine, `restore_limited` in the engine's create.cpp,
       lower than training's) and applies them with the cheat ON too - a dwarf fighter trained past his limit with

@@ -67,5 +67,7 @@ struct Document {
     std::string label, path;
 };
 std::vector<Document> documents(const library::GameDir& g);
+// The scan's note of the game's PDFs (name, bytes, pages, /ID): _CYD/<folder>/PDFS.TXT
+void pdf_notes(const library::GameDir& g, const std::string& cache);
 
 } // namespace jour

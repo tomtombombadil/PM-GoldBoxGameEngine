@@ -559,21 +559,13 @@ void start(const std::string& folder)
 
 bool scan(bool all, Say say, void* ctx)
 {
-    const std::string root = find_root();
-    // (a start's scan keeps the list it made before - unless where the pack is has changed since: one copied in
-    // after a scan found none, or the one listed gone. Tom's Thor, 2026-12-05: the GBC folder copied in with an
-    // update, the start's scan kept 0.51's "none" and only Check for GBC Music found it)
+    // (a start keeps the list it made before - nothing looked at, so a start stays quick (Tom, 2026-12-06); a scan
+    // that finds games anew, Rescan, and Audio - Check for GBC Music look again)
     if (!all && plat::exists(kIndex)) {
-        const std::string t = read_text(kIndex, 4096);
-        std::string had;
-        const size_t r = t.find("\nR ");
-        if (t.compare(0, strlen(kIndexHead), kIndexHead) == 0 && r != std::string::npos)
-            had = t.substr(r + 3, t.find('\n', r + 3) - (r + 3));
-        if (t.compare(0, strlen(kIndexHead), kIndexHead) == 0 && had == root) {
-            index_read = false;
-            return available();
-        }
+        index_read = false;
+        return available();
     }
+    const std::string root = find_root();
     plat::remove(kIndex);
     index_read = false;
     if (root.empty()) {

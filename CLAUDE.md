@@ -204,7 +204,9 @@ and maintains it; it is the primary output of the Claude Project
   Pause / Play, Next Track, Previous Track - titles tidied, the time and length shown ("so long as it doesn't impact
   the performance of the game": an MP3's length counted off the game's thread); the handhelds get **both** a page
   (Audio - Now Playing...) and a combo (Select + L1 / R1 / R2); the app a music button and panel. Audio - Check for
-  GBC Music (v0.56.0) reads the pack again without a Rescan. The Steam GBC with its music is in the Project
+  GBC Music (v0.56.0) reads the pack again without a Rescan. **A start never looks for the pack** (Tom, 2026-12-06: "I want the app to
+  start quickly ... The user can rescan the device if they change things, or run the Look for GBC Music menu item" -
+  0.57.1's every-start look taken out in 0.57.2): a scan that finds games anew, Rescan and Check look. The Steam GBC with its music is in the Project
   (`GBC_Steam_wMusic.zip`, three tracks left out for size) - test the pack code against it.
 - **Every engine extra has its switch here** (Tom, 2026-11-14: "The
   cheats, quick actions, game fixes, and all that extra functionality
