@@ -3,6 +3,18 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.60.4] - 2026-12-05
+
+Built on the CYD engine 0.266.3. Tom, 2026-12-05 (his Thor and a second device, reports from app 0.47.0 and 0.48.2):
+the Secret cluebook not recognised.
+
+- **The real Steam Secret cluebook is recognised again** - 25 maps. The engine's table had been made from a copy shrunk
+  to fit an upload; the real book's 300 dpi pages made its check's grey page too dark (each block's darkest pixel), so
+  the walls didn't stand out. The engine now takes each block's mean (0.266.3) - every other cluebook makes the same
+  maps as before (all 19 copies in hand checked).
+- Every game's cluebook maps are made once more at the next start (the list's stamp "22"), so a device that wrote
+  "unknown edition" for Secret tries it again by itself - no Rescan needed.
+
 ## [0.60.3] - 2026-12-05
 
 Built on the CYD engine 0.266.2. Tom: "Did you check any other combinations of spells / abilities affecting

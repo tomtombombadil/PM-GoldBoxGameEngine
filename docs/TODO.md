@@ -116,6 +116,9 @@ a finished one moves to Done.
       is a lone "-" in the Gold Box Companion's file; Death Knights has no entry 13 in any source.
       With it (Tom, 2026-12-05): Steam Treasures' entry 42 gets its title "The Guard's Note" (the CYD TODO's item -
       the engine's journal fixes); the pin move that brings it bumps `kScanTag` so journals are made again.
+- [ ] **GOG Secret's cluebook table** came from Tom's split upload (the parts rewritten 4:3 by the splitting site):
+      a player's one-file GOG book may be refused by its page shape - the engine's TODO; the real GOG file (a chat
+      attachment, over the Project's size) settles it.
 - [ ] Before a PortMaster submission (their packaging page, read
       2026-11-16; Tom asked how we stand): HAVE - folder / script names,
       port.json, README (notes, controls, compile, thanks), gameinfo.xml,
@@ -137,6 +140,11 @@ a finished one moves to Done.
       from Tom's fork of PortsMaster/PortMaster-New, branch `goldbox`.
 
 ## Done
+- [x] v0.60.4 (Tom, 2026-12-05, reports from his Thor and a second device): **the Secret cluebook not recognised** -
+      the engine's Steam table came from Tom's shrunk upload copy; the real file's 300 dpi pages failed its check
+      (engine 0.266.3: the grey page by the block's mean). Checked: all 19 cluebooks in hand through the engine's
+      makemaps (the real file 25 maps, the others unchanged); the port's scan with the real file and a "none 21" list
+      as his devices had: remade by itself at the next start (stamp "22"), 25 maps.
 - [x] v0.59.0 (2026-12-05, Tom: "address the 9 issues you listed for yourself"): **Check for Updates offers the stable
       and the pre-release** (A / Y, X What's New with each version's notes; smoke test: both offered, the notes, Y);
       **Whole Journal** on the handhelds (BOOK.TXT, seen in Steam Curse by buttons: list, pages, back); **journal

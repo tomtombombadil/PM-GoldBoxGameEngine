@@ -41,8 +41,10 @@ constexpr char kList[] = "CLUEMAPS.TXT";
 // the Dark Queen's Naulidis, Passageway, Aldinanachru's Guest Room / Ground, Tower of Flame 2 / 3, Hawkbluff's Level
 // Three / Dungeon. "21" (0.58.0, engine 0.265.0): the cluebook chosen from every PDF of the game, a book in parts read
 // as one, a known book whose pages moved recognised by its maps (Tom, 2026-12-05) - its files on "F\t<pages>\t<path>"
-// lines, the star opening the player's own book where its maps couldn't be made.
-constexpr char kStamp[] = "21";
+// lines, the star opening the player's own book where its maps couldn't be made. "22" (0.61.0, engine 0.266.3): the real
+// Steam Secret cluebook recognised (Tom's devices said "unknown edition" - its 300 dpi pages; the table came from a
+// shrunk copy) - made again on every device that wrote "none 21".
+constexpr char kStamp[] = "22";
 std::string names_key, names_text;      // (CLUEMAPS.TXT as last read: name())
 
 // A PDF on the device's own disc (jour::documents gives the host's paths)
