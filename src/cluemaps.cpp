@@ -34,8 +34,9 @@ constexpr char kList[] = "CLUEMAPS.TXT";
 // text layer - Tom, 2026-12-04: not recognised on his RG DS), named by the engine's table. "16" (0.49.0, engine
 // 0.260.1): those two books' key pages ("P\t<file>\t<block>\t<x0 y0 x1 y1>\t<page>") - the app's star opens the
 // player's own book there. "17" (0.50.0, engine 0.261.0): Secret's Western Crevasses - the book's drawing of a big
-// area, the party placed by the script's counters (play::big_pos).
-constexpr char kStamp[] = "17";
+// area, the party placed by the script's counters (play::big_pos). "18" (0.51.0, engine 0.262.0): the Eastern Crevasses
+// and the Ruins of Old Verdigris.
+constexpr char kStamp[] = "18";
 std::string names_key, names_text;      // (CLUEMAPS.TXT as last read: name())
 
 // A PDF on the device's own disc (jour::documents gives the host's paths)

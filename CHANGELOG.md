@@ -3,6 +3,14 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.51.0] - 2026-12-04
+
+Built on the CYD engine 0.262.0 (was 0.261.0: Secret's Eastern Crevasses and Ruins of Old Verdigris).
+
+- **Secret's Eastern Crevasses and the Ruins of Old Verdigris on the cluebook's own drawings**, the party's arrow
+  on them (the Ruins: the book's centre spread). The cluebook list's stamp "18": the maps made again at the next
+  start. Nothing of the front end's own changed.
+
 ## [0.50.0] - 2026-12-04
 
 Built on the CYD engine 0.261.0 (was 0.260.1: Secret's Western Crevasses - `play::big_pos`).
