@@ -74,11 +74,6 @@ a finished one moves to Done.
       before; altered copies (pages added / taken out, saved again, GOG Secret's parts) the same maps pixel for pixel;
       every book as every other game's: none taken; scans of a GOG Secret and a Steam Treasures folder holding several
       PDFs each (parts, copies, a wrong book named as the cluebook) - the right one chosen each time.
-- [ ] **A player's GOG Gateway cluebook not recognised** (report 2026-12-05, Galaxy S22 Ultra; app 0.44.0): found, but
-      not GOG's 31-page book nor Steam's 33. Which file it is: its PDFS.TXT after a Rescan on 0.57.2+ (app 0.46.1+) -
-      then a table for that edition if it is a real cluebook (the player's own copy needed to make it). Since 0.57.3
-      the report's scanlog.txt has the scan's "No cluebook maps: this edition isn't known." and the [cluemaps] / [pdf]
-      lines too (checked on Tom's Thor, Steam set, 2026-12-05).
 - [ ] **Steam Treasures' Quick Reference Card** (640,638 bytes): PDFS.TXT says "-1 pages /ID -" - the engine's
       `pdf::open_large` can't open it (qpdf: 4 pages, no errors, an /ID in the trailer; its xref has many free
       entries at offset 0). Only the note is hurt (the app's viewer is Android's own); the engine's reader to look at.

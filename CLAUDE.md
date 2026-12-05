@@ -18,6 +18,9 @@ and maintains it; it is the primary output of the Claude Project
   `python -m pip install`, never bare `pip install`.
 - He does not want to repeat instructions. Anything decided goes in this
   file, `docs/SPEC.md` or `THIRD_PARTY_NOTICES.md` the moment it is decided.
+- **Never wait on a player to report back** (Tom, 2026-12-05: confirmation of a fix is "a VERY rare case"): no
+  TODO line, note or plan that depends on a player confirming a fix or sending another report. Fix from what is in
+  hand; a report that comes in is new work then.
 - **The task list**: `docs/TODO.md` - Tom's and Claude's open items
   (questions for Tom, checks Claude wants, follow-ups). Add things as they
   come up, tick them off with the version that did it, never ask Tom the
