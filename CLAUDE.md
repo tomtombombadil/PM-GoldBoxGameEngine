@@ -669,7 +669,8 @@ and maintains it; it is the primary output of the Claude Project
   - `port/GoldBox.Installer.sh`: copied once into `roms/ports`, installs
     the newest release (pre-releases included).
   - The port's **Check for Updates** (`port/goldbox/tools/update.sh` +
-    `src/main.cpp`'s jobs): stages the newest release in `.update/`, READY
+    `src/main.cpp`'s jobs; v0.59.0, Pocket Curator's two channels: A the newest stable, Y the newest pre-release -
+    each offered only when newer - X What's New, the release's notes): stages the chosen release in `.update/`, READY
     last; the launch script applies it at the next launch (Restart Now
     does that at once). Network only through the firmware's `curl` from
     the helper scripts - no network code in the binary. conf/ and games/

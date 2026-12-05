@@ -84,9 +84,11 @@ a finished one moves to Done.
       entries at offset 0). Only the note is hurt (the app's viewer is Android's own); the engine's reader to look at.
 - [x] v0.58.0 (engine 0.264.4, the other session's, with the pin): **Restoration and No Race Limits** - the cheat
       takes Restoration's own race limits away too.
-- [ ] **Developer Mode** (0.41.0): checked on the PC (Curse Steam: on, Jump to Map, the picker, a save refused, Doors,
-      off; v0.44.2: Export then Import, every file the same after the round trip). Not yet: Export through the real
-      relay end to end (its 3 MB limit); the Dark Queen (no maps listed yet).
+- [ ] **Developer Mode**: the Dark Queen lists no maps (the engine's `dev_maps` has no HLIB yet - the CYD's TODO "Open:
+      the Dark Queen's maps (HLIB) in dev_maps"). Done 2026-12-05: on by buttons and Jump to Map in PoolRad (21 maps),
+      Curse (19), Darkness (32), Champions (17), Gateway (22), Treasures (6); exports 8.7 - 21.7 KB (the relay's 3 MB
+      is far off); one Export through the live relay ("SENT 1", the logs inbox). Knights' save opens mid-fight (Dev
+      Mode rightly refuses there), Secret's at a temple's question - their stock saves, not faults.
 - [ ] **Switches' effects in a game, through the port** (Tom, 2026-11-18; `tools/switch_test.py`, `tools/switch_cases/`;
       v0.12.3's CHANGELOG has the table). SEEN on and off: Coin Exchange, Game Font, Savegame Info, More Characters,
       Icon Gallery, Icon Portrait (Curse only - PoolRad shows its own portrait first; Secret / Darkness / Champions /
@@ -95,23 +97,23 @@ a finished one moves to Done.
       Every Game Play line reaches the engine in all nine games (`wiring`). NOT SEEN yet: Auto Join Items (needs a
       treasure with a pile the taker holds), Flasks of Oil (a fight with a troll, a flask thrown), Quick Actions On /
       Off, Magic Missile (PoolRad, a magic-user of level 3+), Thrown Weapons (Show Rolls' to-hit sum), Magic Items
-      (PoolRad's Flame Tongue), Age with Time, Power Word Kill, Protection from Evil, Thrown Strength and Scroll Bundles
-      (v0.54.0: only seen to reach the engine and to go off under Original Games), and 45 Game Fixes - each needs a
-      prepared save (the CYD playsim's RECSET / SETXP / MEMSET) and its steps. The tour is unsteady in Knights, Queen
+      Age with Time, Power Word Kill, Protection from Evil, and 45 Game Fixes - each needs a prepared save (the CYD
+      playsim's RECSET / SETXP / MEMSET) and its steps; the engine's own toggle checks cover them. SEEN 2026-12-05
+      (`tools/switch_cases/edview.py`, `bundle.py` - set up through the Character Editor): Scroll Bundles (Curse: "Bundle
+      of 2 Scrolls" / two scrolls), Thrown Strength (Curse, darts, Str 18/00: 1d3+6 / 1d3), Thrown Weapons (PoolRad
+      darts, Dex 17: THAC0 18 / 20), Magic Items (PoolRad's Flame Tongue: +2 1d8+3 / +1 1d8+2 - it found the editor's
+      Add Item skipping the fix, engine 0.264.5). The tour is unsteady in Knights, Queen
       and Gateway (their screens change by themselves between runs): those games' Enhancements not shown yet.
-- [ ] Battlefields through the port: each game's Demo fight looked at (2026-11-26, eight games; PoolRad's at v0.12.5)
-      - one field a game. Not yet: an indoor AND an outdoor fight in each, Gateway's wilderness fights above all.
-- [ ] Not tried by buttons: the Dark Queen's overland; Champions' step itself (the test's square ran into a fight).
-- [ ] Journals: the handhelds have no whole-book view (BOOK.TXT is made by the scan; Android opens the PDF itself);
-      the entries of games other than Curse / Treasures not looked at one by one; Treasures' Steam entry 42 lacks
-      its heading line (the engine's reading). Known gaps of the books themselves: the Dark Queen's Introduction is
-      only its heading lines; GOG's Dark Queen journal lacks entry 13; Death Knights has no entry 13 in any source.
-- [ ] Gateway (its play-through reached the ending, 2026-11-17; by buttons 2026-11-27): the magic-users got no new
-      spells from the Trainer's level-ups (only first-level ones at level 6) - Gateway's own way (scrolls) or a miss?
-      The engine's question (DOSBox: a magic-user trained in the original).
-- [ ] Updater: a stable / pre-release choice (as Pocket Curator's A / Y)
-      once there is a stable release; show the changelog of the version
-      offered.
+- [ ] Battlefields: Secret's, Darkness's and Treasures' OUTDOOR fields not seen yet (their outdoor fights come from
+      overland encounters, which no script block starts), and Gateway's wilderness not reached by buttons (a jump to
+      its block 21 lands on no real map - the overland's region needs a town's exit). Seen 2026-12-05: the engine's
+      `fieldsurvey` on all nine games (every script block's first fight, 259 blocks; a sheet looked at): indoor fields
+      in every game; outdoor in PoolRad, Curse, Champions, Knights, the Dark Queen's overland (green grass) and
+      Gateway's block 21 - its wilderness script (area word 0): shrubs and trees. Through the port by buttons
+      (`hand_test fight`): PoolRad, Curse, the Dark Queen indoor; Champions, Knights, Gateway (a town fight) outdoor.
+- [ ] **GOG's Dark Queen journal** is its PDF's OCR text (no picture table): its maps 12 / 25 / 64 are their headings
+      alone, 52 / 68 OCR slips - the engine's (CYD TODO, 2026-12-05). Known gaps of the books themselves: Darkness 13
+      is a lone "-" in the Gold Box Companion's file; Death Knights has no entry 13 in any source.
 - [ ] Before a PortMaster submission (their packaging page, read
       2026-11-16; Tom asked how we stand): HAVE - folder / script names,
       port.json, README (notes, controls, compile, thanks), gameinfo.xml,
@@ -124,14 +126,28 @@ a finished one moves to Done.
       Knulli, dArkOS; not AmberELEC, muOS; which ROCKNIX variant?);
       (2) screenshot.png - gameplay, 4:3, 640 x 480 or more (Tom: later;
       a real game screen in their repo - his call); (3) port.json through
-      their generator: `store` (GOG / Steam links), `min_glibc`, the arch
-      name for x86 ("x64"?); (4) Claude's guess, not in their rules: a
+      their generator - done v0.59.0 (`store`: GOG's Collection Two and
+      Krynn Series, Steam's 1882280 / 1904610; "paid" as OpenMW's; glibc
+      2.29 from CI; x86 is "x86_64" in 100 of their ports); (4) Claude's guess, not in their rules: a
       catalogue build without Check for Updates / the installer (their
       app updates ports) and a word with them about Send Logs (a port
       that uploads logs) - ask in the testing thread; (5) the PR itself
       from Tom's fork of PortsMaster/PortMaster-New, branch `goldbox`.
 
 ## Done
+- [x] v0.59.0 (2026-12-05, Tom: "address the 9 issues you listed for yourself"): **Check for Updates offers the stable
+      and the pre-release** (A / Y, X What's New with each version's notes; smoke test: both offered, the notes, Y);
+      **Whole Journal** on the handhelds (BOOK.TXT, seen in Steam Curse by buttons: list, pages, back); **journal
+      entries cut short finished from the book** (engine 0.264.6 - every text entry of both releases looked at with
+      `jlist -check`; Steam Treasures 42's missing heading is the Gold Box Companion's own file - its book's text layer
+      has it garbled, "THE (jVARDS' NOTE", so left); the Journal list's key line moved inside its box; port.json's
+      store / availability / glibc. **Restoration and No Race Limits**: engine 0.264.4. **The Dark Queen's overland by
+      buttons** (a save made with the CYD playsim from Hizden's exit): Down / Up / Right / Left step south / north /
+      east / west, the same picture back each time, L1 north-west (the ocean: "you need a ship"), R1 north-east into
+      the Luminari lighthouse. **Champions' overland by buttons**: after the caravan fight all six steps, opposite
+      steps the same picture, north-east reaches "You are near Throtl". **Gateway's magic-users and training**: the
+      engine offers every castable level's spells (level 6: 1st - 3rd, the playsim's TRAINTEST shot) as the original's
+      routine (GAME.OVR 0x2BEFC); the play-through kit always took the list's first line - its own doing.
 - [x] **Send Logs only from the launch script** (Tom, 2026-12-05) - v0.57.4: no device.txt, nothing sent.
 - [x] **The list reviewed** (Tom, 2026-12-05: "verify that those things still actually need done"). Taken off, why:
       the Android app's first phone check (the app has been through 40-odd versions on your devices since; its own

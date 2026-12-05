@@ -22,13 +22,34 @@
         "rtr": false,
         "exp": false,
         "runtime": [],
-        "store": [],
-        "availability": "full",
+        "store": [
+            {
+                "name": "GOG",
+                "gameurl": "https://www.gog.com/en/game/forgotten_realms_the_archives_collection_two",
+                "developerurl": ""
+            },
+            {
+                "name": "GOG",
+                "gameurl": "https://www.gog.com/en/game/dungeons_dragons_krynn_series",
+                "developerurl": ""
+            },
+            {
+                "name": "Steam",
+                "gameurl": "https://store.steampowered.com/app/1882280/",
+                "developerurl": ""
+            },
+            {
+                "name": "Steam",
+                "gameurl": "https://store.steampowered.com/app/1904610/",
+                "developerurl": ""
+            }
+        ],
+        "availability": "paid",
         "reqs": [],
         "arch": [
             "aarch64",
             "x86_64"
         ],
-        "min_glibc": ""
+        "min_glibc": "2.29"
     }
 }

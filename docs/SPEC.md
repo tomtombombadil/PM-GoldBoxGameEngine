@@ -509,7 +509,11 @@ on screen the overlay is 320 again.
     the zoom shown.
   - Keys: Up / Down, L2 / R2 or L1 / R1 a page, A a page then close at
     the end, X as above, B close. Start - Journal: the entries met so
-    far (`play::journal_seen`).
+    far (`play::journal_seen`), then **Whole Journal** where the scan
+    read the book's text (`BOOK.TXT` - the Steam books, GOG's Dark Queen;
+    v0.59.0, the CYD's book view): the whole book in the same viewer, each
+    page under its number ("Page 12"), its paragraphs a gap apart
+    (`jour::book_text`). Handhelds only - the Android app opens the PDF.
   - An entry that can't be shown is named in a message instead, with why.
   - **Which PDF** (Tom, 2026-12-05; v0.58.0, `jour::books`): every PDF of the game's folders weighed - the journal: a
     known edition (its size and /ID) first, then one named "journal"; the cluebook: named "clue" / "hint" first, then a
@@ -539,8 +543,15 @@ hotkey.
   finds the newest release (pre-releases included), downloads, checks the
   SHA-256 and the zip, unpacks into the ports folder.
 - **Check for Updates** (Start menu): `tools/update.sh check` (curl, the
-  releases list; the first `goldbox_port-v*.zip` is the newest) -> a newer
-  version is offered -> `update.sh fetch` stages it in `.update/staged`,
+  releases list) prints the newest release of all (TAG / ZIP / SHA / PRE),
+  the newest stable (`STABLE_*`) and the newest pre-release (`PREREL_*`)
+  and their notes (`NOTE <tag> <line>` - the release's body, the
+  CHANGELOG's section). Offered (v0.59.0, Pocket Curator's two channels):
+  the stable when newer than this version, the pre-release when newer than
+  both - **A** the stable (or the only one), **Y** the pre-release, **X**
+  What's New (both versions' notes, the CHANGELOG's wrapped lines joined
+  again; Up / Down, L2 / R2 scroll; B back to the offer), **B** Later ->
+  `update.sh fetch` stages the chosen one in `.update/staged`,
   READY last -> Restart Now (or the next launch): the launch script copies
   the staged port over the installed one, replaces itself last, removes
   `.update`, starts the new version. `update.log` records it.

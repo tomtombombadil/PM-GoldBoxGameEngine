@@ -3,6 +3,24 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.59.0] - 2026-12-05
+
+Built on the CYD engine 0.265.0 (unchanged since 0.58.0; it carries 0.264.4 - 0.264.6 from this session). Tom,
+2026-12-05: "address the 9 issues you listed for yourself".
+
+- **Check for Updates offers both channels, as Pocket Curator**: the newest stable and the newest pre-release, each
+  only when newer than yours - A takes the stable (or the only one offered), Y the pre-release, X shows **What's New**
+  (each version's release notes, scrolling with Up / Down, L2 / R2; B back to the offer), B later. Notices too long
+  for their box scroll now instead of running off it. Smoke test: a stable and a pre-release, What's New, Y.
+- **Whole Journal** at the foot of Start - Journal on the handhelds: the whole book as text, page by page, where the
+  scan read its text (every Steam book, GOG's Dark Queen) - the CYD's book view. It shows even before the game has
+  named an entry.
+- **Journal entries cut short in the Gold Box Companion's file finished from the book** (engine 0.264.6): Curse's
+  entry 51 lost several sentences ("... Fzoul Chembryl has cap-"), PoolRad's 16 and Death Knights' 18 their last
+  words. Journals are made again once at the next start.
+- The Journal list's key line no longer collides with the menu's help text under it.
+- port.json: the GOG and Steam store pages, "paid" (the games are bought), glibc 2.29.
+
 ## [0.58.0] - 2026-12-05
 
 Built on the CYD engine 0.265.0 (and the other session's 0.264.4 - 0.264.7 with it). Tom, 2026-12-05: "we need to be
