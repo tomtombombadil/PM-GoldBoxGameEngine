@@ -3,6 +3,30 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.58.0] - 2026-12-05
+
+Built on the CYD engine 0.265.0 (and the other session's 0.264.4 - 0.264.7 with it). Tom, 2026-12-05: "we need to be
+smart about selecting the best PDF when there are more than one present. We also need to get smarter about reading /
+processing PDFs that are not recognized immediately" - his Thor's Steam Treasures had the journal and its two halves
+(the scan read the first half), a player's GOG Gateway cluebook was "not a known edition".
+
+- **The journal and the cluebook chosen from every PDF of the game's folders** (`jour::books`): a known edition first
+  (the journal by its size and /ID; the cluebook by its name, then its page count), a whole book over its parts, the
+  most pages, the biggest; a book found only in parts ("Part 1" / "Part 2", "First Half", "1 of 2") read as one - the
+  journal's text put together (Treasures' two halves: the same BOOK.TXT and entries as the whole book), the cluebook
+  through the engine (GOG Secret's two parts). A cluebook the engine doesn't know: the next candidate tried. The scan
+  log names every PDF weighed and why one won ("[pdf] ... chosen / passed over / a part").
+- **A known book whose file differs** (the engine's): a cluebook with pages added or missing, or saved again, found
+  by its maps (the game's own walls on the page's lines), its maps the same pixel for pixel; a GOG journal scan saved
+  again or with pages added found by its pictures. Every attempt and why in the scan log ("[cluebook] ...",
+  "[journal] ...") - a player's report now says what their book is.
+- **Steam Gateway's cluebook maps black on white** like the other books (they came out white on black - the engine
+  read its one-ink pictures as grey); a book saved by a shrinking tool (its pictures' JPEGs inside Flate) read.
+- **No maps from a cluebook the engine doesn't know: the Android app's star opens the player's own book**; a book in
+  parts opens at the right part's page. CLUEMAPS.TXT keeps the files read ("F" lines; its stamp "21" - every game's
+  cluebook maps made again once at the next start).
+- Rescan Game Files has a journal chosen again where an earlier scan took a half or a copy.
+
 ## [0.57.4] - 2026-12-05
 
 Built on the CYD engine 0.264.3 (unchanged). Tom, 2026-12-05: an Export Game State reached the logs inbox with
@@ -14,7 +38,7 @@ every detail "unknown" and no log - a copy of 0.54.0 started by hand, not from P
 
 ## [0.57.3] - 2026-12-05
 
-Built on the CYD engine 0.264.3 (unchanged). Tom, 2026-12-06: "Make sure that the logs sent with the Report a
+Built on the CYD engine 0.264.3 (unchanged). Tom, 2026-12-05: "Make sure that the logs sent with the Report a
 Problem include the scan logs" - the player's two reports had none (log.txt is replaced at every start, and the run
 before had not scanned either).
 
@@ -38,7 +62,7 @@ PoolRad's journal "found, but not processed", Gateway's cluebook "found, but thi
 - **The scan notes each game's PDFs** in `_CYD/<folder>/PDFS.TXT` (and the log): the name with its folder, bytes, pages
   and the trailer's /ID, and whether it is a journal edition the engine knows - so a report about a PDF not
   recognised says which file it was. (The cluebooks are told apart by their pages; the journals by bytes and /ID.)
-- **A start no longer looks for the GBC pack** (Tom, 2026-12-06: "I want the app to start quickly" - 0.57.1's look on
+- **A start no longer looks for the GBC pack** (Tom, 2026-12-05: "I want the app to start quickly" - 0.57.1's look on
   every start taken out): a scan that finds games anew, Rescan Game Files and Audio - Check for GBC Music look.
 - Checked: the smoke test; GOG PoolRad and Gateway scanned with their PDFs (the notes as above).
 

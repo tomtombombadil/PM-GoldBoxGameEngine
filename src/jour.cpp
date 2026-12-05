@@ -2,6 +2,7 @@
 
 #include <new>
 
+#include "engine/cluebook.h"
 #include "engine/games.h"
 #include "engine/journal.h"
 #include "engine/pdf.h"
@@ -15,6 +16,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <cstdlib>
 #include <cstdio>
 #include <cstring>
 #include <memory>
@@ -43,21 +45,6 @@ bool contains_nocase(const std::string& s, const char* word)
     for (size_t i = 0; i + n <= s.size(); ++i)
         if (strncasecmp(s.c_str() + i, word, n) == 0) return true;
     return false;
-}
-
-// The journal PDF in games/<rel>: a .pdf with "journal" in its name ("": none)
-std::string find_pdf(const std::string& rel)
-{
-    plat::File d = plat::open(card(rel).c_str());
-    std::string found;
-    if (!d || !d.isDirectory()) return found;
-    for (plat::File f = d.openNextFile(); f; f = d.openNextFile()) {
-        const std::string name = f.name();
-        if (found.empty() && !f.isDirectory() && ends_with_nocase(name, ".pdf") && contains_nocase(name, "journal"))
-            found = rel + "/" + name;
-        f.close();
-    }
-    return found;
 }
 
 // The Gold Box Companion's folder for the game, inside its own folder (the
@@ -206,15 +193,15 @@ bool book_ready(const std::string& cache)
     return ok;
 }
 
-// The PDF's text into BOOK.TXT, its sections' into SECT.TMP
-bool read_book(const std::string& pdf, const std::string& cache, journal::Section* secs, journal::BookInfo& info,
-               const Prog& pr)
+// One file's text into book / sect (card paths)
+bool read_one(const std::string& pdf, const std::string& book, const std::string& sect, journal::Section* secs,
+              journal::BookInfo& info, const Prog& pr)
 {
     plat::File pf = plat::open(card(pdf).c_str());
     if (!pf) return false;
     FileOut bo, so;
-    bo.f = plat::open((cache + "/BOOK.TXT").c_str(), "w");
-    so.f = plat::open((cache + "/SECT.TMP").c_str(), "w");
+    bo.f = plat::open(book.c_str(), "w");
+    so.f = plat::open(sect.c_str(), "w");
     plat::FileSource src(pf);
     Prog p = pr;
     p.what = "Reading";
@@ -225,33 +212,123 @@ bool read_book(const std::string& pdf, const std::string& cache, journal::Sectio
     plat::log("[journal] the book's text, games/%s: %s - %d page(s) read, %d failed, %u letters, %d section(s)%s\n", pdf.c_str(),
               ok ? "read" : "NOT read", info.pages, info.failed, static_cast<unsigned>(info.chars), info.sections,
               info.no_memory ? ", out of memory" : "");
+    return ok;
+}
+
+uint32_t get32(const uint8_t* p) { return p[0] | p[1] << 8 | p[2] << 16 | static_cast<uint32_t>(p[3]) << 24; }
+void put32(uint8_t* p, uint32_t v)
+{
+    p[0] = static_cast<uint8_t>(v);
+    p[1] = static_cast<uint8_t>(v >> 8);
+    p[2] = static_cast<uint8_t>(v >> 16);
+    p[3] = static_cast<uint8_t>(v >> 24);
+}
+std::vector<uint8_t> slurp(const std::string& path)
+{
+    std::vector<uint8_t> d;
+    plat::File f = plat::open(path.c_str());
+    if (!f) return d;
+    d.resize(f.size());
+    if (!d.empty() && f.read(d.data(), d.size()) != static_cast<int>(d.size())) d.clear();
+    f.close();
+    return d;
+}
+
+// The PDF's text into BOOK.TXT, its sections' into SECT.TMP - a book in parts (Tom, 2026-12-05) read a part at a
+// time and put together: its pages one after another, its sections' places moved on
+bool read_book(const Book& bk, const std::string& cache, journal::Section* secs, journal::BookInfo& info, const Prog& pr)
+{
+    const std::string book = cache + "/BOOK.TXT", sect = cache + "/SECT.TMP";
+    bool ok = false;
+    if (bk.rel.size() == 1) {
+        ok = read_one(bk.rel[0], book, sect, secs, info, pr);
+    } else {
+        info = journal::BookInfo{};
+        std::vector<uint8_t> text, sects;
+        std::vector<uint32_t> offs;         // (each page's start in text; the end last)
+        int n = 0;
+        ok = true;
+        for (size_t i = 0; ok && i < bk.rel.size(); ++i) {
+            const std::string pb = cache + "/BOOK.P" + std::to_string(i), ps = cache + "/SECT.P" + std::to_string(i);
+            journal::BookInfo pi;
+            const int room = journal::kMaxSections - n;
+            ok = room > 0 && read_one(bk.rel[i], pb, ps, secs + n, pi, pr);
+            const std::vector<uint8_t> b = slurp(pb), st = slurp(ps);
+            plat::remove(pb.c_str());
+            plat::remove(ps.c_str());
+            if (!ok || b.size() < journal::kBookHeader) break;
+            const int pages = b[6] | b[7] << 8;
+            const size_t head = journal::kBookHeader + 4u * static_cast<size_t>(pages + 1);
+            if (b.size() < head) {
+                ok = false;
+                break;
+            }
+            for (int k = 0; k < pages; ++k) offs.push_back(static_cast<uint32_t>(text.size()) + get32(&b[journal::kBookHeader + 4u * k]) -
+                                                            static_cast<uint32_t>(head));
+            text.insert(text.end(), b.begin() + static_cast<long>(head), b.end());
+            for (int k = 0; k < pi.sections; ++k) secs[n + k].at += static_cast<uint32_t>(sects.size());
+            sects.insert(sects.end(), st.begin(), st.end());
+            n += pi.sections;
+            info.pages += pi.pages;
+            info.failed += pi.failed;
+            info.chars += pi.chars;
+            for (int k = 0; k < 4; ++k) info.count[k] += pi.count[k];
+            info.no_memory = info.no_memory || pi.no_memory;
+        }
+        info.sections = n;
+        if (ok) {
+            const int pages = static_cast<int>(offs.size());
+            const uint32_t head = journal::kBookHeader + 4u * static_cast<uint32_t>(pages + 1);
+            std::vector<uint8_t> h(head);
+            const uint8_t sig[journal::kBookHeader] = {'G', 'B', 'B', '1', 1, 0, static_cast<uint8_t>(pages),
+                                                       static_cast<uint8_t>(pages >> 8)};
+            memcpy(h.data(), sig, sizeof sig);
+            for (int k = 0; k < pages; ++k) put32(&h[journal::kBookHeader + 4u * k], offs[k] + head);
+            put32(&h[journal::kBookHeader + 4u * pages], static_cast<uint32_t>(text.size()) + head);
+            plat::File bf = plat::open(book.c_str(), "w"), sf = plat::open(sect.c_str(), "w");
+            ok = bf && sf && bf.write(h.data(), h.size()) == h.size() &&
+                 (text.empty() || bf.write(text.data(), text.size()) == text.size()) &&
+                 (sects.empty() || sf.write(sects.data(), sects.size()) == sects.size());
+            if (bf) ok = bf.close_checked() && ok;
+            if (sf) ok = sf.close_checked() && ok;
+            plat::log("[journal] its %d parts put together: %d pages, %d section(s)\n", static_cast<int>(bk.rel.size()),
+                      pages, n);
+        }
+    }
     if (ok && info.chars < 400) ok = false;         // (a scanned book has no text)
     if (!ok) {
-        plat::remove((cache + "/BOOK.TXT").c_str());
-        plat::remove((cache + "/SECT.TMP").c_str());
+        plat::remove(book.c_str());
+        plat::remove(sect.c_str());
     }
     return ok;
 }
 
+uint32_t book_size(const Book& bk)
+{
+    uint32_t n = 0;
+    for (const std::string& r : bk.rel) n += file_size(card(r));
+    return n;
+}
+
 // Steam / SNEG with the Gold Box Companion: its entries' text and pictures,
 // plus the PDF's own sections (tavern tales and the like)
-void make_from_gbc(const library::GameDir& g, const std::string& cache, const std::string& gbc, const std::string& pdf,
+void make_from_gbc(const library::GameDir& g, const std::string& cache, const std::string& gbc, const Book* bk,
                    Say say)
 {
     const char* title = games::title(g.game);
     const std::string dat = card(gbc + "/Game.dat"), out_path = cache + "/JOURNAL.DAT";
     char id[48];
-    snprintf(id, sizeof id, "gbc8:%u:%u", file_size(dat), pdf.empty() ? 0u : file_size(card(pdf)));
-    if (made_id(out_path) == id && (pdf.empty() || book_ready(cache))) return;
+    snprintf(id, sizeof id, "gbc8:%u:%u", file_size(dat), bk ? book_size(*bk) : 0u);
+    if (made_id(out_path) == id && (!bk || book_ready(cache))) return;
     Prog pr{say, title, "Processing"};
-    std::vector<journal::Section> secs(pdf.empty() ? 0 : journal::kMaxSections);
+    std::vector<journal::Section> secs(bk ? journal::kMaxSections : 0);
     journal::BookInfo binfo;
     SectText sect;
     bool have_book = false;
-    if (!pdf.empty()) {
-        have_book = read_book(pdf, cache, secs.data(), binfo, pr);
+    if (bk) {
+        have_book = read_book(*bk, cache, secs.data(), binfo, pr);
         sect.path = cache + "/SECT.TMP";
-        sect.pdf = card(pdf);
+        if (bk->rel.size() == 1) sect.pdf = card(bk->rel[0]);       // (a page's picture: one file's pages)
         sect.items = secs.data();
         sect.n = have_book ? binfo.sections : 0;
     }
@@ -276,22 +353,22 @@ void make_from_gbc(const library::GameDir& g, const std::string& cache, const st
 }
 
 // A typeset PDF alone: its numbered sections as text entries
-void make_from_text(const library::GameDir& g, const std::string& cache, const std::string& pdf, Say say)
+void make_from_text(const library::GameDir& g, const std::string& cache, const Book& bk, Say say)
 {
     const char* title = games::title(g.game);
     const std::string out_path = cache + "/JOURNAL.DAT";
     char id[32];
-    snprintf(id, sizeof id, "text4:%u", file_size(card(pdf)));
+    snprintf(id, sizeof id, "text4:%u", book_size(bk));
     if (made_id(out_path) == id && book_ready(cache)) return;
     Prog pr{say, title, "Processing"};
     std::vector<journal::Section> secs(journal::kMaxSections);
     journal::BookInfo binfo;
-    const bool have_book = read_book(pdf, cache, secs.data(), binfo, pr);
+    const bool have_book = read_book(bk, cache, secs.data(), binfo, pr);
     bool ok = have_book && binfo.sections > 0;
     if (ok) {
         SectText sect;
         sect.path = cache + "/SECT.TMP";
-        sect.pdf = card(pdf);
+        if (bk.rel.size() == 1) sect.pdf = card(bk.rel[0]);
         sect.items = secs.data();
         sect.n = binfo.sections;
         FileOut out;
@@ -362,7 +439,7 @@ void add_pdfs(const std::string& rel, int depth, std::vector<Document>& out)
             const std::string path = pm::host_path(card(rel + "/" + name).c_str());   // (the device's path: the app opens it)
             bool have = false;
             for (const Document& x : out) have = have || x.path == path;
-            if (!have) out.push_back({doc_label(name), path});
+            if (!have) out.push_back({doc_label(name), path, rel + "/" + name});
         }
         f.close();
     }
@@ -386,7 +463,208 @@ std::vector<Document> documents(const library::GameDir& g)
     return out;
 }
 
-// Each PDF of the game's, as the scan saw it (Tom, 2026-12-06: a player's journal and cluebook "not recognised" -
+namespace {
+
+struct HostSrc : dax::ByteSource {
+    FILE* f = nullptr;
+    uint32_t n = 0;
+    explicit HostSrc(const std::string& p)
+    {
+        f = fopen(p.c_str(), "rb");
+        if (f && fseek(f, 0, SEEK_END) == 0) {
+            const long e = ftell(f);
+            n = e > 0 && e < 0x7FFFFFFFL ? static_cast<uint32_t>(e) : 0;
+        }
+    }
+    ~HostSrc() override { if (f) fclose(f); }
+    size_t read_at(uint32_t pos, uint8_t* buf, size_t k) override
+    {
+        if (!f || fseek(f, pos, SEEK_SET) != 0) return 0;
+        return fread(buf, 1, k, f);
+    }
+    uint32_t size() const override { return n; }
+};
+
+// A part of a book, by its name: "Cluebook-Part1" 1, "Adventurers Journal-Second-Half" 2, "Cluebook (2 of 2)" 2,
+// "Journal Vol 1" 1 (0: not a part); *base: the name without it, lower case letters and digits only (a book's parts
+// share it)
+int part_of(const std::string& name, std::string* base)
+{
+    std::string s;
+    for (char c : name) s += static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+    if (ends_with_nocase(s, ".pdf")) s.resize(s.size() - 4);
+    int n = 0;
+    size_t at = std::string::npos, len = 0;
+    auto squash = [](const std::string& t) {
+        std::string o;
+        for (char c : t)
+            if (std::isalnum(static_cast<unsigned char>(c))) o += c;
+        return o;
+    };
+    const std::string q = squash(s);
+    static const char* const kHalves[][2] = {{"firsthalf", "1"}, {"secondhalf", "2"}, {"half1", "1"}, {"half2", "2"}};
+    for (const auto& h : kHalves) {
+        const size_t i = q.find(h[0]);
+        if (i != std::string::npos) {
+            *base = q.substr(0, i) + q.substr(i + strlen(h[0]));
+            return atoi(h[1]);
+        }
+    }
+    // ("part 2", "part2", "pt 2", "vol 2", "volume 2", "2 of 2")
+    for (const char* w : {"part", "pt", "volume", "vol"}) {
+        for (size_t i = s.find(w); i != std::string::npos; i = s.find(w, i + 1)) {
+            if (i > 0 && std::isalpha(static_cast<unsigned char>(s[i - 1]))) continue;
+            size_t j = i + strlen(w);
+            while (j < s.size() && (s[j] == ' ' || s[j] == '-' || s[j] == '_' || s[j] == '.' || s[j] == '#')) ++j;
+            if (j < s.size() && std::isdigit(static_cast<unsigned char>(s[j]))) {
+                n = atoi(s.c_str() + j);
+                at = i;
+                while (j < s.size() && std::isdigit(static_cast<unsigned char>(s[j]))) ++j;
+                len = j - i;
+                break;
+            }
+        }
+        if (n) break;
+    }
+    if (!n)
+        for (size_t i = 0; i < s.size(); ++i) {
+            if (!std::isdigit(static_cast<unsigned char>(s[i])) || (i && std::isdigit(static_cast<unsigned char>(s[i - 1]))))
+                continue;
+            size_t j = i;
+            while (j < s.size() && std::isdigit(static_cast<unsigned char>(s[j]))) ++j;
+            if (s.compare(j, 4, " of ") == 0 && j + 4 < s.size() && std::isdigit(static_cast<unsigned char>(s[j + 4]))) {
+                n = atoi(s.c_str() + i);
+                at = i;
+                size_t k = j + 4;
+                while (k < s.size() && std::isdigit(static_cast<unsigned char>(s[k]))) ++k;
+                len = k - i;
+                break;
+            }
+        }
+    if (!n || n > 9) return 0;
+    *base = squash(s.substr(0, at) + s.substr(at + len));
+    return n;
+}
+
+} // namespace
+
+std::vector<Book> books(const library::GameDir& g, char kind, bool log)
+{
+    struct Cand {
+        Book b;
+        bool known = false, named = false;
+        int whole = 2;          // 2 a whole file, 1 parts read as one, 0 a part alone
+        int pages = 0;
+        uint32_t bytes = 0;
+    };
+    const char* what = kind == 'J' ? "the journal" : "the cluebook";
+    std::vector<Cand> files;
+    for (const Document& d : documents(g)) {
+        Cand c;
+        HostSrc src(d.path);
+        c.bytes = src.size();
+        std::unique_ptr<pdf::Doc> doc(new (std::nothrow) pdf::Doc);
+        uint32_t* more = nullptr;
+        int pages = -1;
+        if (doc && src.f && pdf::open_large(src, *doc, &more)) {
+            std::vector<int> objs(pdf::kMaxPages);
+            pages = pdf::pages(src, *doc, objs.data(), pdf::kMaxPages);
+            if (kind == 'J') c.known = journal::find_table(src.size(), doc->id) != nullptr;
+        }
+        free(more);
+        const std::string name = d.rel.substr(d.rel.rfind('/') + 1);
+        if (kind == 'J') c.named = contains_nocase(name, "journal");
+        else c.named = contains_nocase(name, "clue") || contains_nocase(name, "hint");
+        // (a cluebook's page count is a weak sign: never a PDF named for another of the game's books - a 33-page
+        // journal is no cluebook)
+        if (kind == 'C' && pages > 0 && !c.named) {
+            bool other = false;
+            for (const char* w : {"journal", "manual", "rule", "reference", "control", "code", "password", "map"})
+                other = other || contains_nocase(name, w);
+            if (!other) c.known = cluebook::find(g.game, pages) != nullptr;
+        } else if (kind == 'C' && pages > 0) {
+            c.known = cluebook::find(g.game, pages) != nullptr;
+        }
+        if (!c.named && !c.known) continue;
+        c.b.rel.push_back(d.rel);
+        c.b.path.push_back(d.path);
+        c.b.pages.push_back(pages);
+        c.pages = pages;
+        std::string base;
+        c.whole = part_of(name, &base) ? 0 : 2;
+        char line[200];
+        snprintf(line, sizeof line, "%s (%d pages%s%s)", name.c_str(), pages, c.known ? ", a known edition's" : "",
+                 c.whole ? "" : ", a part");
+        c.b.what = line;
+        files.push_back(c);
+    }
+    // (a book's parts - the same name less the part's number, numbered 1 .. n - read as one book)
+    std::vector<Cand> cands = files;
+    std::vector<bool> grouped(files.size(), false);
+    for (size_t i = 0; i < files.size(); ++i) {
+        std::string bi;
+        const int ni = part_of(files[i].b.rel[0].substr(files[i].b.rel[0].rfind('/') + 1), &bi);
+        if (ni != 1 || grouped[i]) continue;
+        std::vector<size_t> parts{i};
+        for (int want = 2; want <= 9; ++want) {
+            size_t found = files.size();
+            for (size_t k = 0; k < files.size(); ++k) {
+                std::string bk;
+                const int nk = part_of(files[k].b.rel[0].substr(files[k].b.rel[0].rfind('/') + 1), &bk);
+                if (nk == want && bk == bi) found = k;
+            }
+            if (found == files.size()) break;
+            parts.push_back(found);
+        }
+        if (parts.size() < 2) continue;
+        Cand c;
+        c.whole = 1;
+        c.b.what = "its parts read as one: ";
+        bool readable = true;
+        for (size_t k : parts) {
+            grouped[k] = true;
+            c.b.rel.push_back(files[k].b.rel[0]);
+            c.b.path.push_back(files[k].b.path[0]);
+            c.b.pages.push_back(files[k].pages);
+            readable = readable && files[k].pages > 0;
+            c.pages += std::max(0, files[k].pages);
+            c.bytes += files[k].bytes;
+            c.named = c.named || files[k].named;
+            c.b.what += (k == parts[0] ? "" : " + ") + files[k].b.rel[0].substr(files[k].b.rel[0].rfind('/') + 1);
+        }
+        if (!readable) continue;
+        if (kind == 'C') c.known = cluebook::find(g.game, c.pages) != nullptr;
+        char tail[80];
+        snprintf(tail, sizeof tail, " (%d pages%s)", c.pages, c.known ? ", a known edition's" : "");
+        c.b.what += tail;
+        cands.push_back(c);
+    }
+    // (the journal: a known edition first - its size and /ID say so; the cluebook: its name first - a page count only
+    // hints, the engine checks the book itself)
+    std::stable_sort(cands.begin(), cands.end(), [kind](const Cand& a, const Cand& b) {
+        if (kind == 'C' && a.named != b.named) return a.named;
+        if (a.known != b.known) return a.known;
+        if (a.named != b.named) return a.named;
+        if (a.whole != b.whole) return a.whole > b.whole;
+        if ((a.pages > 0) != (b.pages > 0)) return a.pages > 0;
+        if (a.pages != b.pages) return a.pages > b.pages;
+        return a.bytes > b.bytes;
+    });
+    std::vector<Book> out;
+    for (size_t i = 0; i < cands.size(); ++i) {
+        const Cand& c = cands[i];
+        bool in_first = false;      // (a part of the chosen book)
+        for (const std::string& r : cands[0].b.rel) in_first = in_first || (c.b.rel.size() == 1 && c.b.rel[0] == r);
+        if (i > 0 && in_first && cands[0].whole == 1) continue;
+        if (log)
+            plat::log("[pdf] %s: %s - %s%s\n", g.folder.c_str(), what, c.b.what.c_str(),
+                      i == 0 ? ", chosen" : c.whole == 0 && cands[0].whole == 2 ? ", a part (the whole book is here)" : ", passed over");
+        out.push_back(c.b);
+    }
+    return out;
+}
+
+// Each PDF of the game's, as the scan saw it (Tom, 2026-12-05: a player's journal and cluebook "not recognised" -
 // the report said nothing of which files they were): _CYD/<folder>/PDFS.TXT, a line a PDF - its name, bytes, pages and
 // the trailer's /ID (what the journal tables know an edition by; the cluebooks go by the pages). Report a Problem /
 // Send Logs carry it.
@@ -444,46 +722,64 @@ void prepare(const library::GameDir& g, const std::string& cache, Say say)
 {
     if (g.game == games::Game::Unknown) return;
     const char* title = games::title(g.game);
-    // The PDF: in the game's folder, where its files are, or (Steam / SNEG) Documentation
-    std::string pdf = find_pdf(g.folder);
-    if (pdf.empty() && g.data_dir != g.folder) pdf = find_pdf(g.data_dir);
-    if (pdf.empty()) pdf = find_pdf(g.folder + "/Documentation");
-    // (one folder down too, as the Journal list looks - GOG Galaxy puts a game's extras in "<game>/!Downloads": a
-    // player's PoolRad journal there was listed but never made - Tom, 2026-12-06)
-    if (pdf.empty()) {
-        plat::File d = plat::open(card(g.folder).c_str());
-        std::vector<std::string> subs;
-        for (plat::File e = d && d.isDirectory() ? d.openNextFile() : plat::File(); e; e = d.openNextFile()) {
-            const std::string name = e.name();
-            if (e.isDirectory() && name[0] != '.' && name[0] != '_' && strcasecmp(name.c_str(), "GBC") != 0)
-                subs.push_back(name);
-            e.close();
-        }
-        std::sort(subs.begin(), subs.end());
-        for (const std::string& s : subs)
-            if (pdf.empty()) pdf = find_pdf(g.folder + "/" + s);
-    }
+    // The journal among every PDF of the game's folders (its folder, its files' folder, a level down - Steam's
+    // Documentation, GOG Galaxy's !Downloads): the best first (books - Tom, 2026-12-05)
+    const std::vector<Book> bs = books(g, 'J');
     const std::string gbc = find_gbc(g.folder);
-    if (pdf.empty() && gbc.empty()) {
+    if (bs.empty() && gbc.empty()) {
         plat::log("[journal] %s: no journal PDF in games/%s\n", title, g.folder.c_str());
         return;
     }
     if (!gbc.empty()) {
-        make_from_gbc(g, cache, gbc, pdf, say);
+        make_from_gbc(g, cache, gbc, bs.empty() ? nullptr : &bs[0], say);
+        return;
+    }
+    // A scan the tables know: by its size and /ID, else (a copy saved again, pages added or taken out) by its pages'
+    // pictures - each candidate in turn; none: the first one's text
+    const journal::Table* t = nullptr;
+    std::string pdf;
+    int at[256] = {};
+    bool moved = false;
+    for (const Book& b : bs) {
+        if (b.rel.size() != 1) continue;
+        plat::File f = plat::open(card(b.rel[0]).c_str());
+        if (!f) continue;
+        plat::FileSource src(f);
+        std::unique_ptr<pdf::Doc> doc(new pdf::Doc);
+        uint32_t* more = nullptr;
+        const bool readable = pdf::open_large(src, *doc, &more);
+        free(more);
+        t = readable ? journal::find_table(src.size(), doc->id) : nullptr;
+        if (!t && readable) {
+            char why[400];
+            t = journal::recognise(src, title, at, why, sizeof why);
+            if (t) {
+                moved = true;
+                std::string pages;
+                for (int p = 1; p < 256; ++p)
+                    if (at[p] && at[p] != p) pages += " " + std::to_string(p) + ">" + std::to_string(at[p]);
+                plat::log("[journal] %s: games/%s is a copy of %s - its pictures found%s%s\n", title, b.rel[0].c_str(),
+                          t->name, pages.empty() ? " on the same pages" : ", pages moved:", pages.c_str());
+            } else {
+                plat::log("[journal] %s: games/%s (%u bytes, /ID %s) - not a scan the tables know: %s\n", title,
+                          b.rel[0].c_str(), src.size(), doc->id[0] ? doc->id : "-", why);
+            }
+        } else if (!readable) {
+            plat::log("[journal] %s: games/%s can't be read as a PDF\n", title, b.rel[0].c_str());
+        }
+        f.close();
+        if (t) {
+            pdf = b.rel[0];
+            break;
+        }
+    }
+    if (!t) {
+        make_from_text(g, cache, bs[0], say);
         return;
     }
     plat::File f = plat::open(card(pdf).c_str());
     if (!f) return;
     plat::FileSource src(f);
-    std::unique_ptr<pdf::Doc> doc(new pdf::Doc);
-    const bool readable = pdf::open(src, *doc);
-    const journal::Table* t = readable ? journal::find_table(src.size(), doc->id) : nullptr;
-    if (!t) {
-        f.close();
-        if (readable) make_from_text(g, cache, pdf, say);
-        else plat::log("[journal] %s: games/%s can't be read as a PDF\n", title, pdf.c_str());
-        return;
-    }
     // A scanned edition the engine's tables know: the entries cut from its
     // pages; maps from the Companion's sharper pictures when the player
     // has it in games/GBC
@@ -509,7 +805,7 @@ void prepare(const library::GameDir& g, const std::string& cache, Say say)
     Jpegs pics;
     pics.dir = gbc_dir;
     const uint32_t t0 = plat::now_ms();
-    const bool ok = out.f && journal::make(src, *t, out, progress, &pr, maps ? &pics : nullptr);
+    const bool ok = out.f && journal::make(src, *t, out, progress, &pr, maps ? &pics : nullptr, moved ? at : nullptr);
     pics.close();
     if (out.f) out.f.close();
     f.close();

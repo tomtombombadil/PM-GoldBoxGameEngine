@@ -194,6 +194,14 @@ and maintains it; it is the primary output of the Claude Project
   Launcher folder is there, else the game's own logo from its folder's
   `goggame-*.ico` / `.dll` as the CYD. If a picture of our own is ever
   needed: mock it up for Tom first.
+- **The best PDF, and books recognised by their contents** (Tom, 2026-12-05 12:47 - 12:54: "we need to be smart
+  about selecting the best PDF when there are more than one present. We also need to get smarter about reading /
+  processing PDFs that are not recognized immediately"; his OK for the engine's part): (1) the journal / cluebook
+  chosen from EVERY PDF of the game's folders by what is in it - a known edition first, then a whole book over its
+  parts ("Half", "Part 1", "1 of 2"), then the most pages, an unreadable one last; parts with no whole book read as
+  one; the scan log names each PDF weighed and why one won; (2) a known book recognised by its contents (pages
+  added, missing, re-saved) - only when it checks out, never guessed (the engine); (3) an unknown one: each attempt
+  and its reason in the scan log; (4) no maps: the star opens the player's own cluebook.
 - **The Gold Box Companion's music packs** (Tom, 2026-12-04; v0.46.0 - here and on Android, never the CYDs): Audio's
   Music is None / AdLib / GBC Music, with Sound Effects Volume and Music Volume apart (Tom). `src/musicpack.*` -
   compiled inside audio_sdl.cpp (`musicpack.inc`) so the app's build list needs no new file; the scan reads the
@@ -204,7 +212,7 @@ and maintains it; it is the primary output of the Claude Project
   Pause / Play, Next Track, Previous Track - titles tidied, the time and length shown ("so long as it doesn't impact
   the performance of the game": an MP3's length counted off the game's thread); the handhelds get **both** a page
   (Audio - Now Playing...) and a combo (Select + L1 / R1 / R2); the app a music button and panel. Audio - Check for
-  GBC Music (v0.56.0) reads the pack again without a Rescan. **A start never looks for the pack** (Tom, 2026-12-06: "I want the app to
+  GBC Music (v0.56.0) reads the pack again without a Rescan. **A start never looks for the pack** (Tom, 2026-12-05: "I want the app to
   start quickly ... The user can rescan the device if they change things, or run the Look for GBC Music menu item" -
   0.57.1's every-start look taken out in 0.57.2): a scan that finds games anew, Rescan and Check look. The Steam GBC with its music is in the Project
   (`GBC_Steam_wMusic.zip`, three tracks left out for size) - test the pack code against it.

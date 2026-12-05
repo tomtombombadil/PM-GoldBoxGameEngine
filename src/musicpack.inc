@@ -559,7 +559,7 @@ void start(const std::string& folder)
 
 bool scan(bool all, Say say, void* ctx)
 {
-    // (a start keeps the list it made before - nothing looked at, so a start stays quick (Tom, 2026-12-06); a scan
+    // (a start keeps the list it made before - nothing looked at, so a start stays quick (Tom, 2026-12-05); a scan
     // that finds games anew, Rescan, and Audio - Check for GBC Music look again)
     if (!all && plat::exists(kIndex)) {
         index_read = false;

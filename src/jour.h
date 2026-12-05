@@ -65,8 +65,21 @@ std::string app_entry(int font);
 // the game's folder, its data folder and their folders a level down (Steam's Documentation)
 struct Document {
     std::string label, path;
+    std::string rel;        // (its path under games/ - the card's)
 };
 std::vector<Document> documents(const library::GameDir& g);
+
+// The journal ('J') or the cluebook ('C') among every PDF of the game's folders (Tom, 2026-12-05: "be smart about
+// selecting the best PDF when there are more than one present"): a known edition first (the journal by its size and
+// /ID, the cluebook by its page count), then one named so ("journal", "clue" / "hint"), a whole book over its parts,
+// the most pages, the biggest; a book found only in parts ("Part 1" / "Part 2", "First Half", "1 of 2") is its parts
+// in order, read as one. Each candidate, best first (empty: none); the weighing goes to the log ("[pdf] ...").
+struct Book {
+    std::vector<std::string> rel, path;     // its file, or its parts in order (card / host paths)
+    std::vector<int>         pages;         // each file's pages (-1: not read as a PDF)
+    std::string              what;          // for the log
+};
+std::vector<Book> books(const library::GameDir& g, char kind, bool log = true);
 // The scan's note of the game's PDFs (name, bytes, pages, /ID): _CYD/<folder>/PDFS.TXT
 void pdf_notes(const library::GameDir& g, const std::string& cache);
 

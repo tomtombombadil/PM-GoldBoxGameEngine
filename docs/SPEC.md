@@ -511,6 +511,14 @@ on screen the overlay is 320 again.
     the end, X as above, B close. Start - Journal: the entries met so
     far (`play::journal_seen`).
   - An entry that can't be shown is named in a message instead, with why.
+  - **Which PDF** (Tom, 2026-12-05; v0.58.0, `jour::books`): every PDF of the game's folders weighed - the journal: a
+    known edition (its size and /ID) first, then one named "journal"; the cluebook: named "clue" / "hint" first, then a
+    known edition's page count (never a PDF named for another book - journal, manual, rules ...); then a whole book
+    over its parts, the most pages, the biggest. A book only in parts ("Part 1", "First Half", "1 of 2") is read as
+    one: the journal's text a part at a time, put together (`read_book`); the cluebook by the engine's
+    `cluebook::make(parts, n, ...)`. A GOG scan not known by its size and /ID: `journal::recognise` (its pictures).
+    A cluebook not known: the next candidate. The log: "[pdf] <folder>: the journal - <file> (<pages>, ...), chosen /
+    passed over / a part", the engine's "[cluebook] ..." notes, "[journal] ... is a copy of ...".
   - **The Android app** (v0.19.0): none of the above is drawn there - the app shows the entry in its own viewer
     (section 4, "The Android app's journal"); its close is the journal's B.
 

@@ -257,7 +257,7 @@ def main():
             w.setnchannels(1); w.setsampwidth(2); w.setframerate(22050)
             w.writeframes(b"".join(struct.pack("<h", (i * 40) % 8000) for i in range(22050)))
         (gbc / "GBC" / "Music" / "01. Pool of Radiance.txt").write_text("<area_000_folder>\nTown\\\n</area_000_folder>\n")
-        # (a pack copied in after a scan that found none: a plain start doesn't look - Tom, 2026-12-06: "I want the
+        # (a pack copied in after a scan that found none: a plain start doesn't look - Tom, 2026-12-05: "I want the
         # app to start quickly" - Check for GBC Music finds it)
         run(exe, gbc, conf, "wait:100,start,menu:Audio,a,menu:Music:,right,right,quit")
         assert "music=0" in (conf / "settings.cfg").read_text(), "a plain start looked for the pack"
