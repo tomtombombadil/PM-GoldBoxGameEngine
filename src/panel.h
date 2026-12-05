@@ -52,4 +52,15 @@ void clue(const std::string& cache, bool on, bool dark, games::Game game);
 // The map shown has a key (main.cpp says, each frame) - for the Android app's legend button
 void has_key(bool on);
 
+// The battle map (Tom, 2026-12-05): hit points in the boxes, zoom levels, the view following the action
+// zoom: 0 most of the field (no numbers), 1 numbers, 2 close
+int battle_zoom();
+void battle_zoom(int z);
+// The player moves the view by dx, dy of the picture's pixels (the app's drag): it stays there from then on
+void battle_pan(float dx, float dy);
+// Following the action again (the app's Follow the Action; a new fight)
+void battle_follow();
+bool battle_following();
+void battle_new();
+
 } // namespace panel

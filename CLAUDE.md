@@ -205,6 +205,23 @@ and maintains it; it is the primary output of the Claude Project
   one; the scan log names each PDF weighed and why one won; (2) a known book recognised by its contents (pages
   added, missing, re-saved) - only when it checks out, never guessed (the engine); (3) an unknown one: each attempt
   and its reason in the scan log; (4) no maps: the star opens the player's own cluebook.
+- **The battle map with hit points** (Tom, 2026-12-05 15:52 - 16:07; as the Gold Box Companion's): the Map / Party
+  battle view shows every fighter's **hit points in its box**, each box **its real footprint** (1 x 1, 1 x 2 tall -
+  a troll -, 2 x 1, 2 x 2: the engine's `combat::squares` sizes 1 - 4; `play::PanelDot` had cut them to 1 / 2), the
+  walls and obstacles as now. **No switch** (the original's Aim showed any target's name, AC and hit points).
+  **Nothing the party can't see is drawn** (invisible, hidden, otherwise undetectable foes). Colours: **red foes,
+  green the party, blue allies** (the party's side, not in the party - charmed, summoned); **a box's fill drains
+  as its hit points go** (0: the outline alone) - never another colour for health; **status marks** on the box.
+  **Zoom levels**: one showing most of the field (no numbers), then levels where the numbers read. **Android: pinch
+  to zoom, drag to pan, double-tap steps the zoom; a tap on a fighter: a card with what the game's Aim tells**
+  (name, hit points, AC, the readied weapon, condition); a room too small to pinch in (a phone): zoom buttons.
+  **The view follows the action until the player pans or zooms - then it stays where they put it.** Controllers /
+  handhelds: a Select combo for zoom (Tom suggested Select + R2 / L2 - Select + R2 is already GBC music's pause:
+  to settle). The maximised map mode applies in a fight. Mock-up first, then build (engine: footprints, hidden foes,
+  the card's facts; PM: the handhelds' view and combo; app: touch, card). Mock-up:
+  https://claude.ai/artifact/UyH1Hc7uz9v1yiWBkM4bAM (to Tom 2026-12-05 16:1x). **16:21 Tom: the zoom buttons in the
+  strip with the menu button; Select + Up / Down; the marks (Z H S F C P B) as drawn - "build it".** Built: PM 0.60.0
+  (`draw_battle_z` in panel.cpp), engine 0.266.0, app 0.48.0. A pan stops the following; a zoom doesn't.
 - **The Gold Box Companion's music packs** (Tom, 2026-12-04; v0.46.0 - here and on Android, never the CYDs): Audio's
   Music is None / AdLib / GBC Music, with Sound Effects Volume and Music Volume apart (Tom). `src/musicpack.*` -
   compiled inside audio_sdl.cpp (`musicpack.inc`) so the app's build list needs no new file; the scan reads the

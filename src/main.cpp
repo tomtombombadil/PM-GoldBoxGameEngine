@@ -5088,9 +5088,13 @@ constexpr int kOpChooserPlay = 10, kOpLookAgain = 11, kOpChooserSelect = 12, kOp
               // (two screens: the open journal / PDF moved to the screen without the game - the game goes on)
               kOpJournalAway = 25,
               // (the GBC music panel - Tom, 2026-12-05: pause / play, next, previous, the volume (value), mute)
-              kOpMusPause = 26, kOpMusNext = 27, kOpMusPrev = 28, kOpMusVol = 29, kOpMusMute = 30;
+              kOpMusPause = 26, kOpMusNext = 27, kOpMusPrev = 28, kOpMusVol = 29, kOpMusMute = 30,
+              // (the battle map - Tom, 2026-12-05: the zoom (index -1 / +1 a step, 0 round the three, 100 + z set),
+              // the view dragged (index, value: 100ths of the picture's pixels), Follow the Action)
+              kOpBattleZoom = 31, kOpBattlePan = 32, kOpBattleFollow = 33;
 void menu_pick(int i, int k);
 void press(int b);
+void battle_zoom_to(int z);
 
 #ifdef __ANDROID__
 // Report a Problem: what the app's dialog fills in for the player - the game (the one open, else `game`, the
@@ -5208,6 +5212,19 @@ void android_op(int op, int index, int value)
             jlist_open = false;
             menu_open = false;
         }
+        return;
+    }
+    if (op == kOpBattleZoom) {
+        const int z = panel::battle_zoom();
+        battle_zoom_to(index >= 100 ? index - 100 : index == 0 ? (z + 1) % 3 : z + index);
+        return;
+    }
+    if (op == kOpBattlePan) {
+        panel::battle_pan(index / 100.0f, value / 100.0f);
+        return;
+    }
+    if (op == kOpBattleFollow) {
+        panel::battle_follow();
         return;
     }
     if (op >= kOpMusPause && op <= kOpMusMute) {
@@ -5969,6 +5986,17 @@ int mapped(int b)
     return b;
 }
 
+// The battle map's zoom (kept in settings.cfg)
+void battle_zoom_to(int z)
+{
+    z = z < 0 ? 0 : z > 2 ? 2 : z;
+    panel::battle_zoom(z);
+    if (cfg.battle_zoom != z) {
+        cfg.battle_zoom = static_cast<uint8_t>(z);
+        settings_save(conf_dir, cfg);
+    }
+}
+
 void button(int b, bool down)
 {
     b = mapped(b);
@@ -5985,6 +6013,12 @@ void button(int b, bool down)
             ptr_on = ptr_mode;
             ptr_seen = SDL_GetTicks();
         }
+        return;
+    }
+    // (Select + Up / Down in a fight: the battle map's zoom in / out - Tom, 2026-12-05)
+    if (down && select_held && playing && play::fighting() && (b == BUp || b == BDown)) {
+        select_alone = false;
+        battle_zoom_to(panel::battle_zoom() + (b == BUp ? 1 : -1));
         return;
     }
     // (Select + L1 / R1 / R2 in a game with GBC Music: the previous / next track, pause / play - Tom, 2026-12-05)
@@ -7002,6 +7036,7 @@ int main(int argc, char** argv)
     plat::log("[port] Gold Box Game Engine for PortMaster %s; games in %s\n", PM_VERSION, pm::games_root().c_str());
 #endif
     settings_load(conf_dir, cfg);
+    panel::battle_zoom(cfg.battle_zoom);
 #ifdef __ANDROID__
     if (!cfg.fit_set) {
         // (Tom, 2026-11-23: the Companion beside the game "by default, but changeable in the display settings" -

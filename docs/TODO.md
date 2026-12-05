@@ -9,6 +9,8 @@ a finished one moves to Done.
       games, Rescan Game Files (the scan says "Found the Gold Box Companion's music"), then Audio - Music: GBC Music.
       Listen: a Town / Dungeon track by area, Combat in a fight, a fanfare after a win, sound effects over the music
       without cutting it; Sound Effects Volume and Music Volume each on its own.
+- [ ] v0.60.0 **The battle map** on a handheld: in a fight, Y to the battle map (or beside the game), Select + Up / Down
+      - the three zooms; the hit points in the boxes; the marks (Z asleep, H held ...).
 - [ ] v0.57.0 **GBC Music's controls** on a handheld: in a game with GBC Music, Select + R1 (next track), Select + L1
       (the track before), Select + R2 (pause, again to play - a fight while paused stays silent); Start › Audio › Now
       Playing... (the track's name and time, the same three lines, Music Volume); Audio › Check for GBC Music after
@@ -74,6 +76,9 @@ a finished one moves to Done.
       before; altered copies (pages added / taken out, saved again, GOG Secret's parts) the same maps pixel for pixel;
       every book as every other game's: none taken; scans of a GOG Secret and a Steam Treasures folder holding several
       PDFs each (parts, copies, a wrong book named as the cluebook) - the right one chosen each time.
+- [x] v0.60.0 (engine 0.266.0; Tom, 2026-12-05): **the battle map with hit points** - footprints, allies, marks, three
+      zooms, Select + Up / Down, the app's touches. Checked here: Death Knights' demo fight beside the game (1280 x 720)
+      and under it (720 x 720), the figures read at the middle zoom. Not yet seen: a 1 x 2 troll, an ally, a mark.
 - [ ] **Steam Treasures' Quick Reference Card** (640,638 bytes): PDFS.TXT says "-1 pages /ID -" - the engine's
       `pdf::open_large` can't open it (qpdf: 4 pages, no errors, an /ID in the trailer; its xref has many free
       entries at offset 0). Only the note is hurt (the app's viewer is Android's own); the engine's reader to look at.
