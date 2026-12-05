@@ -144,6 +144,18 @@ direction keys (`play::fight_dir`, `fight_select`), typed keys
   (0.200.7 / .8; Tom, 2026-11-14); the party's names white (the chosen
   one) / cyan.
   Other fits (Square Pixels, Stretch) and 4:3 panels: the slide-out.
+  **The battle map** (v0.60.0, engine 0.266.0; Tom, 2026-12-05 - as the Gold Box Companion's): every fighter a box
+  of its real footprint (`PanelDot::w / h`) - red foes, green the party, blue allies -, its hit points in it in a
+  3 x 5 figure (`tiny_text`), its fill draining with them, one mark for its state (`mark_of`: Z H S F C P B); foes
+  none of the party sees left out (the engine). **Zoom** (`panel::battle_zoom`, settings.cfg `battle_zoom`): 0 the
+  field fitted, colours only (the blinking and the game screen's window as before), 1 squares 16 x 13 (square
+  pixels 16), 2 24 x 20 (22) - the figures then larger. **The view** follows the one acting, or the one / the square
+  aimed at, kept on the field; the app's drag moves it and it stays there (`battle_pan`) until Follow the Action
+  (`battle_follow`) or the next fight. Buttons: **Select + Up / Down** in a fight zoom in / out. Under the field: whose
+  turn, what is aimed at (the legend words gone). The Android app: channel 10 - "battle\t<zoom>\t<follow>\t<pannable>"
+  then a line a box "f\t<i>\t<x>\t<y>\t<w>\t<h>\t<side>\t<name>\t<hp>\t<max>\t<AC>\t<weapon>\t<condition>" (the
+  picture's pixels; the engine's `panel_card`); ops 31 zoom (-1 / +1, 0 round the three, 100 + z), 32 the drag
+  (index, value: 100ths of the picture's pixels), 33 Follow the Action.
 - "Press a key" text goes on with A only - not the D-pad (a held Forward
   would skip the story).
 - **D-Pad Walks** (menu switch, on): off = the D-Pad always moves the

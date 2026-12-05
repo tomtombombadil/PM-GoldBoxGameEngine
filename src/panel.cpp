@@ -5,6 +5,7 @@
 #include "cluemaps.h"
 #include "engine/cluebook.h"
 
+#include "engine/combat.h"
 #include "engine/geo.h"
 #include "game/companion.h"
 #include "game/play.h"
@@ -415,13 +416,323 @@ void draw_map(int zx, int zy, int zw, int zh, bool square)
     }
 }
 
+
+// ---- The battle map (Tom, 2026-12-05, as the Gold Box Companion's: every fighter's hit points in its box, its real
+// footprint, the walls; zoom levels; the view following the action until the player pans it)
+constexpr uint32_t kBParty = 0xFF2FA65Au, kBAlly = 0xFF3B7BE0u, kBFoe = 0xFFD2362Fu, kBBody = 0xFF6E7385u;
+constexpr uint32_t kBInside = 0xFF11131Cu, kBTurn = 0xFFE8B840u, kBAim = 0xFFF0E6C8u, kBMark = 0xFFF0E6C8u,
+                   kBMarkInk = 0xFF0B1024u, kBWindow = 0xFF5AAAFFu, kBGrid = 0xFF1A1A22u;
+uint32_t ground(int s) { return s == 3 ? 0xFF969696u : s == 2 ? 0xFF4E4E54u : s == 1 ? 0xFF22222Cu : 0xFF000000u; }
+
+int   bzoom = 1;                // 0 most of the field (no numbers), 1 numbers, 2 close
+bool  bfollow = true;           // the view follows the action (until the player pans it)
+float bcx = -1, bcy = -1;       // the view's centre, in squares
+struct BGeo {
+    int   zx = 0, zy = 0, zw = 0, zh = 0, cw = 1, ch = 1;
+    float x0 = 0, y0 = 0;       // the square at zx, zy
+    bool  ok = false;
+} bgeo;
+std::string btext;              // the app's: what the picture's boxes are (shell::ChBattle)
+
+// 3 x 5 digits and the marks' letters
+const uint8_t* tiny(char c)
+{
+    static const uint8_t k[][5] = {
+        {7, 5, 5, 5, 7}, {2, 6, 2, 2, 7}, {7, 1, 7, 4, 7}, {7, 1, 3, 1, 7}, {5, 5, 7, 1, 1},
+        {7, 4, 7, 1, 7}, {7, 4, 7, 5, 7}, {7, 1, 1, 2, 2}, {7, 5, 7, 5, 7}, {7, 5, 7, 1, 7},
+        {7, 1, 2, 4, 7}, /*Z*/ {5, 5, 7, 5, 5}, /*H*/ {3, 4, 2, 1, 6}, /*S*/ {7, 4, 6, 4, 4}, /*F*/
+        {3, 4, 4, 4, 3}, /*C*/ {6, 5, 6, 4, 4}, /*P*/ {6, 5, 6, 5, 6}, /*B*/ {0, 0, 7, 0, 0}, /*-*/
+    };
+    if (c >= '0' && c <= '9') return k[c - '0'];
+    const char* l = "ZHSFCPB-";
+    for (int i = 0; l[i]; ++i)
+        if (l[i] == c) return k[10 + i];
+    return k[17];
+}
+void tiny_text(int x, int y, const char* t, int sc, uint32_t col, bool outline)
+{
+    auto draw = [&](int ox, int oy, uint32_t cc) {
+        int cx = x + ox;
+        for (const char* q = t; *q; ++q, cx += 4 * sc) {
+            const uint8_t* g = tiny(*q);
+            for (int j = 0; j < 5; ++j)
+                for (int i = 0; i < 3; ++i)
+                    if (g[j] & (4 >> i)) put(cx + i * sc, y + oy + j * sc, sc, sc, cc);
+        }
+    };
+    if (outline)
+        for (int oy = -1; oy <= 1; ++oy)
+            for (int ox = -1; ox <= 1; ++ox)
+                if (ox || oy) draw(ox, oy, 0xFF000000u);
+    draw(0, 0, col);
+}
+int tiny_w(const char* t, int sc) { return static_cast<int>(strlen(t)) * 4 * sc - sc; }
+
+// The one mark a box shows (the most telling)
+char mark_of(uint16_t fx)
+{
+    if (fx & play::kPxAsleep) return 'Z';
+    if (fx & (play::kPxHeld | play::kPxParalysed)) return 'H';
+    if (fx & play::kPxStunned) return 'S';
+    if (fx & (play::kPxFleeing | play::kPxAfraid)) return 'F';
+    if (fx & play::kPxCharmed) return 'C';
+    if (fx & (play::kPxPoisoned | play::kPxDiseased)) return 'P';
+    if (fx & (play::kPxBlessed | play::kPxProtected)) return 'B';
+    return 0;
+}
+
+// The game's words for what is on a fighter (the app's card)
+std::string fx_words(uint16_t fx)
+{
+    static const struct { uint16_t b; const char* w; } k[] = {
+        {play::kPxAsleep, "Asleep"}, {play::kPxParalysed, "Paralyzed"}, {play::kPxHeld, "Held"},
+        {play::kPxStunned, "Stunned"}, {play::kPxFleeing, "Fleeing"}, {play::kPxAfraid, "Afraid"},
+        {play::kPxCharmed, "Charmed"}, {play::kPxPoisoned, "Poisoned"}, {play::kPxDiseased, "Diseased"},
+        {play::kPxBlind, "Blind"}, {play::kPxCursed, "Cursed"}, {play::kPxSlowed, "Slowed"},
+        {play::kPxBlessed, "Blessed"}, {play::kPxHasted, "Hasted"}, {play::kPxInvisible, "Invisible"},
+        {play::kPxProtected, "Protected"}};
+    std::string out;
+    for (const auto& e : k)
+        if (fx & e.b) {
+            if (!out.empty()) out += ", ";
+            out += e.w;
+        }
+    return out;
+}
+
+// The battlefield in the zone zx, zy, zw x zh at the zoom in hand. square: the pixels are square (under the game),
+// else 1.2 tall (a square 6 across for 5 down). Under the field: whose turn, what is aimed at.
+void draw_battle_z(int zx, int zy, int zw, int zh, bool square, bool blink_on, bool app)
+{
+    put(zx, zy, zw, zh, video::kBlack);
+    bgeo.ok = false;
+    btext.clear();
+    play::PanelField f;
+    if (!play::panel_field(f)) return;
+    // The part of the field the fight uses (its ground and fighters)
+    int bx0 = combat::kW, by0 = combat::kH, bx1 = -1, by1 = -1;
+    for (int i = 0; i < f.n; ++i) {
+        play::PanelDot d;
+        if (!play::panel_dot(i, d)) continue;
+        bx0 = d.x < bx0 ? d.x : bx0;
+        by0 = d.y < by0 ? d.y : by0;
+        bx1 = d.x + d.w - 1 > bx1 ? d.x + d.w - 1 : bx1;
+        by1 = d.y + d.h - 1 > by1 ? d.y + d.h - 1 : by1;
+    }
+    for (int y = 0; y < combat::kH; ++y)
+        for (int x = 0; x < combat::kW; ++x)
+            if (play::panel_square(x, y)) {
+                bx0 = x < bx0 ? x : bx0;
+                by0 = y < by0 ? y : by0;
+                bx1 = x > bx1 ? x : bx1;
+                by1 = y > by1 ? y : by1;
+            }
+    if (bx1 < 0) bx0 = by0 = 0, bx1 = combat::kW - 1, by1 = combat::kH - 1;
+    const int bw = bx1 - bx0 + 1, bh = by1 - by0 + 1;
+    const int foot = 2 * 10 + 2;
+    const int fh = zh - foot > 20 ? zh - foot : zh;
+    const float asp = square ? 1.0f : 1.2f;
+    int ch, cw;
+    if (bzoom == 0) {
+        const float a = static_cast<float>(fh) / bh, b = zw / (bw * asp);
+        ch = static_cast<int>(a < b ? a : b);
+        if (ch > 10) ch = 10;
+        if (ch < 1) ch = 1;
+    } else {
+        ch = bzoom == 1 ? (square ? 16 : 13) : (square ? 22 : 20);
+    }
+    cw = static_cast<int>(ch * asp + 0.5f);
+    if (cw < 1) cw = 1;
+    const float vw = static_cast<float>(zw) / cw, vh = static_cast<float>(fh) / ch;
+    // Where the view stands: the whole field's middle (the overview), the one acting or aimed at (following), or
+    // where the player put it - kept on the field
+    if (bzoom == 0 || bcx < 0) {
+        bcx = bx0 + bw / 2.0f;
+        bcy = by0 + bh / 2.0f;
+    }
+    if (bzoom > 0 && bfollow) {
+        if (f.tx >= 0) {
+            bcx = f.tx + f.tw / 2.0f;
+            bcy = f.ty + f.th / 2.0f;
+        } else {
+            for (int i = 0; i < f.n; ++i) {
+                play::PanelDot d;
+                if (play::panel_dot(i, d) && d.current) {
+                    bcx = d.x + d.w / 2.0f;
+                    bcy = d.y + d.h / 2.0f;
+                }
+            }
+        }
+    }
+    auto keep = [](float& c, float v, int lo, int n) {
+        if (v >= n) c = lo + n / 2.0f;
+        else if (c < lo + v / 2) c = lo + v / 2;
+        else if (c > lo + n - v / 2) c = lo + n - v / 2;
+    };
+    keep(bcx, vw, bx0, bw);
+    keep(bcy, vh, by0, bh);
+    bgeo.zx = zx;
+    bgeo.zy = zy;
+    bgeo.zw = zw;
+    bgeo.zh = fh;
+    bgeo.cw = cw;
+    bgeo.ch = ch;
+    bgeo.x0 = bcx - vw / 2;
+    bgeo.y0 = bcy - vh / 2;
+    bgeo.ok = true;
+    // (when the field is smaller than the zone it stands in the middle, and at the zone's foot in the overview)
+    const int sx0 = zx - static_cast<int>(bgeo.x0 * cw + (bgeo.x0 < 0 ? -0.5f : 0.5f));
+    const int sy0 = zy - static_cast<int>(bgeo.y0 * ch + (bgeo.y0 < 0 ? -0.5f : 0.5f));
+    auto SX = [&](int x) { return sx0 + x * cw; };
+    auto SY = [&](int y) { return sy0 + y * ch; };
+    const int save_pw = pw, save_ph = ph;
+    (void)save_pw;
+    (void)save_ph;
+    // A clip to the field's zone: put() clips to the buffer only
+    auto box = [&](int x, int y, int w, int h, uint32_t c) {
+        int x1 = x + w, y1 = y + h;
+        if (x < zx) x = zx;
+        if (y < zy) y = zy;
+        if (x1 > zx + zw) x1 = zx + zw;
+        if (y1 > zy + fh) y1 = zy + fh;
+        if (x1 > x && y1 > y) put(x, y, x1 - x, y1 - y, c);
+    };
+    const int gx0 = static_cast<int>(bgeo.x0) - 1, gy0 = static_cast<int>(bgeo.y0) - 1;
+    const bool grid = bzoom > 0 && cw >= 8;
+    for (int y = gy0; y <= gy0 + static_cast<int>(vh) + 2; ++y)
+        for (int x = gx0; x <= gx0 + static_cast<int>(vw) + 2; ++x) {
+            if (x < bx0 || y < by0 || x > bx1 || y > by1) continue;
+            const int s = play::panel_square(x, y);
+            if (!s) continue;
+            if (grid) {
+                box(SX(x), SY(y), cw, ch, kBGrid);
+                box(SX(x) + 1, SY(y) + 1, cw - 1, ch - 1, ground(s));
+            } else {
+                box(SX(x), SY(y), cw, ch, ground(s));
+            }
+        }
+    // The fighters: bodies first, then the rest
+    const bool numbers = bzoom > 0;
+    char line[64];
+    for (int pass = 0; pass < 2; ++pass)
+        for (int i = 0; i < f.n; ++i) {
+            play::PanelDot d;
+            if (!play::panel_dot(i, d) || d.down != (pass == 0)) continue;
+            const int x = SX(d.x), y = SY(d.y), w = d.w * cw, h = d.h * ch;
+            if (d.down) {
+                if (!d.dead && !numbers && !blink_on) continue;
+                box(x + cw / 4, y + ch / 4, w - cw / 2 > 1 ? w - cw / 2 : 1, h - ch / 2 > 1 ? h - ch / 2 : 1, kBBody);
+                continue;
+            }
+            if (!numbers && (d.fx & play::kPxBlink) && !blink_on) continue;
+            const uint32_t col = d.enemy ? kBFoe : d.ally ? kBAlly : kBParty;
+            const int in = cw >= 5 ? 1 : 0;
+            const int bx = x + in, by = y + in, bwid = w - 2 * in, bhei = h - 2 * in;
+            if (!numbers) {
+                box(bx, by, bwid, bhei, col);
+            } else {
+                // (the box: its colour round, the fill draining as its hit points go - Tom, 2026-12-05)
+                box(bx, by, bwid, bhei, col);
+                box(bx + 1, by + 1, bwid - 2, bhei - 2, kBInside);
+                const int hp = d.hp < 0 ? 0 : d.hp, mx = d.hp_max > 0 ? d.hp_max : 1;
+                const int fill = (bhei - 2) * (hp > mx ? mx : hp) / mx;
+                if (fill > 0) box(bx + 1, by + bhei - 1 - fill, bwid - 2, fill, col);
+                snprintf(line, sizeof line, "%d", d.hp < 0 ? 0 : d.hp);
+                int sc = bzoom == 2 ? 2 : 1;      // (one size of figure at a zoom - the close one larger)
+                while (sc > 1 && (tiny_w(line, sc) > bwid - 4 || 5 * sc > bhei - 4)) --sc;
+                if (tiny_w(line, sc) <= bwid - 2 && 5 * sc <= bhei - 2)
+                    tiny_text(bx + (bwid - tiny_w(line, sc) + 1) / 2, by + (bhei - 5 * sc + 1) / 2, line, sc, 0xFFFFFFFFu, true);
+                const char m = mark_of(d.fx);
+                if (m && bwid >= 9) {
+                    const char ms[2] = {m, 0};
+                    box(bx + bwid - 5, by, 5, 7, kBMark);
+                    tiny_text(bx + bwid - 4, by + 1, ms, 1, kBMarkInk, false);
+                }
+            }
+            if (app) {
+                // (the app's: each box's place in the picture and what its card says)
+                play::PanelCard c;
+                if (play::panel_card(i, c)) {
+                    std::string cond = c.status;
+                    const std::string w2 = fx_words(c.fx);
+                    if (!w2.empty()) cond += (cond.empty() ? "" : ", ") + w2;
+                    if (cond.empty()) cond = "Okay";
+                    char head[96];
+                    snprintf(head, sizeof head, "\nf\t%d\t%d\t%d\t%d\t%d\t%d\t", i, bx, by, bwid, bhei, c.side);
+                    btext += head;
+                    auto clean = [](const char* t) {
+                        std::string o;
+                        for (; *t; ++t) o += *t == '\t' || *t == '\n' ? ' ' : *t;
+                        while (!o.empty() && o.back() == ' ') o.pop_back();
+                        return o;
+                    };
+                    btext += clean(c.name) + "\t" + std::to_string(c.hp) + "\t" + std::to_string(c.hp_max) + "\t" +
+                             clean(c.ac) + "\t" + clean(c.weapon) + "\t" + clean(cond.c_str());
+                }
+            }
+        }
+    // The overview: the game screen's 7 x 7 window; every zoom: whose turn it is, what is aimed at
+    auto ring = [&](int x, int y, int w, int h, uint32_t c, bool dashed) {
+        const int x0 = SX(x) - 1, y0 = SY(y) - 1, x1 = SX(x + w) + 1, y1 = SY(y + h) + 1;
+        for (int i = x0; i < x1; ++i)
+            if (!dashed || ((i - x0) / 3) % 2 == 0) {
+                box(i, y0, 1, 1, c);
+                box(i, y1 - 1, 1, 1, c);
+            }
+        for (int j = y0; j < y1; ++j)
+            if (!dashed || ((j - y0) / 3) % 2 == 0) {
+                box(x0, j, 1, 1, c);
+                box(x1 - 1, j, 1, 1, c);
+            }
+    };
+    if (!numbers) ring(f.vx, f.vy, 7, 7, kBWindow, false);
+    int ly = zy + fh + 3;
+    for (int i = 0; i < f.n; ++i) {
+        play::PanelDot d;
+        if (!play::panel_dot(i, d) || !d.current) continue;
+        ring(d.x, d.y, d.w, d.h, kBTurn, false);
+        snprintf(line, sizeof line, "%d/%d", d.hp, d.hp_max);
+        const int cols = zw / 8, hl = static_cast<int>(strlen(line));
+        char nm[20];
+        snprintf(nm, sizeof nm, "%.*s", cols - hl - 3 > 0 ? cols - hl - 3 : 0, d.name);
+        letters(zx + 2, ly, ">", kBTurn);
+        letters(zx + 2 + 2 * 8, ly, nm, d.enemy ? kBFoe : d.ally ? kBAlly : kBParty);
+        letters(zx + 2 + (cols - hl) * 8 - 4, ly, line, 0xFFFFFFFFu);
+        ly += 10;
+    }
+    if (f.tx >= 0) {
+        ring(f.tx, f.ty, f.tw, f.th, kBAim, true);
+        int t = -1;
+        play::PanelDot d;
+        for (int i = 0; i < f.n && t < 0; ++i)
+            if (play::panel_dot(i, d) && !d.down && d.x == f.tx && d.y == f.ty) t = i;
+        letters(zx + 2, ly, "Aim", kBAim);
+        const int cols = zw / 8;
+        if (t >= 0) {
+            snprintf(line, sizeof line, "%d/%d", d.hp, d.hp_max);
+            const int hl = static_cast<int>(strlen(line));
+            char nm[20];
+            snprintf(nm, sizeof nm, "%.*s", cols - hl - 5 > 0 ? cols - hl - 5 : 0, d.name);
+            letters(zx + 2 + 4 * 8, ly, nm, d.enemy ? kBFoe : d.ally ? kBAlly : kBParty);
+            letters(zx + 2 + (cols - hl) * 8 - 4, ly, line, 0xFFFFFFFFu);
+        } else {
+            letters(zx + 2 + 4 * 8, ly, "an empty square", 0xFF8A8F9Cu);
+        }
+    }
+    if (app) {
+        char head[64];
+        snprintf(head, sizeof head, "battle\t%d\t%d\t%d", bzoom, bfollow ? 1 : 0, bzoom > 0 ? 1 : 0);
+        btext = head + btext;
+    }
+}
+
 void redraw(View v, bool blink_on, bool edge)
 {
     Paint p;
     const companion::Area a{0, 0, kVW, kH};
     if (v == View::Map) draw_map(0, 0, kW, kH, false);
     else if (v == View::Party) companion::draw_party(p, a, true, true);
-    else companion::draw_battle(p, a, blink_on, false, true);
+    else draw_battle_z(edge ? 1 : 0, 0, edge ? kW - 1 : kW, kH, false, blink_on, !edge);
     if (edge) put(0, 0, 1, kH, video::kGold);
 }
 
@@ -457,7 +768,9 @@ uint32_t signature(View v, bool blink_on)
         // icons' was asked, so a member trained kept its magenta name until something else redrew the view)
         s ^= play::panel_party_sig(true) * 31u ^ play::panel_party_sig(false);
     } else {
-        s ^= play::panel_field_sig() ^ (companion::battle_blinks() && blink_on ? 0x55u : 0u);
+        s ^= play::panel_field_sig() ^ (bzoom == 0 && companion::battle_blinks() && blink_on ? 0x55u : 0u);
+        s = s * 31 + static_cast<uint32_t>(bzoom) * 7u + (bfollow ? 3u : 0u) +
+            static_cast<uint32_t>(bcx * 64) * 131u + static_cast<uint32_t>(bcy * 64) * 8191u;
     }
     return s | 1;
 }
@@ -493,6 +806,8 @@ void draw_side(uint32_t now_ms)
     snprintf(comp, sizeof comp, "comp\t%d\t%d\t%d\t%d\t%d", top == View::Map ? map_rows : kH, n, pitch,
              top == View::Map ? 0 : 1, top == View::Map && key_on ? 1 : 0);
     shell::text(shell::ChCompanion, comp);
+    // (the battle map's boxes and the cards they open - the app's taps; "" no fight)
+    shell::text(shell::ChBattle, top == View::Battle ? btext : std::string());
     video::set_side(buf[0], buf[1]);
     shell::pictures(buf[0], buf[1], top == View::Map ? map_rows : kH, n ? 1 + n * pitch : 12, changed);
 }
@@ -515,9 +830,7 @@ void draw_below(uint32_t now_ms)
         if (left == View::Map) {
             draw_map(0, 0, kLeftW, ph, true);
         } else {
-            put(0, 0, kLeftW, ph, video::kBlack);
-            Paint p;
-            companion::draw_battle(p, companion::Area{0, 0, kLeftW * 3 / 4, ph}, blink_on, false, true);
+            draw_battle_z(0, 0, kLeftW, ph, true, blink_on, false);
         }
         put(kLeftW + 2, 4, 1, ph - 8, 0xFF3C3A32u);
     }
@@ -539,6 +852,26 @@ void draw_below(uint32_t now_ms)
 bool docked() { return video::side_room() || video::below_room(); }
 
 } // namespace
+
+int battle_zoom() { return bzoom; }
+void battle_zoom(int z)
+{
+    z = z < 0 ? 0 : z > 2 ? 2 : z;
+    if (z == bzoom) return;
+    // (from the overview the view starts where the action is - the player's own place is kept between the zooms)
+    if (bzoom == 0) bfollow = true;
+    bzoom = z;
+}
+void battle_pan(float dx, float dy)
+{
+    if (bzoom == 0 || !bgeo.ok) return;
+    bfollow = false;
+    bcx -= dx / bgeo.cw;
+    bcy -= dy / bgeo.ch;
+}
+void battle_follow() { bfollow = true; }
+bool battle_following() { return bfollow; }
+void battle_new() { bfollow = true; bcx = bcy = -1; }
 
 bool open() { return view != View::None; }
 bool docked_on() { return side_shown; }
@@ -602,6 +935,12 @@ void hide()
 
 void draw(uint32_t now_ms)
 {
+    // (a new fight: the battle map follows the action again)
+    static bool was_fight = false;
+    if (play::fighting() != was_fight) {
+        was_fight = play::fighting();
+        if (was_fight) battle_new();
+    }
     if (docked() && side_wanted && !held) {
         view = View::None;
         shown = 0;

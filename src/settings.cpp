@@ -50,6 +50,7 @@ bool settings_load(const std::string& dir, Settings& s)
         else if (!strcmp(line, "rotation")) s.rotation = static_cast<uint8_t>(v < 0 || v > 2 ? 0 : v);
         else if (!strcmp(line, "touch_pad")) s.touch_pad = static_cast<uint8_t>(v < 0 || v > 2 ? 0 : v);
         else if (!strcmp(line, "music")) s.music = static_cast<uint8_t>(v < 0 || v > 2 ? 1 : v);
+        else if (!strcmp(line, "battle_zoom")) s.battle_zoom = static_cast<uint8_t>(v < 0 ? 0 : v > 2 ? 2 : v);
         else if (!strcmp(line, "music_volume")) {
             s.music_volume = static_cast<uint8_t>(v < 0 ? 0 : v > 100 ? 100 : v);
             music_vol_seen = true;
@@ -106,6 +107,7 @@ bool settings_save(const std::string& dir, const Settings& s)
             s.journal_font);
     fprintf(f, "fit_set=%d\npad_size=%d\npad_alpha=%d\npad_hidden=%d\n", s.fit_set ? 1 : 0, s.pad_size, s.pad_alpha,
             s.pad_hidden ? 1 : 0);
+    fprintf(f, "battle_zoom=%d\n", s.battle_zoom);
     fprintf(f, "music=%d\nmusic_volume=%d\ncomforts_off=%d\nmax_hp=%d\nreply_asked=%d\nab_set=%d\nreply_email=%s\n", s.music, s.music_volume, static_cast<int>(s.comforts_off),
             s.max_hp ? 1 : 0, s.reply_asked ? 1 : 0, s.ab_set ? 1 : 0, s.reply_email.c_str());
     fprintf(f, "menus=2\nrules_off=%d\nfixes_off=%llu\noriginal=%d\nsaved_comforts_off=%d\nsaved_rules_off=%d\n"

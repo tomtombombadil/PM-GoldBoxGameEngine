@@ -3,6 +3,22 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.60.0] - 2026-12-05
+
+Built on the CYD engine 0.266.0 (with it 0.265.1: GOG's Dark Queen journal's picture table). Tom, 2026-12-05: "Can we adapt our combat map like this?" - the Gold Box Companion's
+battle map with every fighter's hit points (mock-up https://claude.ai/artifact/UyH1Hc7uz9v1yiWBkM4bAM, approved).
+
+- **The battle map shows hit points**: each fighter a box in its colour (red foes, green the party, blue allies -
+  charmed, summoned), its hit points in it, the box's fill draining as they go (the outline alone at 0), its real
+  footprint (a troll one across, two down; a giant two by two), a mark for its state (Z asleep, H held, S stunned,
+  F fleeing, C charmed, P poisoned, B blessed); the walls and obstacles as before; gold round the one acting, a dashed
+  cream line round what is aimed at; under the field whose turn it is and what is aimed at.
+- **Three zooms**: most of the field (colours only, the game screen's window marked), then two where the numbers
+  read. **Select + Up / Down** in a fight zooms in / out (the menu open or not); the zoom is kept (settings.cfg
+  `battle_zoom`). The view follows the one acting (or aimed at).
+- **Foes the party can't see aren't shown** (invisible, blinked away - the engine).
+- The Android app's: pinch, drag, double-tap, the zoom buttons, a fighter's card (its ops 31 - 33, channel 10).
+
 ## [0.59.0] - 2026-12-05
 
 Built on the CYD engine 0.265.0 (unchanged since 0.58.0; it carries 0.264.4 - 0.264.6 from this session). Tom,

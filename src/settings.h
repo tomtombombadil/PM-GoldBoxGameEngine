@@ -13,6 +13,7 @@ struct Settings {
     bool    ab_set = false;     // the firmware's default was applied, or the player chose (never applied again)
     uint8_t music = 1;          // Music (Tom, 2026-12-04): 0 None, 1 AdLib (the later games' own songs), 2 GBC Music (the
                                 // Gold Box Companion's music packs - musicpack.h); settings.cfg's music=0 / 1 before then
+    uint8_t battle_zoom = 1;    // the battle map's zoom (Tom, 2026-12-05): 0 most of the field, 1 numbers, 2 close
     uint8_t music_volume = 70;  // percent - Music Volume (the effects' is `volume`: Sound Effects Volume)
     bool    pad_moves = true;
     uint8_t chooser = 0;
