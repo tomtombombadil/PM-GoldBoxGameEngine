@@ -3,6 +3,16 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.60.3] - 2026-12-05
+
+Built on the CYD engine 0.266.2. Tom: "Did you check any other combinations of spells / abilities affecting
+visibility / detection?"
+
+- **Faerie Fire shows an invisible foe** on the battle map (its outline - AD&D's rule; not a foe blinked away).
+- Checked every case in the engine's game test (a foe invisible; a party member with Detect Invisibility - then held,
+  then blinded; Faerie Fire; Blink - with and without the others; Invisibility to Animals, which only animals miss):
+  Curse, PoolRad, Secret, Darkness, Treasures, all right.
+
 ## [0.60.2] - 2026-12-05
 
 Built on the CYD engine 0.266.1. Tom: "Did you check spell effects and visibility? Such as a caster using detect
