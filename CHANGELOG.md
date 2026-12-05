@@ -3,6 +3,14 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.53.0] - 2026-12-04
+
+Built on the CYD engine 0.264.0 (was 0.263.0: more of the Dark Queen's cluebook maps).
+
+- **The Dark Queen of Krynn: more of its cluebook's maps** - Naulidis, the Passageway and Air Bubble, Aldinanachru's
+  Guest Room and Ground levels, the Tower of Flame's Levels 2 and 3, Hawkbluff's Level Three and Dungeon. The stamp
+  "20": the maps made again at the next start. Nothing of the front end's own changed.
+
 ## [0.52.0] - 2026-12-04
 
 Built on the CYD engine 0.263.0 (was 0.262.0: Secret's Mines).
