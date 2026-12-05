@@ -218,7 +218,8 @@ and maintains it; it is the primary output of the Claude Project
   **The view follows the action until the player pans or zooms - then it stays where they put it.** Controllers /
   handhelds: a Select combo for zoom (Tom suggested Select + R2 / L2 - Select + R2 is already GBC music's pause:
   to settle). The maximised map mode applies in a fight. Mock-up first, then build (engine: footprints, hidden foes,
-  the card's facts; PM: the handhelds' view and combo; app: touch, card).
+  the card's facts; PM: the handhelds' view and combo; app: touch, card). Mock-up:
+  https://claude.ai/artifact/UyH1Hc7uz9v1yiWBkM4bAM (to Tom 2026-12-05 16:1x).
 - **The Gold Box Companion's music packs** (Tom, 2026-12-04; v0.46.0 - here and on Android, never the CYDs): Audio's
   Music is None / AdLib / GBC Music, with Sound Effects Volume and Music Volume apart (Tom). `src/musicpack.*` -
   compiled inside audio_sdl.cpp (`musicpack.inc`) so the app's build list needs no new file; the scan reads the
