@@ -3,6 +3,28 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.54.0] - 2026-12-05
+
+Built on the CYD engine 0.264.3 (was 0.264.1).
+
+- **Two Enhancements the engine had but the port lacked**: Start - Game Play - Enhancements now has **Thrown
+  Strength** (a thrown weapon adds its thrower's Strength bonus to the damage) and **Scroll Bundles** (Join ties a
+  character's scrolls into one Bundle of Scrolls in every game, as Secret does). Both were on all along with no way to
+  turn them off, even under Original Games; now each is its own switch, on by default, and Original Games turns them
+  off with the rest.
+- **Pools of Darkness: nothing beside the opening movie on a wide screen.** The Map / Party panel stood beside the
+  SSI logo and the story that open the game (the intro movie runs before the title screens); it now waits for the
+  party menu as in the other games (engine 0.264.3).
+- **Treasures' first journal map made again** where your copy has the old, hard-to-read one (engine 0.235.0's
+  cleaned-up picture): the next start's scan does it, the other journals are left as they are.
+- Coin Exchange's help names Champions too.
+- From the engine (0.264.2): the Memorize screens set against the originals - a god's special spell (Champions,
+  Death Knights, the Dark Queen) memorized only once; No / Exit on the question as Memorize opens drops the waiting
+  spells, as the originals; the Dark Queen's spell lists drawn as the original's; Death Knights' Memorize window's
+  bar on the right row; item and shop lists' Next stops at the last full page.
+- The task list was gone through (Tom, 2026-12-05): 35 items that no longer needed doing were taken off (52 open,
+  now 19 with two new ones).
+
 ## [0.53.1] - 2026-12-04
 
 Built on the CYD engine 0.264.1 (was 0.264.0: its book count was one too many - the cluebook lookup read past the

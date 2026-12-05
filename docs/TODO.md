@@ -15,38 +15,22 @@ a finished one moves to Done.
 - [ ] v0.44.0 on a handheld: Y - Party, Map, the map's key a page at a time (where the cluebook gives one), then all
       away; Start - Cheats - Stacked AC Bonuses on, a member with magic armour and a ring of protection (View: the
       AC better by the ring's plus).
-- [ ] The Android app (APK-GoldBoxGameEngine) on your phone: the folder screen (default folder, then Choose
-      Folder on one of your own), a game copied in over USB, the scan, then play by touch alone (On-Screen
-      Buttons Auto), then with a Bluetooth controller (the buttons go away; a touch brings them back).
-- [ ] The X55's red rclone line at Quit (ROCKNIX nightly; Tom: not after other ports): (Tom, 2026-11-27, v0.19.x: still there) ROCKNIX's cloud backup
-      after a game (CLAUDE.md has where). To settle why only here: quit this port with Wi-Fi off (no line
-      expected), and another port with Wi-Fi on (the line expected). To be rid of it: ROCKNIX's cloud backup
-      setting off, or rclone set up.
-- [ ] v0.12.9 on a handheld: Start - Cheats - Disable Race Level Limits on, then train Oratisi (the fighter goes
-      past 7) or roll a new elf (the levels no longer follow Strength / Intelligence).
-- [ ] The CYD boards got the same cheat as a Cheats-page key "No Race Limits" (engine 0.211.13) - compiled by CI
-      only, never seen on a board: a look on a CYD when you flash next.
-- [ ] v0.12.8 on a handheld: Darkness - out of Phlan's first map by Traitor's Gate (by the Temple of Tempus)
-      and back; Oratisi (the Steam release's second saved game, loaded afresh) trained at the hall - fighter and
-      magic-user both rise, the experience stays 500,000, the Enhanced Map/Party Display's name turns from magenta to cyan.
-- [ ] v0.9.1 on a handheld: Champions' overland map - Start a game from its
-      own save, choose Move, walk with the D-Pad, B to end. (Checked here by
-      script and under ARM emulation, not on a device.)
-- [ ] The CYD Project's claude/TODO.md needs CYD v0.200.1's two lines (the
-      engine fix was pushed from the port's session, which can't write to
-      that Project).
-- [ ] Send Logs (v0.8.0) on each handheld: does it say "The logs were
-      sent", does the email arrive with the device / firmware / PortMaster
-      lines filled in (not "unknown"), and does the thank-you note reach
-      the address you typed? Whatever reads "unknown" in the log's head on
-      a device: tell Claude which line.
-- [ ] After the v0.3.1 install the `goldbox` folder wasn't visible until
-      the port had been started once. The release zip holds
-      `goldbox/games/` and the installer makes it; say if v0.4's install
-      (or a refresh of the Explorer window) still doesn't show it.
-- [ ] v0.9.5 on the RGB10 MAX3: the title screens centred with nothing
-      beside them, the Enhanced Map/Party Display from the party menu on. (Checked here at
-      1280 x 720 by script in all nine games, not on a device.)
+- [ ] v0.35.0 **The Character Editor** on a handheld: Start - Cheats - Character Editor (Save First), at the
+      exploring menu. Try L1 / R1 (member), L2 / R2 (tab), Left / Right on a stat, A on Experience (type a number,
+      Y done), Add Item (X: Magic / All, Left / Right by letter), Items (Ready), then Back, Save, quit and load - are
+      the changes there? Anything awkward on the buttons? (Checked here by script in Curse at 640 x 480 and 1280 x
+      720 - not on a device.)
+- [ ] v0.11.0 on a handheld: Save Slot Info - Encamp - Save and the
+      party menu's Load: the highlighted slot's date (is the device's clock
+      right?), place and party; on the RGB10 MAX3 the party and (v0.11.1) the save's map in the
+      Enhanced Map/Party Display.
+- [ ] v0.12.12 on a handheld: PoolRad's wilderness (leave Phlan by boat) - walk all four ways, the Enhanced Map/Party Display's map there;
+      Champions' overland - Move, then Left / Right (west / east) and L1 / R1 (the diagonals).
+- [ ] v0.12.1 on the RG40XX V (Knulli): does Quit come back to EmulationStation now? If it hangs again, Send Logs
+      after the next start (the log's last lines say what the launch script did). Also the new menus: anything hard to
+      find or read?
+- [ ] **Your call** (asked once - the v0.38.0 note): the handhelds' Character Editor has no "magic bonus" action (an
+      item's +1 / +2 ...); Android's page has it. Add it to the handhelds' page too, or leave it?
 - [ ] v0.10.0, if you know someone with a 1:1 handheld (RG CubeXX,
       RGB30): the Enhanced Map/Party Display under the game - readable? (Checked here in a
       720 x 720 window: PoolRad's play test with a fight, Curse walking.
@@ -78,58 +62,16 @@ a finished one moves to Done.
       its reviewers treat that - ask on their Discord at submission time
       (Tom's call). Docs to say only "your own original copy"; no
       download links; keep the Buck Rogers name out of the port's title.
-- [ ] Other handhelds / firmwares you can test on, when it matters (a
-      PortMaster submission wants several).
-- [ ] Tom, v0.12.1 on the RG40XX V (Knulli): does Quit come back to EmulationStation now? If it hangs again, Send Logs
-      after the next start (the log's last lines say what the launch script did). Also the new menus: anything hard to
-      find or read?
-- [ ] v0.35.0 **The Character Editor** on a handheld: Start - Cheats - Character Editor (Save First), at the
-      exploring menu. Try L1 / R1 (member), L2 / R2 (tab), Left / Right on a stat, A on Experience (type a number,
-      Y done), Add Item (X: Magic / All, Left / Right by letter), Items (Ready), then Back, Save, quit and load - are
-      the changes there? Anything awkward on the buttons? (Checked here by script in Curse at 640 x 480 and 1280 x
-      720 - not on a device.)
+
 ## Claude
-
-- [x] v0.46.0 **The Gold Box Companion's music packs** (Tom, 2026-12-04: here and on Android, not the CYDs) -
-      Audio: Music None / AdLib / GBC Music, Sound Effects Volume, Music Volume; `src/musicpack.*` (SPEC 6
-      "Music"); the engine's `play::music_now()` (CYD 0.259.0). The app: its pin move only (no new file in its
-      build list) - the APK chat's.
-- [ ] v0.44.2's Android parts (shell.cpp: a menu tap's numbers and the Character Editor's text carried in the event)
-      were compiled here with `__ANDROID__` only, not by the NDK - the APK repo's session builds them when it moves
-      its pin (its own call; not to be raised with Tom).
-
-- [ ] **Developer Mode** (0.41.0): checked on the PC only (Curse Steam: on, Jump to Map, the picker, a save refused,
-      Doors, off). Not yet: a handheld; Export by the relay end to end (the relay's 3 MB, a STATE.TXT unpacked by
-      Import); the Dark Queen (no maps listed yet); a typed note on a handheld's export (the app has its box).
-- [ ] **Maps laid out as the cluebooks lay them out** (Tom, 2026-11-30 09:39): 0.40.0 - Curse's Teshwave ruins (the
-      engine's `cluebook::layout`; the picture and the drawn map). Checked on the PC: the arrow on the book's
-      rubbled room (game 9,10 -> book 5,14), the drawn map in the book's shape. Next (the engine's TODO): the Flying
-      Citadel, the other packed maps; the stairs' rungs (a real-size sample to Tom first); exits.
-- [x] (done 2026-11-26, see v0.14.1's section) **Treasures play-through** (Tom, 2026-11-17; scratch `/tmp/claude-0/tplay`,
-      the finished Gateway party brought over). Started: the party added
-      from Gateway, the opening story, Llorkh's first fixed fight (the old
-      tower's griffons and Lord's Men) won. Two engine faults found before
-      the first step and fixed (engine 0.207.2, v0.11.0): Gateway's items at
-      the transfer; Strength lost after a load (Darkness too). 2026-11-17 afternoon: **Llorkh
-      town done** - all twelve fixed fights met and won (the taverns' dwarves
-      helped, the wounded Zhentil's room, the Bane temple, the drider party),
-      the keep's courtyard (the easy version, as the script
-      picks after seven town fights), Geildarr's illusion and the efreet
-      behind it, the stairs down. **The keep's dungeon**: journal 8, the barracks' and store rooms' fights, the
-      caped man's meeting, **the two Siulajias - an engine fault (Cast did
-      nothing), fixed: engine 0.208.1, v0.11.2** - then Dispel Magic, the
-      false one's guards (five cockatrices: three members turned to stone,
-      put right at the Healer cheat), journal 24 and 19, Siulajia joined.
-      Aids used: hit points 220, the Healer after each fight, the magic-users'
-      books filled by the test program (the Gateway party came with first-
-      level spells only - my Gateway training picks). Walked again 2026-11-17 evening with every text kept and
-      the loot taken: **Llorkh's journal entries all fired where the scripts put
-      them - 1, 3, 5 (town), 8, 24, 19, 11, 10 (dungeon)**; the GOG journal
-      the scan made has entries 1 - 83. **A second engine fault: Llorkh could
-      not be finished (the skeleton's fight came again, Geildarr never met) -
-      fixed, engine 0.208.4.** Geildarr defeated, Milzorr's thanks. NOT yet: loot taken
-      and sold (the walks so far left the treasure - to put right), Geildarr
-      himself (north of the dungeon), Loudwater on.
+- [ ] **Restoration and No Race Limits** (found 2026-12-05 checking the old "Restoration ... level == limit" item):
+      Restoration has race limits of its own (the original's routine, `restore_limited` in the engine's create.cpp,
+      lower than training's) and applies them with the cheat ON too - a dwarf fighter trained past his limit with
+      the cheat, then drained, can't be restored past 7 / 8. The cheat says no race stops a class's levels: an engine
+      fix (the CYD repo, `if (g_race_limits && restore_limited(...))`), not done yet.
+- [ ] **Developer Mode** (0.41.0): checked on the PC (Curse Steam: on, Jump to Map, the picker, a save refused, Doors,
+      off; v0.44.2: Export then Import, every file the same after the round trip). Not yet: Export through the real
+      relay end to end (its 3 MB limit); the Dark Queen (no maps listed yet).
 - [ ] **Switches' effects in a game, through the port** (Tom, 2026-11-18; `tools/switch_test.py`, `tools/switch_cases/`;
       v0.12.3's CHANGELOG has the table). SEEN on and off: Coin Exchange, Game Font, Savegame Info, More Characters,
       Icon Gallery, Icon Portrait (Curse only - PoolRad shows its own portrait first; Secret / Darkness / Champions /
@@ -138,212 +80,23 @@ a finished one moves to Done.
       Every Game Play line reaches the engine in all nine games (`wiring`). NOT SEEN yet: Auto Join Items (needs a
       treasure with a pile the taker holds), Flasks of Oil (a fight with a troll, a flask thrown), Quick Actions On /
       Off, Magic Missile (PoolRad, a magic-user of level 3+), Thrown Weapons (Show Rolls' to-hit sum), Magic Items
-      (PoolRad's Flame Tongue), Age with Time, Power Word Kill, Protection from Evil, and 45 Game Fixes - each needs a
+      (PoolRad's Flame Tongue), Age with Time, Power Word Kill, Protection from Evil, Thrown Strength and Scroll Bundles
+      (v0.54.0: only seen to reach the engine and to go off under Original Games), and 45 Game Fixes - each needs a
       prepared save (the CYD playsim's RECSET / SETXP / MEMSET) and its steps. The tour is unsteady in Knights, Queen
       and Gateway (their screens change by themselves between runs): those games' Enhancements not shown yet.
-- [x] v0.12.8: Treasures' overland fights start two map squares apart, as the original (engine 0.211.8 - its sight
-      routine sets the range on open ground).
-- [ ] Speed test (`tools/hand_test.py ... speed`) by the port's buttons: passed in PoolRad, Curse, Champions, Knights,
-      Queen, Gateway, Treasures. Secret and Darkness: no fight reached by the test's walk - seen in the engine
-      instead (Darkness: Speed's picks and Exit by the playsim; both: navcheck's empty-fight-menu rule, 0 failures).
-- [ ] **Tom to try on a device (v0.12.6)**: Gateway's fight Speed (Faster stays lit; Exit / B bring the fight menu
-      back); the Enhanced Map/Party Display's magenta name and class when someone can train; Treasures: load a save made on the
-      overland (the map must be there), a fight on the overland (grass, not river banks).
-- [x] (done 2026-11-26) **Treasures play-through** (the Project's claude/playtest_treasures.md): Llorkh, Loudwater, Secomber, Leilon,
-      Waterdeep's caverns, Waterdeep Village's dragon done; Daggerford next. Open: the Leilon potion; ELWYN level-drained (to restore); loot not yet ID'd / sold.
-- [ ] **After v0.12.5: every game's battlefields looked at** - the fix was seen in Treasures, PoolRad (port) and Curse (engine
-      test) only. To do: a fight indoors and one outdoors in each of the nine games through the port, the pictures looked
-      at (the CYD's tools/devkit/fieldsurvey for the engine side); Gateway's wilderness fights above all.
-      **Lesson**: the play-throughs and button tests read TEXT - none of them looked at a fight's picture, so two days of
-      wrong battlefields went unseen. A fight test must look at the field (a shot, or the ground's tiles counted).
-- [ ] Tom, v0.11.0 on a handheld: Save Slot Info - Encamp - Save and the
-      party menu's Load: the highlighted slot's date (is the device's clock
-      right?), place and party; on the RGB10 MAX3 the party and (v0.11.1) the save's map in the
-      Enhanced Map/Party Display.
-- [ ] **Gateway play-through** (Tom, 2026-11-16; the CYD kit's `gateway/`
-      folder, engine at full speed, a new party of Tom's shape; notes in
-      the Project's claude/playtest_gateway.md). 2026-11-16, v0.10.7: from
-      the party menu to Luskan with the Statuette of the East - Yartar
-      (Krevish, the mission), Nesme (the Banite shrine), Silverymoon (Erek;
-      Broadhand's forge on the festival day), Everlund (Amanitas, the
-      ring), Yartar again (the capture at the gate, the Kraken base and its
-      captain), Neverwinter (Lord Nasher, a garden), Port Llast (the ship's
-      password door), Luskan's Host Tower (Brinshaar, the statuette). Every
-      event on that chain fired where the script puts it once the three
-      faults below were fixed. Found and fixed (engine 0.203.9 / .10): Yes /
-      No always No; the cell's grating (Dex / thief level read as 0; the
-      fall's damage). 2026-11-16 evening, no new engine fault proved: on
-      through Tuern (the ore), Gundarlun (Jagaerda), the Purple Rocks,
-      Trisk, Neverwinter's sword-smith (the Sword of Stonecutting after 3
-      days), Secomber, Loudwater, Llorkh, the Star Mounts and Sundabar -
-      **all four statuettes, the party at the arena gate in Ascore**.
-      Random overland encounters: met, about ten. **The arena's exits:
-      an engine fault, proved in DOSBox and fixed (engine 0.203.11,
-      v0.10.8)** - the party now comes out of a fight it ran from facing
-      the way it left, and the field ends where the map does. Checked for
-      the south way out only (one fighter, the first arena fight, the
-      same save in both); east / west / north use the same code, not
-      tried in the original. **2026-11-17, v0.10.10 (engine 0.205.1): THE
-      END REACHED - the arena's four fights, the altar, the ending's six
-      pages, "Victory is sweet", Yartar.** On the way three more engine
-      faults, each proved against the original (DOSBox from the same save,
-      and its program read) and fixed: the arena's fights are maze fights
-      (no end at the last enemy, walk off an edge, no Flee question, over
-      as the first member is out); the ending was six empty pages and the
-      party menu; Krevish wasn't drawn in fights. Compared with DOSBox: the
-      first fight's field and view (same picture), the south way out, the
-      experience after a fight (20 a member with nobody out, 24 with one of
-      seven out - the same in both), all six ending pages (same pictures
-      and words; the original's colours are its own VGA shades). How the
-      end was reached: the party's hit points set to 220 (Tom: Modify
-      freely) and everyone put back up between the arena's fights - a
-      play-through aid in the test program only; the last fight was got
-      through with it, not won by tactics. In the original the ending was
-      watched by a scratch copy's script made to jump to it (its fights
-      skipped: the second one's trolls never stay down). NOT done: the
-      ending played with the port's buttons on a device (the same key path
-      as Curse's ending); the arena's east / west ways and its other
-      rooms; Neverwinter's other gardens and the optional places. (3) the
-      magic-users got no new spells from the Trainer's level-ups (only
-      first-level ones at level 6) - the game's way (scrolls) or a miss?
-      (4) after entering a town from the overland's Move, the menu line
-      still reads "Move (Use arrow keys): Exit" until the next step -
-      compare with the original.
-- [ ] Button test gaps (tools/play_test.py; v0.10.1's runs, 2026-11-15:
-      all nine GOG games at 640 x 480, 1280 x 720 and 720 x 720, the ten
-      Steam folders at 640 x 480): a fight was met and played to its end
-      only in PoolRad, Treasures (GOG - the party fell), Champions and
-      Knights (Steam); Curse, Secret, Darkness, Gateway and Queen met none
-      in 260 steps. No game was played far past its start.
-      v0.10.2's round (2026-11-15, the "cheap" five): save / quit / reload
-      (9 GOG + 10 Steam; 9 GOG under ARM emulation), Steam + GOG at 1280 x
-      720 and 720 x 720, 2,500 random presses a game on a sanitizer build,
-      the update v0.9.4 -> v0.10.1 from the real zips - all clean but one
-      engine shift of -1 (fixed, 0.202.1). Known test misses, not the
-      port's: Steam Secret's opening fight is over before the fight steps;
-      Champions' overland has no Area map.
-      v0.10.3's round (tools/hand_test.py, GOG, 640 x 480): **fights by
-      hand** - Move by D-pad, two directions together and L1 / R1 / L2 / R2
-      all step the fighter in PoolRad, Curse, Champions, Queen, Gateway,
-      Treasures; Aim (Next, Target) and Aim - Manual (the pad moves the
-      aim) in PoolRad, Curse, Champions, Gateway, Treasures; Cast - spell
-      - Target in PoolRad and Treasures; Done's menu (Delay) in PoolRad,
-      Curse, Champions; the treasure menu in PoolRad, Curse, Champions.
-      NOT fought: Secret (no fight in 2,000 steps, 203 squares, GOG and
-      Steam), Darkness (4,000 steps), Knights (GOG 2,000 steps; the Steam
-      run looped at a Yes / No square) - their saves start in quiet
-      places; Queen's Aim / Cast (the test loses its menu after the
-      moves). **Menus** (Cast, View - Items / Spells / Trade / Drop,
-      Encamp - Magic / Rest / Alter / Fix, four deep, every word lit and
-      taken, B back): PoolRad, Curse, Secret, Darkness, Knights, Gateway,
-      Treasures whole; Champions its camp only (its save starts
-      overland); Queen in part (the test can't read its coin prompt).
-      Nothing found wrong in them.
-      Phase 2 (2026-11-15, tools/explore_test.py, GOG, no port change):
-      **Create New Character to its end** by buttons - all nine (WRONG,
-      found 2026-11-16: the test left the race list by Exit in every game
-      whose list is headed "Pick Race" and still said OK - only PoolRad
-      and Queen were really made. Put right and done again: phase 3). **The
-      icon screen** (Encamp - Alter - Icon): the D-pad and L2 / R2 change
-      the picture, A on Heads / Weapons / Colors too, Edit opens, B asks
-      "Is this icon ok?", Yes leaves - eight games (Champions' save starts
-      overland, no Alter there; Queen has no Icon word). **Places met by
-      walking**: Curse's temple (Heal / View / Pool / Appraise walked
-      through) and training hall, Gateway's temple - no shop was reached
-      in any game. **Journal mentions opened by playing**: PoolRad 1,
-      Secret 2, Darkness 1, Queen 1, Gateway 2. **Playing further in**:
-      Secret 3,330 steps / 203 squares, Darkness 4,120 / 62, Knights
-      3,417 / 126 with nothing wrong and no fight; in the other six the
-      stock party fell on Quick within 41 - 645 steps (1 - 8 fights).
-      Nowhere did the walk get stuck through the port's fault.
-      **Not reached**: shops; a second map in most games; fights in
-      Secret, Darkness, Knights. A walk that goes deep needs a party that
-      survives - made strong with the Trainer cheat first, or a save from
-      further in (Tom's, if he has any).
-      Phase 3 (2026-11-16, tools/newgame_test.py, GOG, 640 x 480; v0.10.6):
-      **a NEW game as a player starts one**, buttons only - six characters
-      made (Human Fighters where offered) and found in the party: all nine;
-      Modify to the highest figures: PoolRad, Curse, Gateway (the Add /
-      Subtract kind of Modify - Secret, Darkness, Krynn, Treasures - not
-      driven yet by the test); Begin to the exploring menu: eight at once,
-      **Darkness hung after Rolf's tour - an engine fault, fixed (0.203.7,
-      v0.10.6)**; armour, shield and weapon **bought at the Merchant's and
-      readied** through View - Items: PoolRad, Curse, Champions, Treasures
-      (Secret's first tries were too dear - "Not enough Money."; Gateway's
-      and Queen's shop not driven: the test's). Then the walk with the
-      Healer after fights and free training:
-      PoolRad 361 steps / 12 fights (fell, still level 1) - Curse 753 / 13
-      fights, a temple walked through - Secret 4,112 steps, 203 squares,
-      its tavern and vault met, no fight (the town's Yes / No answered No)
-      - Darkness 2,123 steps, no fight - Champions: stopped in its second
-      fight (the test met a fight menu without Quick; put right after) -
-      Knights: the six new characters, unarmed, fell in the opening battle
-      on Quick - Queen 1,000+ steps, 104 squares, 1 fight - Gateway 565
-      steps, 260 squares on 5 maps, 18 fights, 36 trainings - Treasures
-      206 steps, 6 fights, 6 trainings (one fight outlasted the test's
-      1,200 presses). Nothing wrong found in the port's own handling.
-      **Still not reached**: a shop walked INTO (only the Merchant's);
-      later maps; fights in Secret and Darkness.
-      Phase 4 (2026-11-16, Tom: "Don't wander randomly ... Think like a
-      player would"; `tools/guide.py` + newgame_test's cluebook walk, GOG,
-      new games, engine 0.203.7): the party sent straight to each place by
-      the book made from the game's own scripts and walls. **A shop WALKED
-      INTO and bought from**: PoolRad, Curse, Gateway, Treasures; Secret's
-      shop walked into and its list opened (nothing cheap on the test's
-      list). **A temple walked into, Heal's list opened**: PoolRad,
-      Darkness, Gateway, Treasures. **A training hall walked into, Train
-      tried**: Darkness, Gateway ("Training costs 1000 gp."). **A fight
-      gone to and won**: PoolRad. Every place left again to the exploring
-      menu. Not yet: Champions (its new game starts on the overland map -
-      the walk doesn't drive Move there), Knights (the opening battle),
-      Queen (book not made in time); fights on the start maps of Curse,
-      Secret, Gateway ("no way there" - behind doors the walk found shut;
-      Bash / Pick / the next map not driven yet); going from map to map.
-- [ ] Next for the cluebook walk: doors (Bash / Pick), the way from one
-      map to the next (the book's NEWECL squares), Champions' / Queen's
-      overland, then each game's first quest step by step.
-- [ ] Question for the CYD side (2026-11-16): Death Knights' NEW
-      characters start high in level but with no armour or weapons (AC 6 -
-      10) and meet the opening battle before any shop. Is that the
-      original's way? Not checked in DOSBox.
-- [ ] **Buttons through every screen kind** with the game files (SPEC
-      roadmap 3). Checked so far, Curse (GOG), v0.2.0: titles, party
-      menu, Load, Modify, Create Character to the name's keyboard (type,
-      delete, Done), Add Character lists, Begin, story text and pictures,
-      the exploring menu, Back out of each, Pointer Mode, the Start menu.
-      **Not yet**: walking through doors, Area, camp / spells / items,
-      shops, a fight (moving, aiming, diagonals), saving, the icon
-      gallery and editor (may need D-pad support beyond Pointer Mode),
-      and every other game; the Steam (SNEG) folders; the VGA games.
-- [ ] v0.6.0, checked headless with Curse (GOG): the scan's screen and
-      its mark, the logo page, the Enhanced Map/Party Display from the right and beside
-      the game at 1280 x 720, Quick Actions (a switch flipped, kept),
-      Cheats - Healer and Trainer opened, every Settings line.
-      **Not yet**: Merchant / Sanctuary used through, Max Hit Points at a
-      real level-up, the Battle view beside a fight, the other games'
-      logos (each GOG folder's .ico / .dll), a wide panel on a device.
-- [ ] Journals (v0.7.0): every game's made and listed in both releases
-      (`build/jlist <games>`; engine 0.198.1 fixed the Steam Krynn PDFs,
-      Champions' tavern tales, Treasures' Introduction). Opened and
-      looked at: Curse GOG J 4 / 12 (every zoom), Curse Steam J 12 / 4,
-      Treasures Steam's Introduction. **Not yet**: entries of the other
-      games looked at one by one; the whole-book view (BOOK.TXT is made,
-      no screen for it); a real mention reached by playing (the test hook
-      `journal:K:N` so far). Known gaps (the CYD's TODO too): the Dark
-      Queen's Introduction is only its heading lines; GOG's Dark Queen
-      journal comes from the PDF's text (no table) and lacks entry 13 (26 found
-      since engine 0.200.6); Death Knights has no entry 13 in any source.
-- [ ] Tom: after v0.7.0 on the RGB10 MAX3 - do the game list's pictures
-      show at once, at every start? If not: Send Logs (the log's
-      "[video] panel" lines say what sizes the panel reported).
-- [ ] From the CYD, still missing here: the journal as a whole book; the
-      icon gallery by buttons (unchecked); a logs screen (Send Logs
-      instead); the Game menu's Sounds tab if it has one worth having.
+- [ ] Battlefields through the port: each game's Demo fight looked at (2026-11-26, eight games; PoolRad's at v0.12.5)
+      - one field a game. Not yet: an indoor AND an outdoor fight in each, Gateway's wilderness fights above all.
+- [ ] Not tried by buttons: the Dark Queen's overland; Champions' step itself (the test's square ran into a fight).
+- [ ] Journals: the handhelds have no whole-book view (BOOK.TXT is made by the scan; Android opens the PDF itself);
+      the entries of games other than Curse / Treasures not looked at one by one; Treasures' Steam entry 42 lacks
+      its heading line (the engine's reading). Known gaps of the books themselves: the Dark Queen's Introduction is
+      only its heading lines; GOG's Dark Queen journal lacks entry 13; Death Knights has no entry 13 in any source.
+- [ ] Gateway (its play-through reached the ending, 2026-11-17; by buttons 2026-11-27): the magic-users got no new
+      spells from the Trainer's level-ups (only first-level ones at level 6) - Gateway's own way (scrolls) or a miss?
+      The engine's question (DOSBox: a magic-user trained in the original).
 - [ ] Updater: a stable / pre-release choice (as Pocket Curator's A / Y)
       once there is a stable release; show the changelog of the version
       offered.
-- [ ] Not tried on a device: the installer's games-list refresh, the
-      firmware's curl / unzip / sha256sum, Restart Now under ROCKNIX.
 - [ ] Before a PortMaster submission (their packaging page, read
       2026-11-16; Tom asked how we stand): HAVE - folder / script names,
       port.json, README (notes, controls, compile, thanks), gameinfo.xml,
@@ -362,12 +115,28 @@ a finished one moves to Done.
       app updates ports) and a word with them about Send Logs (a port
       that uploads logs) - ask in the testing thread; (5) the PR itself
       from Tom's fork of PortsMaster/PortMaster-New, branch `goldbox`.
-- [ ] Keep the `cyd` pin current (built on CYD 0.258.1). Tom, 2026-11-14:
-      Enhanced Map/Party Display map / party-info changes are in work in the CYD (small
-      boards first; the party-info layout may be rearranged) - when they
-      land, move the pin and bring `src/panel.*` along.
 
 ## Done
+- [x] **The list reviewed** (Tom, 2026-12-05: "verify that those things still actually need done"). Taken off, why:
+      the Android app's first phone check (the app has been through 40-odd versions on your devices since; its own
+      repo's list); the X55's rclone line (ROCKNIX's own, nothing in the port to change - CLAUDE.md has why); device
+      checks of logic the port's buttons already showed on the same program (v0.12.9 race limits, v0.12.8 Phlan's
+      gate and Oratisi, v0.9.1 Champions' overland - kept as the v0.12.12 one, v0.12.6 Gateway's Speed / magenta /
+      Treasures' overland, the cloak's AC note, the scan list's look, v0.9.5 / v0.7.0 on the MAX3 - played since,
+      nothing reported); the CYD boards' No Race Limits look and the CYD Project's TODO lines (the CYD repo's, its
+      list reviewed 2026-12-05); Send Logs on each handheld (worked on the R36S and the RG40XX H, every head line
+      filled); the v0.3.1 folder; "other handhelds" (in the PortMaster item); "Making its music" under Darkness
+      (gone, as taken); the v0.44.2 Android build (the app is built on 0.53.1, CI green); the cluebook maps (the
+      engine's list; they come with each pin move); the Speed test (all nine, 2026-11-26); the old button-test,
+      every-screen-kind and v0.6.0 lists, the cluebook walk's next steps (covered since by hand_test, newgame_test
+      and the play-throughs); Death Knights' unarmed new characters (no Gold Box game gives new ones equipment; their
+      levels matched DOSBox 2026-11-26); "From the CYD, still missing" (only the whole book - in Journals); the
+      installer / curl / unzip / Restart Now on a device (every update since has used them); "keep the pin
+      current" (a CLAUDE.md rule); the Krynn race-limit check by buttons (the engine's `behave levels` has it);
+      Curse / PoolRad shops' goods, Darkness's cloak and hall line, Death Knights' play-through (the CYD's list - the
+      first two answered there); Poison Save Bonus (part of the switches item); the original Curse's lists opening
+      on their last line (your highlight rule decides: first word); Treasures' Crossroads cells and tunnel rooms (its
+      play-through closed at the ending, 2026-11-26).
 - [x] (Tom, 2026-12-01: done, a Send Logs from the RG40XX H arrived) the log relay's v0.44.2 Code.gs pasted and
       deployed as a new version.
 - [x] v0.44.2 (Tom, 2026-12-01: "go ahead and fix them"): this repo's code review - no critical, the 2 major and 18
@@ -508,35 +277,22 @@ a finished one moves to Done.
 - [x] The Enhanced Map/Party Display's party view redrawn on a line's change (the port's signature).
 - [x] Treasures' overland fight distance (engine 0.211.8); Aim's Next / Prev foes only (Darkness-type).
 - [x] v0.12.9: Game Fix Training Every Class (Curse, Gateway; engine 0.211.11). Its effect by the port's buttons: not played.
-- [x] v0.12.9: the training by the port's buttons (norace.py, Darkness). [ ] The Speed test by buttons in Secret /
-      Darkness still open - Steam Secret's opening fight plays by itself (the save's party on Quick?): find out.
+- [x] v0.12.9: the training by the port's buttons (norace.py, Darkness). The Speed test by buttons in Secret /
+      Darkness: done 2026-11-26 (below).
 - [x] (done 2026-11-26; the Leilon potion never found among the loot) Treasures' play-through: Daggerford next; Elwyn's lost levels; the loot since Secomber; the Leilon potion.
 
 ## v0.12.10
 - [x] The level-limit cheat tested in use (Tom, 2026-11-21): engine 0.211.14's two fixes; `racecap.py` by buttons in
       PoolRad, Curse, Secret, Darkness, Gateway, Treasures; the on / train / off / save / reload cycle in Darkness.
-- [ ] The same by buttons in Champions, Knights, Queen - needs a prepared save with a Krynn race (the playsim's RECSET
-      sets record bytes only: an EXTSET for the Krynn fields, or a character made in the game).
-- [ ] Restoration (a drained character past its limit, the cheat off): its own limits still "level == limit" - look.
 
 - [x] v0.12.11 (Tom, 2026-11-23): the scan's list in his layout (indents, a heading + a counter in place, short lines);
       "No music: ..." when a copy lacks its music files (a player's v0.12.7 log: a silent Dark Queen, no reason given).
       Checked on the PC build (Steam set, GOG set, a cut-down copy; 640 x 480 looked at) - not on a device.
-- [ ] Tom: look at the new scan list on a device (Start - Rescan Game Files), 4:3 and the 16:9 MAX3.
-- [ ] Tom's edited list had "Making its music..." under five games but not under Darkness - taken as: gone everywhere.
-      Say if it should stay.
 
 ## v0.12.12
 - [x] A shop's goods in the next fight's treasure (engine 0.214.10; found at Ruathym, the original run in DOSBox).
 - [x] The D-pad's Left / Right on PoolRad's wilderness and the Krynn overlands (`play::move_keys`); the Enhanced Map/Party Display's
       wilderness map and the engine's secret doors.
-- [ ] Tom, on a handheld: PoolRad's wilderness (leave Phlan by boat) - walk all four ways, the Enhanced Map/Party Display's map there;
-      Champions' overland - Move, then Left / Right (west / east) and L1 / R1 (the diagonals).
-- [ ] Not tried by buttons: the Dark Queen's overland; Champions' step itself (the test's square ran into a fight).
-- [ ] Curse / PoolRad shops: do their goods stay on the item list after the shop? (the CYD's TODO has it.) 2026-11-27:
-      the engine's every-block run (sweep `events`, a probe) met 23,078 shop openings in Curse and 13 in PoolRad and no
-      COMBAT after one without CLEARMONSTERS - but the run stays in each shop ("out of time"), so scripts after a shop
-      were not reached; still open.
 
 ## v0.13.1
 - [x] The pin at the engine's newest commit (eb8cf7a: Clean Up's report names each folder removed). v0.12.13 - v0.13.0
@@ -548,10 +304,6 @@ a finished one moves to Done.
 ## v0.13.2
 - [x] Treasures' last levels (cleric 10, the others 11) and Darkness's / Treasures' cloaks of protection with magic
       armour (engine 0.216.1) - found by the play-through, each run in the original (DOSBox) from the engine's save.
-- [ ] Tom, on a handheld: a Treasures or Darkness party with a Cloak of Protection over magic armour - its AC is one
-      (the cloak's plus) worse after loading; that is the original's figure.
-- [ ] Darkness's cloak rule seen in DOSBox (by its code so far); what the original's hall says to a member at the
-      last level (nothing was seen; the engine: "Not Enough Experience").
 - [x] (done 2026-11-26) Treasures play-through: Bjorn's Hold done (journals 2, 9, 78, 79; 69 only by running its script branch - a
       5 % path encounter); Icewolf, the Ice Peak, Freezefire next. The two blackrobed fights were won with the test
       program's WINFIGHT (lost on 18 of 18 dice by Quick play).
@@ -584,9 +336,6 @@ a finished one moves to Done.
       from the three programs (Treasures GAME.OVR 0x5884 / 0x59D9, Darkness 0x4D97, DQK.EXE 0x4B67C); seen in the
       engine's test program (the lair with Kriiador made to run: on to the ending). Not run in DOSBox; the first
       run's own member-who-ran was never seen (its log was not kept) - the cause fits, it is not proved for it.
-- [ ] Treasures, small things left: the Steam scan's journal entry 42 lacks its heading line; the GOG journal's
-      picture entries not looked at one by one; the Crossroads' four other fight cells; the tunnel rooms and the
-      ending's healing not set against the original.
 - [x] v0.19.1: the pin at engine 0.217.3 (the other sessions' Death Knights and Dark Queen fixes with it).
 
 ## Worked through on 2026-11-26 (Tom away: "grind through as much of that list as you can")
@@ -609,8 +358,6 @@ a finished one moves to Done.
 - [x] v0.19.8: Speed test by buttons in Darkness - passed (a save one step before the hill giants' room, made by
       the playsim: AREA=1 BLOCK=20 TELE=2,1,0; `WALK=up tools/hand_test.py ... speed`). All nine games done.
 - [x] Played to an end by the port's buttons: Treasures' (2026-11-26) and Gateway's (2026-11-27, below).
-- [ ] The CYD TODO does not tick Death Knights' play-through as complete (its kit's notes reach Soth's floor) -
-      the CYD session's to confirm.
 - [x] v0.19.4 (engine 0.219.3): spell names cut at 23 letters (Treasures' grimoire) - fixed; the original (DOSBox)
       and the port's screen after, the same names whole. Found while checking the old "RADIU" note.
 - [x] Gateway's menu line after a town is entered from the overland's Move ("Move (Use arrow keys): Exit" stays):
@@ -634,9 +381,6 @@ a finished one moves to Done.
       matrix, levels, economy, features, rules4, toggles - and fightfuzz, campfuzz, navcheck): 0 failures once
       the checks' missing oracle files were made again and three checks of their own were put right. This run is
       what found Treasures' starting experience. Steam's and GOG's Treasures GAME.OVR are the same file.
-- [ ] Still open from the day's list: Poison Save Bonus's effect by the port's buttons (saves aren't shown on any
-      screen - only the engine's checks saw it); the other Game Fixes' effects by buttons. (Curse's scroll, its
-      Dust in a fight and the Dark Queen's new characters: done 2026-11-27, below.)
 - [x] v0.19.8 (engine 0.221.4): Exit / B in a treasure's "Take: Money Items Exit" left the whole treasure in all
       games but PoolRad - found by the Darkness Speed test's treasure step, the original seen in DOSBox (Treasures),
       fixed in the engine; by buttons in Darkness: B back at the treasure's menu. Curse's fight by buttons after it:
@@ -653,9 +397,6 @@ a finished one moves to Done.
       fight, Curse): Aim opens on the fighter, no Target word - as the original's screen. Gateway: a fled maze fight
       keeps its fallen (by the code only). Not seen in DOSBox: the other games' spell aims (their target routine
       reads the same aim byte - by the code).
-- [ ] The original Curse's lists open on their LAST line (the fight's spell list, the camp's Memorize list -
-      DOSBox, 2026-11-27); the engine opens them on the first. Tom's highlight rule ("a menu starts on its first
-      word") decides - left as it is unless Tom says otherwise.
 - [x] 2026-11-27: hand_test `fight` again on v0.19.8 by buttons (GOG; PoolRad, Gateway, Treasures, Champions,
       Knights): Move by D-pad / two together / L1 R1 L2 R2 in all five; Aim and Aim - Manual in Gateway and
       Treasures; Cast in PoolRad and Treasures; Done's menu and Delay in PoolRad; PoolRad's treasure: Take, then B
@@ -688,5 +429,5 @@ a finished one moves to Done.
 - [x] v0.35.0: the Character Editor's page and the scan's item list line (engine 0.246.0).
 - [x] v0.37.0: the Character Editor on Android (app 0.27.0's own page; channel 6 and nativeEditor's ops; engine 0.248.0's
       `edit_choice_word`) - the Cheats line on Android too.
-- [x] v0.38.0: piles, the magic bonus, the spell book on Android's page (engine 0.249.0). [ ] The handhelds' page has no
-      magic bonus action yet - if Tom wants it there.
+- [x] v0.38.0: piles, the magic bonus, the spell book on Android's page (engine 0.249.0). The handhelds' page has no
+      magic bonus action - asked in Tom's section.

@@ -849,7 +849,7 @@ enum MenuItem : uint8_t {
     MDisplay, MClueDark, MRotation, MChooser, MJFont, MGameScreen, MMapScreen, MPartyScreen, MJournalScreen,  // Display (all but the first two: Android's)
     MSound, MMusic, MVolume, MMusicVol,     // Audio
     MOriginal, MEnhancePg, MRulesPg, MFixGamesPg,       // Game Play
-    MFont, MClueMaps, MRolls, MSaveInfo, MAutoJoin, MKeepMem, MCampFix, MCoins, MOil, MAddInfo, MMoreGuys, MPortrait, MGallery,    // Enhancements
+    MFont, MClueMaps, MRolls, MSaveInfo, MAutoJoin, MKeepMem, MCampFix, MCoins, MOil, MThrownStr, MBundles, MAddInfo, MMoreGuys, MPortrait, MGallery,    // Enhancements
     MRule,                                  // AD&D 1E Rules (arg: rules::adnd_info's row)
     MFixGame,                               // Game Fixes (arg: games::Game; 0 Every Game)
     MFix,                                   // a game's fixes (arg: rules::Fix)
@@ -968,7 +968,7 @@ bool fix_on_page(const rules::FixInfo& f, int g)
 }
 
 // The Enhancement a line switches (0: not one)
-uint16_t comfort_bit(MenuItem m)
+uint32_t comfort_bit(MenuItem m)
 {
     switch (m) {
     case MRolls: return kOffRolls;
@@ -977,6 +977,8 @@ uint16_t comfort_bit(MenuItem m)
     case MKeepMem: return kOffKeepMem;
     case MCoins: return kOffCoins;
     case MOil: return kOffOil;
+    case MThrownStr: return kOffThrownStr;
+    case MBundles: return kOffBundles;
     case MAddInfo: return kOffAddInfo;
     case MCampFix: return kOffCampFix;
     case MGallery: return kOffGallery;
@@ -1048,7 +1050,7 @@ void menu_build()
         add(MFixGamesPg);
         break;
     case Page::Enhance:
-        for (MenuItem m : {MFont, MClueMaps, MRolls, MSaveInfo, MAutoJoin, MKeepMem, MCampFix, MCoins, MOil, MAddInfo, MMoreGuys, MPortrait, MGallery}) add(m);
+        for (MenuItem m : {MFont, MClueMaps, MRolls, MSaveInfo, MAutoJoin, MKeepMem, MCampFix, MCoins, MOil, MThrownStr, MBundles, MAddInfo, MMoreGuys, MPortrait, MGallery}) add(m);
         break;
     case Page::Rules:
         for (int k = 0; k < rules::kAdndCount; ++k) add(MRule, k);
@@ -1166,13 +1168,15 @@ void menu_label(const MItem& it, char* out, size_t cap)
     static const char* const kFont[] = {"Original", "Clear", "Darkness", "Clear Caps"};
 #endif
     const MenuItem m = it.m;
-    if (const uint16_t bit = comfort_bit(m)) {
+    if (const uint32_t bit = comfort_bit(m)) {
         const char* name = m == MRolls     ? "Show Rolls"
                          : m == MAutoJoin  ? "Auto Join Items"
                          : m == MSaveInfo  ? "Savegame Info"
                          : m == MKeepMem   ? "Keep Memorizing"
                          : m == MCoins     ? "Coin Exchange"
                          : m == MOil       ? "Flasks of Oil"
+                         : m == MThrownStr ? "Thrown Strength"
+                         : m == MBundles   ? "Scroll Bundles"
                          : m == MAddInfo   ? "Character Info"
                          : m == MCampFix   ? "Camp Fix"
                          : m == MGallery   ? "Icon Gallery"
@@ -1377,8 +1381,16 @@ const char* menu_help(const MItem& it)
     case MRolls: return "Fights show the dice behind each message: to hit, needed, damage, saves.";
     case MAutoJoin: return "An item taken from a treasure joins the same thing its taker already carries. Off: Join by hand.";
     case MSaveInfo: return "Save / Load Which Game shows the highlighted slot's save: when, where, the party, its map. Empty slots grey.";
-    case MCoins: return "Any mix of coins pays a price, with exact change, and money pooled or shared out is kept in the highest coins. Off: as the originals. PoolRad, Curse, Secret and Gateway.";
+    case MCoins: return "Any mix of coins pays a price, with exact change, and money pooled or shared out is kept in the highest coins. Off: as the originals. PoolRad, Curse, Secret, Gateway and Champions.";
     case MOil: return "A thrown flask of oil bursts into flames: fire damage. Off: as the originals, a plain blow.";
+    case MThrownStr:
+        return "A thrown weapon adds its thrower's Strength bonus to its damage - darts and javelins, and a dagger, hand "
+               "axe or spear when thrown. Off: darts and javelins get none, and with the AD&D 1E Rules' Thrown Weapons "
+               "neither does a thrown dagger, axe or spear (the originals give those their Strength).";
+    case MBundles:
+        return "Join on a scroll ties the character's scrolls into one item, a Bundle of Scrolls (up to 10), as Secret "
+               "does, in every game: one slot for them all, Use lists every spell in it. Secret always has them. Off: "
+               "Join leaves scrolls alone; a bundle made before stays one until it's on again.";
     case MAddInfo: return "While Add Character to Party lists your characters, the empty half of the screen shows the highlighted one as View Character does: name, race, class and levels, the abilities, armour class, hit points, THAC0, weapon, armour and icon. Off: as the original.";
     case MKeepMem: return "A rest that is interrupted keeps the spells still to memorize for the next rest. Off: the list is forgotten.";
     case MCampFix: return "Pool of Radiance's camp gets Fix, as the later games have it.";
@@ -2371,7 +2383,7 @@ void apply_sound()
 void apply_options()
 {
     play::Options o;
-    const uint16_t off = cfg.comforts_off;
+    const uint32_t off = cfg.comforts_off;
     o.gallery = !(off & kOffGallery);
     o.demo_tap = true;                          // (no switch any more - Tom, 2026-11-17, the CYD's menus)
     o.more_guys = !(off & kOffMoreGuys);
@@ -2389,6 +2401,8 @@ void apply_options()
     o.keep_mem = !(off & kOffKeepMem);
     o.coin_exchange = !(off & kOffCoins);
     o.oil_burns = !(off & kOffOil);
+    o.thrown_str = !(off & kOffThrownStr);
+    o.scroll_bundles = !(off & kOffBundles);
     o.add_info = !(off & kOffAddInfo);
     o.max_hp = cfg.max_hp;
     o.no_race_limits = cfg.no_race_limits;
@@ -2421,7 +2435,7 @@ bool prepare_game_files(const library::GameDir& g, const std::string& cache)
     }
     return play::game_prepared(cache.c_str());
 }
-constexpr char kScanTag[] = "scan 8";       // (2: engine 0.198.1 - journals read anew, music 16-bit; 3: 0.199 - Queen's and Champions' music; 4: 0.200.4 - journal sections read anew; 5: 0.200.6 / 0.201.0 - the Steam Treasures journal, GOG Secret entry 45: journals made anew; 6: 0.221.3 - the Steam journals' text: standard fonts' widths, word gaps; 7: 0.221.6 - the Steam journals' text corrected; 8: 0.221.7 - the Dark Queen's letter a picture)
+constexpr char kScanTag[] = "scan 9";       // (2: engine 0.198.1 - journals read anew, music 16-bit; 3: 0.199 - Queen's and Champions' music; 4: 0.200.4 - journal sections read anew; 5: 0.200.6 / 0.201.0 - the Steam Treasures journal, GOG Secret entry 45: journals made anew; 6: 0.221.3 - the Steam journals' text: standard fonts' widths, word gaps; 7: 0.221.6 - the Steam journals' text corrected; 8: 0.221.7 - the Dark Queen's letter a picture; 9: 0.235.0 - Treasures' first journal map cleaned up, made anew where older)
 std::vector<std::string> scan_log;
 bool                     scan_done = false, scan_progress = false;
 bool                     scan_from_menu = false;  // (the Android app: Rescan / Clean Up - Continue back to the menu)
@@ -3933,7 +3947,7 @@ void menu_change(int step)
         else dev_turn_on();
         return;
     default:
-        if (const uint16_t bit = comfort_bit(m)) {
+        if (const uint32_t bit = comfort_bit(m)) {
             cfg.comforts_off ^= bit;
             if (playing) apply_options();
             break;

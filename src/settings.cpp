@@ -54,11 +54,11 @@ bool settings_load(const std::string& dir, Settings& s)
             s.music_volume = static_cast<uint8_t>(v < 0 ? 0 : v > 100 ? 100 : v);
             music_vol_seen = true;
         }
-        else if (!strcmp(line, "comforts_off")) s.comforts_off = static_cast<uint16_t>(v);
+        else if (!strcmp(line, "comforts_off")) s.comforts_off = static_cast<uint32_t>(v);
         else if (!strcmp(line, "menus")) menus = v;
         else if (!strcmp(line, "rules_off")) s.rules_off = static_cast<uint16_t>(v);
         else if (!strcmp(line, "original")) s.original = v != 0;
-        else if (!strcmp(line, "saved_comforts_off")) s.saved_comforts_off = static_cast<uint16_t>(v);
+        else if (!strcmp(line, "saved_comforts_off")) s.saved_comforts_off = static_cast<uint32_t>(v);
         else if (!strcmp(line, "saved_rules_off")) s.saved_rules_off = static_cast<uint16_t>(v);
         else if (!strcmp(line, "saved_max_hp")) s.saved_max_hp = v != 0;
         else if (!strcmp(line, "saved_font")) s.saved_font = static_cast<uint8_t>(v < 0 || v > 3 ? 0 : v);
@@ -106,11 +106,11 @@ bool settings_save(const std::string& dir, const Settings& s)
             s.journal_font);
     fprintf(f, "fit_set=%d\npad_size=%d\npad_alpha=%d\npad_hidden=%d\n", s.fit_set ? 1 : 0, s.pad_size, s.pad_alpha,
             s.pad_hidden ? 1 : 0);
-    fprintf(f, "music=%d\nmusic_volume=%d\ncomforts_off=%d\nmax_hp=%d\nreply_asked=%d\nab_set=%d\nreply_email=%s\n", s.music, s.music_volume, s.comforts_off,
+    fprintf(f, "music=%d\nmusic_volume=%d\ncomforts_off=%d\nmax_hp=%d\nreply_asked=%d\nab_set=%d\nreply_email=%s\n", s.music, s.music_volume, static_cast<int>(s.comforts_off),
             s.max_hp ? 1 : 0, s.reply_asked ? 1 : 0, s.ab_set ? 1 : 0, s.reply_email.c_str());
     fprintf(f, "menus=2\nrules_off=%d\nfixes_off=%llu\noriginal=%d\nsaved_comforts_off=%d\nsaved_rules_off=%d\n"
                "saved_fixes_off=%llu\nsaved_max_hp=%d\nsaved_font=%d\n",
-            s.rules_off, static_cast<unsigned long long>(s.fixes_off), s.original ? 1 : 0, s.saved_comforts_off, s.saved_rules_off,
+            s.rules_off, static_cast<unsigned long long>(s.fixes_off), s.original ? 1 : 0, static_cast<int>(s.saved_comforts_off), s.saved_rules_off,
             static_cast<unsigned long long>(s.saved_fixes_off), s.saved_max_hp ? 1 : 0, s.saved_font);
     fprintf(f, "no_race_limits=%d\nsaved_no_race_limits=%d\n", s.no_race_limits ? 1 : 0, s.saved_no_race_limits ? 1 : 0);
     fprintf(f, "auto_identify=%d\nsaved_auto_identify=%d\nweak_enemies=%d\nsaved_weak_enemies=%d\n", s.auto_identify ? 1 : 0,

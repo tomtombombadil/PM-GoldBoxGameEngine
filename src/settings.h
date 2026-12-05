@@ -27,7 +27,7 @@ struct Settings {
     uint8_t pad_alpha = 2;      // their opacity: 0 20%, 1 40%, 2 60%, 3 80%, 4 100%
     bool    pad_hidden = false; // put away by the arrow at the top left
     bool    fit_set = false;    // Android: Picture set to 4:3 + Companion Right once (Tom's default)      // the on-screen buttons on a touch screen: 0 Auto, 1 Always, 2 Never (touchpad.h)   // exploring: the D-pad walks (off: it always moves the highlight)
-    uint16_t comforts_off = 0;  // the engine's Enhancements switched off (kOff* bits; 0: all on)
+    uint32_t comforts_off = 0;  // the engine's Enhancements switched off (kOff* bits; 0: all on)
     bool    max_hp = false;     // the Max Hit Points cheat
     bool    no_race_limits = false;   // the Disable Race Level Limits cheat (Tom, 2026-11-21)
     bool    auto_identify = false;    // the Auto-Identify cheat (engine 0.256.0)
@@ -47,7 +47,8 @@ struct Settings {
     uint16_t rules_off = 0;     // the AD&D 1E Rules switched off (rules::Adnd bits; 0: all on)
     uint64_t fixes_off = 0;     // the Game Fixes switched off one by one (bit = rules::Fix; 0: all on)
     bool    original = false;   // Original Games on: everything above off, the player's own set kept below
-    uint16_t saved_comforts_off = 0, saved_rules_off = 0;
+    uint32_t saved_comforts_off = 0;
+    uint16_t saved_rules_off = 0;
     uint64_t saved_fixes_off = 0;
     bool    saved_max_hp = false;
     bool    saved_no_race_limits = false;
@@ -60,12 +61,13 @@ struct Settings {
 // comforts_off's bits - play::Options' switches. Not switches any more (Tom, 2026-11-17, the CYD's
 // menus: always on): kOffDemoTap, kOffReadTime, kOffCheats; kOffFixes only in files from before
 // v0.12.0 (read as every Game Fix off)
-enum : uint16_t {
+enum : uint32_t {
     kOffGallery = 1, kOffDemoTap = 2, kOffMoreGuys = 4, kOffPortrait = 8, kOffFixes = 16, kOffRolls = 32,
     kOffCampFix = 64, kOffCheats = 128, kOffQuick = 256, kOffReadTime = 512, kOffAutoJoin = 1024, kOffSaveInfo = 2048,
     kOffKeepMem = 4096, kOffCoins = 8192, kOffOil = 16384, kOffAddInfo = 32768,
+    kOffThrownStr = 65536, kOffBundles = 131072,   // (v0.53.2: the engine's Thrown Strength / Scroll Bundles)
     kOffSwitches = kOffGallery | kOffMoreGuys | kOffPortrait | kOffRolls | kOffCampFix | kOffQuick | kOffAutoJoin |
-                   kOffSaveInfo | kOffKeepMem | kOffCoins | kOffOil | kOffAddInfo
+                   kOffSaveInfo | kOffKeepMem | kOffCoins | kOffOil | kOffAddInfo | kOffThrownStr | kOffBundles
 };
 
 bool settings_load(const std::string& dir, Settings& s);
