@@ -202,6 +202,14 @@ def logs_test(exe):
         assert len(posts) == 2 and posts[0]["reply"] == "" and posts[1]["reply"] == "", posts
         assert "reply_email=me@example.org" in (t / "conf" / "settings.cfg").read_text()
         assert "The logs were sent to the developer" in out
+    # 3. Started by hand (no launch script: no device.txt): nothing sent, the player told why
+    posts.clear()
+    with tempfile.TemporaryDirectory() as t:
+        t = port(t)
+        (t / "device.txt").unlink()
+        out = go(t, "wait:100,start,menu:System,a,menu:Send_Logs,a,wait:100,x,wait:900,quit")
+        assert not posts, posts
+        assert "Ports menu" in out, out[-400:]
     srv.shutdown()
 
 

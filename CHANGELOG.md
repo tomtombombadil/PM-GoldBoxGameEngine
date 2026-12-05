@@ -3,6 +3,15 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.57.4] - 2026-12-05
+
+Built on the CYD engine 0.264.3 (unchanged). Tom, 2026-12-05: an Export Game State reached the logs inbox with
+every detail "unknown" and no log - a copy of 0.54.0 started by hand, not from PortMaster.
+
+- **Send Logs and Export Game State send nothing when the port wasn't started from PortMaster's Ports menu** (no
+  `device.txt` - the launch script writes it at every start): the player is told "Start the port from PortMaster's
+  Ports menu to send logs." A full card's empty `device.txt` is still sent. Smoke test: its third Send Logs case.
+
 ## [0.57.3] - 2026-12-05
 
 Built on the CYD engine 0.264.3 (unchanged). Tom, 2026-12-06: "Make sure that the logs sent with the Report a

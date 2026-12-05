@@ -564,6 +564,10 @@ hotkey.
     as scanlog.txt - every line the scan wrote, kept apart since v0.57.3 because log.txt is replaced at each start),
     the engine's `_CYD/*.TXT` logs - never BOOK.TXT (a journal's text),
     game files or saves.
+  - **Only from the launch script** (v0.57.4; Tom, 2026-12-05 - a hand-run PC copy of 0.54.0 emailed an Export
+    with no device or log): no `device.txt` at all = not started from PortMaster's Ports menu - nothing sent
+    (Send Logs and Export Game State alike), "Start the port from PortMaster's Ports menu to send logs." An
+    empty one (a full card) is still sent.
   - **Android: Report a Problem** (v0.22.0; Tom, 2026-11-28) in its place - no relay, no Reply Address:
     `android_report` sends the app (Java `reportProblem`) "key\tvalue" lines - game, games (0x1F between),
     area (the cluebook's name, else "GEO3.DAX map 80"), square ("14, 4 facing N"), save (the host folder of

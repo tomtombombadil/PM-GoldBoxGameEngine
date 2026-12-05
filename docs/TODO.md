@@ -133,6 +133,7 @@ a finished one moves to Done.
       from Tom's fork of PortsMaster/PortMaster-New, branch `goldbox`.
 
 ## Done
+- [x] **Send Logs only from the launch script** (Tom, 2026-12-05) - v0.57.4: no device.txt, nothing sent.
 - [x] **The list reviewed** (Tom, 2026-12-05: "verify that those things still actually need done"). Taken off, why:
       the Android app's first phone check (the app has been through 40-odd versions on your devices since; its own
       repo's list); the X55's rclone line (ROCKNIX's own, nothing in the port to change - CLAUDE.md has why); device
