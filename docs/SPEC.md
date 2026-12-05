@@ -154,6 +154,9 @@ direction keys (`play::fight_dir`, `fight_select`), typed keys
   stylus tap), B or Select ends it. It is the guarantee that anything a
   tap can do on a CYD can be done with buttons, even where the highlight
   doesn't go.
+- **The GBC music's combos** (v0.57.0; a game open with Music = GBC Music): Select + L1 / R1 the previous / next
+  track, Select + R2 pause / play (Select alone still Pointer Mode, on its release with nothing else pressed; never
+  Select + Start). The same in Start - Audio - Now Playing... (section 6).
 - A fight's diagonals from the D-Pad: a direction waits 70 ms for a second
   one before the step is taken.
 - Held D-Pad repeats (380 ms, then every 110 ms).
