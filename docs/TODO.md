@@ -68,23 +68,22 @@ a finished one moves to Done.
       download links; keep the Buck Rogers name out of the port's title.
 
 ## Claude
-- [ ] **A player's GOG Gateway cluebook not recognised** (report 2026-12-06, Galaxy S22 Ultra; app 0.44.0): found, but
+- [x] v0.58.0 (engine 0.265.0; Tom, 2026-12-05): the best PDF chosen, books in parts, known books found by their
+      contents, every attempt in the scan log; Steam Gateway's maps black on white. (Tom's halves of the Steam
+      Treasures journal were his own copying mistake.) Checked on the PC: every Steam / GOG cluebook the same maps as
+      before; altered copies (pages added / taken out, saved again, GOG Secret's parts) the same maps pixel for pixel;
+      every book as every other game's: none taken; scans of a GOG Secret and a Steam Treasures folder holding several
+      PDFs each (parts, copies, a wrong book named as the cluebook) - the right one chosen each time.
+- [ ] **A player's GOG Gateway cluebook not recognised** (report 2026-12-05, Galaxy S22 Ultra; app 0.44.0): found, but
       not GOG's 31-page book nor Steam's 33. Which file it is: its PDFS.TXT after a Rescan on 0.57.2+ (app 0.46.1+) -
       then a table for that edition if it is a real cluebook (the player's own copy needed to make it). Since 0.57.3
       the report's scanlog.txt has the scan's "No cluebook maps: this edition isn't known." and the [cluemaps] / [pdf]
       lines too (checked on Tom's Thor, Steam set, 2026-12-05).
-- [ ] **Steam Treasures' journal halves** (Tom's Thor, 2026-12-05): its Documentation holds Adventurers Journal.pdf
-      and the same book in two halves (-First-Half / -Second-Half - not in the Project's copy); `jour::find_pdf` takes
-      the first "journal" PDF the folder lists, there the first half (16 pages). No harm found: scanned here both ways,
-      the journal the same (84 entries, 58,318 letters) - Game.dat has every entry. Tidier: prefer the whole book.
 - [ ] **Steam Treasures' Quick Reference Card** (640,638 bytes): PDFS.TXT says "-1 pages /ID -" - the engine's
       `pdf::open_large` can't open it (qpdf: 4 pages, no errors, an /ID in the trailer; its xref has many free
       entries at offset 0). Only the note is hurt (the app's viewer is Android's own); the engine's reader to look at.
-- [ ] **Restoration and No Race Limits** (found 2026-12-05 checking the old "Restoration ... level == limit" item):
-      Restoration has race limits of its own (the original's routine, `restore_limited` in the engine's create.cpp,
-      lower than training's) and applies them with the cheat ON too - a dwarf fighter trained past his limit with
-      the cheat, then drained, can't be restored past 7 / 8. The cheat says no race stops a class's levels: an engine
-      fix (the CYD repo, `if (g_race_limits && restore_limited(...))`), not done yet.
+- [x] v0.58.0 (engine 0.264.4, the other session's, with the pin): **Restoration and No Race Limits** - the cheat
+      takes Restoration's own race limits away too.
 - [ ] **Developer Mode** (0.41.0): checked on the PC (Curse Steam: on, Jump to Map, the picker, a save refused, Doors,
       off; v0.44.2: Export then Import, every file the same after the round trip). Not yet: Export through the real
       relay end to end (its 3 MB limit); the Dark Queen (no maps listed yet).
@@ -133,6 +132,7 @@ a finished one moves to Done.
       from Tom's fork of PortsMaster/PortMaster-New, branch `goldbox`.
 
 ## Done
+- [x] **Send Logs only from the launch script** (Tom, 2026-12-05) - v0.57.4: no device.txt, nothing sent.
 - [x] **The list reviewed** (Tom, 2026-12-05: "verify that those things still actually need done"). Taken off, why:
       the Android app's first phone check (the app has been through 40-odd versions on your devices since; its own
       repo's list); the X55's rclone line (ROCKNIX's own, nothing in the port to change - CLAUDE.md has why); device

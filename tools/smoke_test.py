@@ -212,6 +212,14 @@ def logs_test(exe):
         assert len(posts) == 2 and posts[0]["reply"] == "" and posts[1]["reply"] == "", posts
         assert "reply_email=me@example.org" in (t / "conf" / "settings.cfg").read_text()
         assert "The logs were sent to the developer" in out
+    # 3. Started by hand (no launch script: no device.txt): nothing sent, the player told why
+    posts.clear()
+    with tempfile.TemporaryDirectory() as t:
+        t = port(t)
+        (t / "device.txt").unlink()
+        out = go(t, "wait:100,start,menu:System,a,menu:Send_Logs,a,wait:100,x,wait:900,quit")
+        assert not posts, posts
+        assert "Ports menu" in out, out[-400:]
     srv.shutdown()
 
 
@@ -259,7 +267,7 @@ def main():
             w.setnchannels(1); w.setsampwidth(2); w.setframerate(22050)
             w.writeframes(b"".join(struct.pack("<h", (i * 40) % 8000) for i in range(22050)))
         (gbc / "GBC" / "Music" / "01. Pool of Radiance.txt").write_text("<area_000_folder>\nTown\\\n</area_000_folder>\n")
-        # (a pack copied in after a scan that found none: a plain start doesn't look - Tom, 2026-12-06: "I want the
+        # (a pack copied in after a scan that found none: a plain start doesn't look - Tom, 2026-12-05: "I want the
         # app to start quickly" - Check for GBC Music finds it)
         run(exe, gbc, conf, "wait:100,start,menu:Audio,a,menu:Music:,right,right,quit")
         assert "music=0" in (conf / "settings.cfg").read_text(), "a plain start looked for the pack"

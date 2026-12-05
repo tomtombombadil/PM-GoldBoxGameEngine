@@ -1,7 +1,9 @@
 #include "cluemaps.h"
 
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
+#include <memory>
 #include <strings.h>
 
 #include "engine/cluebook.h"
@@ -37,8 +39,10 @@ constexpr char kList[] = "CLUEMAPS.TXT";
 // area, the party placed by the script's counters (play::big_pos). "18" (0.51.0, engine 0.262.0): the Eastern Crevasses
 // and the Ruins of Old Verdigris. "19" (0.52.0, engine 0.263.0): the Mines' ten levels. "20" (0.53.0, engine 0.264.0):
 // the Dark Queen's Naulidis, Passageway, Aldinanachru's Guest Room / Ground, Tower of Flame 2 / 3, Hawkbluff's Level
-// Three / Dungeon.
-constexpr char kStamp[] = "20";
+// Three / Dungeon. "21" (0.58.0, engine 0.265.0): the cluebook chosen from every PDF of the game, a book in parts read
+// as one, a known book whose pages moved recognised by its maps (Tom, 2026-12-05) - its files on "F\t<pages>\t<path>"
+// lines, the star opening the player's own book where its maps couldn't be made.
+constexpr char kStamp[] = "21";
 std::string names_key, names_text;      // (CLUEMAPS.TXT as last read: name())
 
 // A PDF on the device's own disc (jour::documents gives the host's paths)
@@ -174,6 +178,8 @@ struct Writer : cluebook::Sink {
         if (list.find(std::string("\n") + head) != std::string::npos) return;
         list += head + std::to_string(page) + "\n";
     }
+    std::string folder;
+    void note(const char* line) override { plat::log("[cluebook] %s: %s\n", folder.c_str(), line); }
     void progress(int n, int total) override
     {
         if (n == last) return;
@@ -193,14 +199,6 @@ void write_list(const std::string& cache, const std::string& text)
     names_key.clear();
 }
 
-bool contains_nocase(const std::string& s, const char* what)
-{
-    const size_t n = strlen(what);
-    for (size_t i = 0; i + n <= s.size(); ++i)
-        if (strncasecmp(s.c_str() + i, what, n) == 0) return true;
-    return false;
-}
-
 } // namespace
 
 bool ready(const std::string& cache)
@@ -215,41 +213,96 @@ bool ready(const std::string& cache)
     return strncmp(head, want_maps.c_str(), want_maps.size()) == 0 || strncmp(head, want_none.c_str(), want_none.size()) == 0;
 }
 
+const std::string& list_text(const std::string& cache);
+
 std::string find(const library::GameDir& g)
 {
-    for (const jour::Document& d : jour::documents(g))
-        if (contains_nocase(d.label, "clue")) return d.path;
-    return "";
+    const std::vector<jour::Book> bs = jour::books(g, 'C', false);
+    return bs.empty() ? std::string() : bs[0].path[0];
 }
 
 void none(const std::string& cache) { write_list(cache, std::string("none ") + kStamp + "\tno cluebook\n"); }
 
 void make(const library::GameDir& g, const std::string& cache, Say say)
 {
-    const std::string pdf = find(g);
-    if (pdf.empty()) {
+    // (the cluebook among every PDF of the game's: the best first - Tom, 2026-12-05; one not known, the next)
+    const std::vector<jour::Book> bs = jour::books(g, 'C');
+    if (bs.empty()) {
         none(cache);
         return;
     }
     say("  Processing the cluebook's maps:", false, nullptr);
-    HostSource src(pdf);
-    Writer w;
-    w.cache = cache;
-    w.data_dir = g.data_dir;
-    w.say = say;
-    w.list = std::string("maps ") + kStamp + "\n";
-    const int made = src.f ? cluebook::make(src, g.game, w) : -1;
+    int made = -1;
+    const jour::Book* used = &bs[0];
+    std::string list;
+    for (const jour::Book& b : bs) {
+        std::vector<std::unique_ptr<HostSource>> files;
+        std::vector<dax::ByteSource*> parts;
+        bool open = true;
+        for (const std::string& p : b.path) {
+            files.emplace_back(new HostSource(p));
+            open = open && files.back()->f;
+            parts.push_back(files.back().get());
+        }
+        Writer w;
+        w.cache = cache;
+        w.data_dir = g.data_dir;
+        w.say = say;
+        w.folder = g.folder;
+        w.list = std::string("maps ") + kStamp + "\n";
+        w.last = -1;
+        plat::log("[cluebook] %s: %s\n", g.folder.c_str(), b.what.c_str());
+        made = open && static_cast<int>(parts.size()) <= cluebook::kMaxParts
+                   ? cluebook::make(parts.data(), static_cast<int>(parts.size()), g.game, w)
+                   : -1;
+        used = &b;
+        list = w.list;
+        if (made != -1) break;
+    }
+    // (its files, for the star to open the player's own book - each one's pages, then its path)
+    std::string files;
+    for (size_t i = 0; i < used->path.size(); ++i)
+        files += "F\t" + std::to_string(used->pages[i]) + "\t" + used->path[i] + "\n";
     if (made > 0) {
-        write_list(cache, w.list);
+        write_list(cache, list + files);
         char line[64];
         snprintf(line, sizeof line, "  Its cluebook's maps are ready (%d).", made);
         say(line, false, nullptr);
     } else {
-        write_list(cache, std::string("none ") + kStamp + (made == -1 ? "\tunknown edition\n" : "\tnot made\n"));
+        write_list(cache, std::string("none ") + kStamp + (made == -1 ? "\tunknown edition\n" : "\tnot made\n") + files);
         say(made == -1 ? "  No cluebook maps: this edition isn't known." : "  No cluebook maps: they couldn't be made.",
             false, nullptr);
     }
-    plat::log("[cluemaps] %s: %d maps from %s\n", g.folder.c_str(), made, pdf.c_str());
+    plat::log("[cluemaps] %s: %d maps from %s\n", g.folder.c_str(), made, used->path[0].c_str());
+}
+
+std::string book_file(const std::string& cache, int* page)
+{
+    // (a page counted across a book's parts - the file it is in, and its page there)
+    const std::string& text = list_text(cache);
+    int left = page ? *page : 1;
+    std::string first;
+    for (size_t at = 0; (at = text.find("F\t", at)) != std::string::npos; ++at) {
+        if (at && text[at - 1] != '\n') continue;
+        const size_t t = text.find('\t', at + 2), e = text.find('\n', at);
+        if (t == std::string::npos) continue;
+        const int n = atoi(text.c_str() + at + 2);
+        const std::string path = text.substr(t + 1, e == std::string::npos ? std::string::npos : e - t - 1);
+        if (first.empty()) first = path;
+        if (n <= 0 || left <= n) {
+            if (page) *page = left;
+            return path;
+        }
+        left -= n;
+    }
+    return first;
+}
+
+bool unknown_book(const std::string& cache)
+{
+    const std::string& text = list_text(cache);
+    return text.compare(0, 5, "none ") == 0 && text.find("\tunknown edition") != std::string::npos &&
+           text.find("\nF\t") != std::string::npos;
 }
 
 const Picture* picture(const std::string& cache, const char* file, int block)

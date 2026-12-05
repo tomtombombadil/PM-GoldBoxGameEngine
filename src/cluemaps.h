@@ -19,7 +19,7 @@ using Say = void (*)(const char* line, bool replace, void* ctx);
 // The scan's step: the game's cluebook found (its folder, Documentation) and its maps made; its lines through say
 // in the scan's layout. CLUEMAPS.TXT is written whatever comes of it, so a start doesn't try again.
 void make(const library::GameDir& g, const std::string& cache, Say say);
-// The game's cluebook PDF (its folder, Documentation - jour::documents'; the host's path), "" when none
+// The game's cluebook PDF - the best of its PDFs (jour::books; the host's path, a book in parts its first), "" when none
 std::string find(const library::GameDir& g);
 // Without making anything: the list that says the game has no cluebook (so a start doesn't look again)
 void none(const std::string& cache);
@@ -42,6 +42,12 @@ std::string name(const std::string& cache, const char* file, int block, int x = 
 // each (Pools of Darkness's minis); empty when none
 std::vector<std::pair<std::string, std::string>> keys(const std::string& cache, const char* file, int block, int x, int y);
 // A book with no text layer (GOG Secret / Gateway): the PDF page its key for that square of the map starts on; 0 none
+// (a book in parts: counted across them - book_file gives the file and its page there)
 int key_page(const std::string& cache, const char* file, int block, int x, int y);
+// The cluebook's file the scan read (host path) - for a page counted across its parts (*page in), the part it is in
+// and the page there (*page out); "" when none noted
+std::string book_file(const std::string& cache, int* page);
+// The scan found the game's cluebook but not one the engine knows (no maps): the star opens it (Tom, 2026-12-05)
+bool unknown_book(const std::string& cache);
 
 } // namespace cluemaps

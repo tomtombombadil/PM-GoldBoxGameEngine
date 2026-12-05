@@ -2850,7 +2850,7 @@ void scan_begin(bool& any)
     scan_done = scan_progress = scan_summary = false;
     screen = Screen::Scan;
     // (the scan's lines kept apart, for Report a Problem / Send Logs - log.txt is replaced at the next start: Tom,
-    // 2026-12-06. Into SCANLOG.NEW; a scan that found games anew keeps it as SCANLOG.TXT - discover's end)
+    // 2026-12-05. Into SCANLOG.NEW; a scan that found games anew keeps it as SCANLOG.TXT - discover's end)
     {
         const std::string dir = std::string(games::kRootDir) + "/" + library::kCacheDir;
         plat::mkdir(dir.c_str());
@@ -3302,6 +3302,11 @@ int key_book_page()
         last_x = x;
         last_y = y;
         last = cluemaps::key_page(cur_cache, file, block, x, y);
+#ifdef __ANDROID__
+        // (a cluebook the engine doesn't know - no maps, no keys: the star opens the player's own book at its start -
+        // Tom, 2026-12-05)
+        if (!last && cluemaps::unknown_book(cur_cache)) last = 1;
+#endif
     }
     return last;
 }
@@ -3313,9 +3318,10 @@ bool key_open()
     std::string area;
     if (!key_entries(&ks, &area)) {
 #ifdef __ANDROID__
-        const int page = key_book_page();
-        if (page > 0 && game_sel >= 0 && game_sel < static_cast<int>(games_found.size())) {
-            const std::string pdf = cluemaps::find(games_found[game_sel]);
+        int page = key_book_page();
+        if (page > 0) {
+            // (the file the scan read - a book in parts: the part that page is in, and its page there)
+            const std::string pdf = cluemaps::book_file(cur_cache, &page);
             if (!pdf.empty()) {
                 android_open_pdf(pdf, "Cluebook", page);
                 return true;

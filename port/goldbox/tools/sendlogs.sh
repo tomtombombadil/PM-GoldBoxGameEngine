@@ -9,6 +9,10 @@ game="$1"; ver="$2"; reply="$3"; state="$4"
 RELAY="${GOLDBOX_RELAY_URL:-https://script.google.com/macros/s/AKfycbwzwY0ThckpiiYTi0npBbaCzLvE5ppzWmilPtgH-w4uclPy28K9YXqqs8jolAJIm3bh/exec}"
 fail() { echo "ERROR $*"; exit 1; }
 [ -d "$game" ] || fail "The port's folder wasn't found."
+# device.txt is written by the launch script at every start (empty on a full card - still sent): with none
+# at all the program was started by hand (a PC copy, a test), not by PortMaster - nothing to send
+# (Tom, 2026-12-05: such a run emailed a state with no device or log)
+[ -e "$game/device.txt" ] || fail "Start the port from PortMaster's Ports menu to send logs."
 command -v curl >/dev/null 2>&1 || fail "curl not found on this firmware."
 
 # What the launch script wrote about this device (device.txt: name=value)
