@@ -3,6 +3,11 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.53.1] - 2026-12-04
+
+Built on the CYD engine 0.264.1 (was 0.264.0: its book count was one too many - the cluebook lookup read past the
+list of books; a fix only).
+
 ## [0.53.0] - 2026-12-04
 
 Built on the CYD engine 0.264.0 (was 0.263.0: more of the Dark Queen's cluebook maps).
