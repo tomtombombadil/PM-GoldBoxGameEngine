@@ -138,6 +138,64 @@ int main(int argc, char** argv)
         printf("    loudness %.0f\n", l_off);
         check(l_off < 50, "and nothing is heard");
     }
+    // The player's controls (Tom, 2026-12-05): Pause holds through a change of scene, Play comes back to the scene's
+    // folder; Next another track; Previous the one before; titles tidied
+    {
+        musicpack::set_on(true);
+        m.scene = play::MusicScene::Explore;
+        m.block = town;
+        hold(m, 2500);
+        const std::string before = musicpack::playing();
+        musicpack::set_paused(true);
+        hold(m, 1000);
+        check(musicpack::paused() && musicpack::now().paused, "Pause: paused");
+        if (out) check(loudness(out, 300) < 50, "and nothing is heard");
+        m.scene = play::MusicScene::Fight;
+        hold(m, 1000);
+        check(before == musicpack::playing(), "a fight while paused: nothing changes");
+        m.scene = play::MusicScene::Explore;
+        hold(m, 300);
+        musicpack::set_paused(false);
+        hold(m, 1500);
+        check(!musicpack::paused() && before == musicpack::playing(), "Play: the same track goes on");
+        if (out) check(loudness(out, 500) > 100, "and is heard");
+        const musicpack::Now n0 = musicpack::now();
+        printf("    now: %s (%s) %d / %d\n", n0.title.c_str(), n0.folder.c_str(), n0.pos, n0.len);
+        check(n0.on && n0.pos > 0, "Now: the time played");
+        musicpack::next();
+        hold(m, 1200);
+        const std::string after = musicpack::playing();
+        printf("    next: %s\n", after.c_str());
+        check(in_folder("Town"), "Next: another track of the folder");
+        musicpack::previous();
+        hold(m, 1200);
+        check(before == musicpack::playing(), "Previous: the track before");
+        musicpack::set_muted(true);
+        hold(m, 800);
+        if (out) check(loudness(out, 300) < 50, "Mute: nothing heard");
+        musicpack::set_muted(false);
+        bool len = false;
+        for (int t = 0; t < 5000 && !len; t += 250) {
+            hold(m, 250);
+            len = musicpack::now().len > 0;
+        }
+        printf("    length %d s\n", musicpack::now().len);
+        check(len, "the track's length known");
+        struct { const char* in; const char* out; } names[] = {
+            {"Town/radakan - old crypt.ogg", "Radakan - Old Crypt"},
+            {"Victory/466133__humanoide9000__victory-fanfare.mp3", "Victory Fanfare"},
+            {"Town/magical_theme.mp3", "Magical Theme"},
+            {"Dungeon/Facing the nightmare.ogg", "Facing the Nightmare"},
+            {"World/Heroic Demise (New).mp3", "Heroic Demise (New)"},
+            {"World/DarkWinds.OGG", "DarkWinds"},
+        };
+        for (const auto& c : names) {
+            const std::string t = musicpack::tidy(c.in);
+            printf("    %s -> %s\n", c.in, t.c_str());
+            check(t == c.out, "a title tidied");
+        }
+    }
+
     // The game left while music plays (the port's leave_game: off, no game, then the loop's empty state each frame) -
     // 0.46.0's fade came back up and played on at the game list (Tom, 2026-12-05)
     musicpack::set_game(g);

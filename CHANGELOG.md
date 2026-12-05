@@ -3,6 +3,28 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.57.0] - 2026-12-05
+
+Built on the CYD engine 0.264.3 (unchanged). Tom, 2026-12-05 10:15 (the mock-up
+https://claude.ai/artifact/B6PQHFVEaWuo8jqdWp6CVt approved: titles tidied, the time shown, the handhelds both a
+page and a combo).
+
+- **The GBC music's own controls**: Pause (holds through fights and new areas until Play - the track goes on where it
+  stopped), Next Track (another of the folder the game is in), Previous Track (the one before; again goes further
+  back), and Mute on Android. The Gold Box Companion itself has only Esc and F1 / F2.
+- **Handhelds: Start - Audio - Now Playing...** (in a game with GBC Music): the track's name and its time, Pause /
+  Play, Next Track, Previous Track, Music Volume. **In a game: Select + L1 / R1** the previous / next track, **Select
+  + R2** pause / play.
+- **The Android app's music panel** (channel 9, ops 26 - 30): the track, its folder and the place, the time, the three
+  keys and the volume with mute.
+- Track names tidied: "radakan - old crypt.ogg" reads "Radakan - Old Crypt", freesound's
+  "466133__humanoide9000__victory-fanfare.mp3" "Victory Fanfare". A track's length: a WAV's / OGG's from their
+  headers, an MP3's counted on a thread of its own - the game never waits for it.
+- Checked: `musicpack_test` on the Gold Box Companion's Steam pack (Tom's, 14 tracks, the nine games' text files -
+  the area folders by script block as read) and on a pack of tones, plain and under ASan / UBSan: pause through a
+  fight, play on the same track, next, previous, mute, the length, six titles; the smoke test (Check for GBC Music
+  finds a pack copied in, none before it). Not tried on a device.
+
 ## [0.56.0] - 2026-12-05
 
 Built on the CYD engine 0.264.3 (unchanged). Tom, 2026-12-05 09:51: with the pack's text files in, Pool of Radiance's

@@ -46,4 +46,26 @@ void update(const play::MusicNow& now);
 // What plays now ("Combat/the-fury.mp3"; "" none) - for the log and the tests
 const char* playing();
 
+// The player's controls (Tom, 2026-12-05 - the app's music panel, the handhelds' Now Playing page and Select + L1 /
+// R1 / R2): Pause holds every scene (exploring, fights, Victory) until Play - leaving the game or Music off ends it;
+// Next: another track of the folder the game is in; Previous: the track played before (16 kept; again: further
+// back; none: this one from its start). Mute: silence, the volume kept.
+void set_paused(bool p);
+bool paused();
+void next();
+void previous();
+void set_muted(bool m);
+bool muted();
+// A track's file as a title: "radakan - old_crypt.ogg" -> "Radakan - Old Crypt", freesound's
+// "466133__author__victory-fanfare.mp3" -> "Victory Fanfare"
+std::string tidy(const std::string& path);
+// What plays: its title, its folder as the pack names it ("Town"), the seconds played and its length (-1 not known
+// yet); on false: nothing (not GBC Music, no game, no track)
+struct Now {
+    bool on = false, paused = false;
+    std::string title, folder;
+    int pos = 0, len = -1;
+};
+Now now();
+
 } // namespace musicpack

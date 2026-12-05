@@ -145,6 +145,7 @@ bool   ptr_on = false;
 bool   ptr_mode = false;        // the D-pad moves it
 Uint32 ptr_seen = 0;
 Uint32 ptr_held_since = 0;
+bool   select_held = false;     // Select is down now (its music combos)
 bool   select_alone = false;    // Select went down and nothing else since (Select + Start is the firmware's quit)
 
 // Held D-pad directions and their repeat
@@ -848,6 +849,7 @@ enum MenuItem : uint8_t {
     MDisplayPg, MAudioPg, MPlayPg, MJournal, MCheats, MQuickPg, MControlsPg, MSystemPg, MLeaveGame, MExit,
     MDisplay, MClueDark, MRotation, MChooser, MJFont, MGameScreen, MMapScreen, MPartyScreen, MJournalScreen,  // Display (all but the first two: Android's)
     MSound, MMusic, MVolume, MMusicVol, MGbcCheck,      // Audio
+    MNowPg, MMusInfo, MMusPause, MMusNext, MMusPrev,    // Audio - Now Playing (GBC Music in a game)
     MOriginal, MEnhancePg, MRulesPg, MFixGamesPg,       // Game Play
     MFont, MClueMaps, MRolls, MSaveInfo, MAutoJoin, MKeepMem, MCampFix, MCoins, MOil, MThrownStr, MBundles, MAddInfo, MMoreGuys, MPortrait, MGallery,    // Enhancements
     MRule,                                  // AD&D 1E Rules (arg: rules::adnd_info's row)
@@ -861,7 +863,7 @@ enum MenuItem : uint8_t {
     MDevImport, MDevMap, MDevDoor,          // Developer Mode (System's, once unlocked; MDevMap / MDevDoor: arg the row)
     MBack
 };
-enum class Page : uint8_t { Top, Display, Audio, Play, Enhance, Rules, FixGames, Fixes, Cheats, Quick, Controls, System,
+enum class Page : uint8_t { Top, Display, Audio, Music, Play, Enhance, Rules, FixGames, Fixes, Cheats, Quick, Controls, System,
                             Developer, DevMaps, DevDoors };
 struct MItem {
     MenuItem m;
@@ -883,6 +885,7 @@ Page page_parent(Page p)
     case Page::FixGames: return Page::Play;
     case Page::Fixes: return Page::FixGames;
     case Page::Developer: return Page::System;
+    case Page::Music: return Page::Audio;
     case Page::DevMaps:
     case Page::DevDoors: return Page::Developer;
     default: return Page::Top;
@@ -905,6 +908,7 @@ Page page_of(MenuItem m)
     case MFixGamesPg: return Page::FixGames;
     case MFixGame: return Page::Fixes;
     case MDevPg: return Page::Developer;
+    case MNowPg: return Page::Music;
     default: return Page::Top;
     }
 }
@@ -914,6 +918,7 @@ const char* page_title(Page p)
     switch (p) {
     case Page::Display: return "Display";
     case Page::Audio: return "Audio";
+    case Page::Music: return "Now Playing";
     case Page::Play: return "Game Play";
     case Page::Enhance: return "Enhancements";
     case Page::Rules: return "AD&D 1E Rules";
@@ -989,6 +994,9 @@ uint32_t comfort_bit(MenuItem m)
     }
 }
 
+// The GBC music's controls are offered: a game open, Music GBC Music, a pack found (Tom, 2026-12-05)
+bool music_controls() { return playing && cfg.music == 2 && musicpack::available(); }
+
 void menu_build()
 {
     menu_items.clear();
@@ -1042,7 +1050,15 @@ void menu_build()
         add(MVolume);
         add(MMusic);
         add(MMusicVol);
+        if (music_controls()) add(MNowPg);      // (Tom, 2026-12-05: the GBC music's own controls - in a game)
         add(MGbcCheck);         // (Tom, 2026-12-05: the music pack looked for / read again without a full Rescan)
+        break;
+    case Page::Music:
+        add(MMusInfo);
+        add(MMusPause);
+        add(MMusNext);
+        add(MMusPrev);
+        add(MMusicVol);
         break;
     case Page::Play:
         add(MOriginal);
@@ -1241,6 +1257,21 @@ void menu_label(const MItem& it, char* out, size_t cap)
     case MClueDark: snprintf(out, cap, "Cluebook Map Colors: %s", cfg.clue_dark ? "Dark" : "As Printed"); break;
     case MRescan: snprintf(out, cap, "Rescan Game Files"); break;
     case MGbcCheck: snprintf(out, cap, "Check for GBC Music"); break;
+    case MNowPg: snprintf(out, cap, "Now Playing..."); break;
+    case MMusInfo: {
+        const musicpack::Now n = musicpack::now();
+        if (!n.on) {
+            snprintf(out, cap, "Nothing playing");
+            break;
+        }
+        std::string t = n.title.size() > 22 ? n.title.substr(0, 21) + "~" : n.title;
+        if (n.len > 0) snprintf(out, cap, "%s  %d:%02d / %d:%02d", t.c_str(), n.pos / 60, n.pos % 60, n.len / 60, n.len % 60);
+        else snprintf(out, cap, "%s  %d:%02d", t.c_str(), n.pos / 60, n.pos % 60);
+        break;
+    }
+    case MMusPause: snprintf(out, cap, "%s", musicpack::paused() ? "Play" : "Pause"); break;
+    case MMusNext: snprintf(out, cap, "Next Track"); break;
+    case MMusPrev: snprintf(out, cap, "Previous Track"); break;
     case MClean: snprintf(out, cap, "Clean Up Game Files"); break;
     case MDevice: snprintf(out, cap, "Device Info"); break;
     case MAbout: snprintf(out, cap, "About"); break;
@@ -1330,6 +1361,17 @@ const char* menu_help(const MItem& it)
                "Companion music pack (its Music folder in GBC beside the games).";
     case MVolume: return "How loud the game's sound effects are. Left / Right change it.";
     case MMusicVol: return "How loud the music is. Left / Right change it.";
+    case MNowPg: return "The GBC music playing now: pause it, skip a track, go back one. In a game, Select + L1 / R1 is the "
+                        "previous / next track and Select + R2 pauses or plays.";
+    case MMusInfo: {
+        static std::string h;
+        const musicpack::Now n = musicpack::now();
+        h = n.on ? "From the music pack's " + n.folder + " folder" + (n.paused ? " - paused." : ".") : "No GBC music is playing.";
+        return h.c_str();
+    }
+    case MMusPause: return "Pause stops the music until you choose Play - through fights and new areas; the game goes on.";
+    case MMusNext: return "Another track from the folder the game is playing now.";
+    case MMusPrev: return "The track played before this one; again goes further back.";
     case MGbcCheck:
         return "Looks for a Gold Box Companion music pack (GBC/Music beside your games, or in a game's folder) and reads "
                "it again - after you add or change its music or its text files. Nothing else is scanned.";
@@ -4758,6 +4800,9 @@ void menu_press(int b)
             break;
         case MDevExport: dev_export(); break;
         case MGbcCheck: gbc_check(); break;
+        case MMusPause: musicpack::set_paused(!musicpack::paused()); break;
+        case MMusNext: musicpack::next(); break;
+        case MMusPrev: musicpack::previous(); break;
         case MDevImport: dev_import(); break;
         case MRescan:
             if (playing) leave_game();          // (in a game: leaves it first - the CYD's)
@@ -4827,7 +4872,9 @@ constexpr int kOpChooserPlay = 10, kOpLookAgain = 11, kOpChooserSelect = 12, kOp
               // version tapped seven times; the strip's Jump Here)
               kOpJump = 21, kOpJumpCancel = 22, kOpDevUnlock = 23, kOpDevHere = 24,
               // (two screens: the open journal / PDF moved to the screen without the game - the game goes on)
-              kOpJournalAway = 25;
+              kOpJournalAway = 25,
+              // (the GBC music panel - Tom, 2026-12-05: pause / play, next, previous, the volume (value), mute)
+              kOpMusPause = 26, kOpMusNext = 27, kOpMusPrev = 28, kOpMusVol = 29, kOpMusMute = 30;
 void menu_pick(int i, int k);
 void press(int b);
 
@@ -4947,6 +4994,20 @@ void android_op(int op, int index, int value)
             jlist_open = false;
             menu_open = false;
         }
+        return;
+    }
+    if (op >= kOpMusPause && op <= kOpMusMute) {
+        if (!music_controls()) return;
+        if (op == kOpMusPause) musicpack::set_paused(!musicpack::paused());
+        else if (op == kOpMusNext) musicpack::next();
+        else if (op == kOpMusPrev) musicpack::previous();
+        else if (op == kOpMusMute) musicpack::set_muted(!musicpack::muted());
+        else {
+            cfg.music_volume = static_cast<uint8_t>(value < 0 ? 0 : value > 100 ? 100 : value);
+            apply_music();
+            settings_save(conf_dir, cfg);
+        }
+        if (menu_open) menu_build();
         return;
     }
     if (op == kOpDevHere) {
@@ -5475,6 +5536,40 @@ std::string android_scan_text()
     return t;
 }
 
+// The GBC music panel (Tom, 2026-12-05; channel 9): "" none (not GBC Music in a game); else "music", paused (1 / 0),
+// the track's title, its folder, the area's name (the cluebook's, else ""), seconds played, its length (-1 not
+// known), the music volume, muted (1 / 0)
+std::string android_music_text()
+{
+    if (!music_controls()) return "";
+    const musicpack::Now n = musicpack::now();
+    // (the place's name: worked out when the party's square changes, not every frame)
+    static std::string area, key;
+    if (play::map()) {
+        char file[16] = "";
+        const int block = play::map_source(file, sizeof file);
+        char k[64];
+        snprintf(k, sizeof k, "%s:%d:%d:%d", file, block, play::pos_x(), play::pos_y());
+        if (key != k) {
+            key = k;
+            area = block >= 0 ? cluemaps::name(cur_cache, file, block, play::pos_x(), play::pos_y()) : std::string();
+        }
+    } else {
+        key.clear();
+        area.clear();
+    }
+    std::string t = "music\t";
+    t += musicpack::paused() ? "1\t" : "0\t";
+    field(t, n.on ? n.title.c_str() : "");
+    t += '\t';
+    field(t, n.on ? n.folder.c_str() : "");
+    t += '\t';
+    field(t, area.c_str());
+    t += '\t' + std::to_string(n.on ? n.pos : 0) + '\t' + std::to_string(n.on ? n.len : -1) + '\t' +
+         std::to_string(cfg.music_volume) + (musicpack::muted() ? "\t1" : "\t0");
+    return t;
+}
+
 void android_ui_tick()
 {
     if (!shell::on()) return;
@@ -5483,6 +5578,7 @@ void android_ui_tick()
     shell::text(shell::ChChooser, android_chooser_text());
     shell::text(shell::ChScan, android_scan_text());
     shell::text(shell::ChEditor, android_editor_text());
+    shell::text(shell::ChMusic, android_music_text());
     shell::pad_style(cfg.pad_size % 4, 100);
 }
 
@@ -5653,6 +5749,7 @@ void button(int b, bool down)
 {
     b = mapped(b);
     if (b == BSelect) {
+        select_held = down;
         // Pointer Mode on / off as Select comes up again (with nothing
         // pressed meanwhile)
         if (down) {
@@ -5664,6 +5761,15 @@ void button(int b, bool down)
             ptr_on = ptr_mode;
             ptr_seen = SDL_GetTicks();
         }
+        return;
+    }
+    // (Select + L1 / R1 / R2 in a game with GBC Music: the previous / next track, pause / play - Tom, 2026-12-05)
+    if (down && select_held && music_controls() && (b == BL1 || b == BR1 || b == BR2)) {
+        select_alone = false;
+        if (b == BL1) musicpack::previous();
+        else if (b == BR1) musicpack::next();
+        else musicpack::set_paused(!musicpack::paused());
+        if (menu_open) menu_build();
         return;
     }
     if (down) select_alone = false;

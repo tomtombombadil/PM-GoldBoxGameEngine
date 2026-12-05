@@ -200,6 +200,12 @@ and maintains it; it is the primary output of the Claude Project
   player's GBC/Music into `_CYD/GBCMUSIC.TXT`, the tracks decoded as they play (not converted - Tom's process-once
   rule is about what's MADE from files; decoding a track as it plays is playing it). Check with
   `build/musicpack_test` after a change there.
+  **Its controls** (Tom, 2026-12-05, mock-up https://claude.ai/artifact/B6PQHFVEaWuo8jqdWp6CVt approved; v0.57.0):
+  Pause / Play, Next Track, Previous Track - titles tidied, the time and length shown ("so long as it doesn't impact
+  the performance of the game": an MP3's length counted off the game's thread); the handhelds get **both** a page
+  (Audio - Now Playing...) and a combo (Select + L1 / R1 / R2); the app a music button and panel. Audio - Check for
+  GBC Music (v0.56.0) reads the pack again without a Rescan. The Steam GBC with its music is in the Project
+  (`GBC_Steam_wMusic.zip`, three tracks left out for size) - test the pack code against it.
 - **Every engine extra has its switch here** (Tom, 2026-11-14: "The
   cheats, quick actions, game fixes, and all that extra functionality
   needs to be added"): a new `play::Options` field or Game-menu tab in

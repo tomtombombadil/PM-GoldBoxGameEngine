@@ -9,6 +9,10 @@ a finished one moves to Done.
       games, Rescan Game Files (the scan says "Found the Gold Box Companion's music"), then Audio - Music: GBC Music.
       Listen: a Town / Dungeon track by area, Combat in a fight, a fanfare after a win, sound effects over the music
       without cutting it; Sound Effects Volume and Music Volume each on its own.
+- [ ] v0.57.0 **GBC Music's controls** on a handheld: in a game with GBC Music, Select + R1 (next track), Select + L1
+      (the track before), Select + R2 (pause, again to play - a fight while paused stays silent); Start › Audio › Now
+      Playing... (the track's name and time, the same three lines, Music Volume); Audio › Check for GBC Music after
+      adding or removing a track (no Rescan needed). And leave the game: the music stops.
 - [ ] **Developer Mode (0.41.0)** on a handheld: System › Device Info, press Select seven times, then System ›
       Developer - Developer Mode on (in a game, exploring), Jump to Map, Jump Here, a save (it should refuse),
       Developer Mode off (the game as it was).

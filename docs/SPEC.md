@@ -367,8 +367,21 @@ on screen the overlay is 320 again.
   again), World on an overland, the area's folder while exploring (an area the settings don't name: the last
   area's), nothing on the title screens; a random track of the folder (not the one just played), the next when
   it ends, 0.4 s fades between folders. GBC Music is greyed (passed over by Left / Right) without a pack.
+  **Audio - Check for GBC Music** (v0.56.0): the pack looked for / read again without Rescan Game Files, its
+  lines in a notice; a pack with no game settings files is said ("nothing will play"). The music stops when the
+  game is left (v0.56.0). **The player's controls** (Tom, 2026-12-05, v0.57.0 - the GBC itself has only Esc to
+  stop and F1 / F2 for the volume): **Pause** holds every scene (exploring, fights, Victory) until **Play** - the
+  track stays where it stopped; leaving the game or Music off ends a pause; **Next Track** another track of the
+  folder the game is in; **Previous Track** the track before (16 kept, again goes further back; none: this one
+  from its start); **Mute** (the app's panel) silence with the volume kept. Titles tidied ("radakan - old
+  crypt.ogg" -> "Radakan - Old Crypt", freesound's "466133__author__victory-fanfare" -> "Victory Fanfare"); the
+  time played and the length (a WAV's / OGG's from their headers, an MP3's frames counted on a thread of its own -
+  the game never waits). Handhelds: **Audio - Now Playing...** (in a game with GBC Music: the track and its time,
+  Pause / Play, Next Track, Previous Track, Music Volume) and in a game **Select + L1 / R1** previous / next track,
+  **Select + R2** pause / play (the menu open or not). The Android app: a music button in the Map / Party strip
+  (the pad's column when the strip is away) opening its panel (channel 9, ops 26 - 30).
   Checks: `build/musicpack_test` (target musicpack_test - the states fed in, the output recorded with
-  SDL_AUDIODRIVER=disk) and the play-test runner's PT_AUDIO / PT_CFG.
+  SDL_AUDIODRIVER=disk; the controls and the titles too) and the play-test runner's PT_AUDIO / PT_CFG.
 - **Game Sound**: Tandy, PC Speaker, then Darkness / Gateway / Treasures
   (that game's recordings lent to the older games, when its folder is in
   games/), Off; those three games always their own (or Off).
@@ -386,7 +399,8 @@ on screen the overlay is 320 again.
     are the port's own - Tom, 2026-11-17: "not buried".) **The Android app** (Tom, 2026-11-25): Rescan and
     Clean Up under System instead (System: Games Folder, Rescan Game Files, Clean Up Game Files, Device Info).
   - **Display**: Picture (the fit, section 5).
-  - **Audio**: Game Sound, Sound Effects Volume, Music (None / AdLib / GBC Music), Music Volume.
+  - **Audio**: Game Sound, Sound Effects Volume, Music (None / AdLib / GBC Music), Music Volume, Now Playing... (in
+    a game with GBC Music: its page), Check for GBC Music.
   - **Game Play**: Original Games (a switch: on - every Enhancement, AD&D
     1E Rule and Game Fix off, the game's own font, the cheat switches off, the
     player's set kept in settings.cfg's `saved_*` and given back when it

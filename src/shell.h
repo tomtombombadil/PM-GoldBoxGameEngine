@@ -56,7 +56,7 @@ void pad_style(int size, int alpha);
 // 4 the Companion's pictures' rows in use (the app lays them out), 5 an open journal entry (the app shows it),
 // 6 the Character Editor's page (main.cpp's android_editor_text; "" closed)
 enum Channel : int { ChDrawer = 0, ChNotice = 1, ChChooser = 2, ChScan = 3, ChCompanion = 4, ChJournal = 5, ChEditor = 6,
-                     ChJump = 7, ChDev = 8, ChCount = 9 };   // (7, 8: Developer Mode's square picker and badge)
+                     ChJump = 7, ChDev = 8, ChMusic = 9, ChCount = 10 };   // (7, 8: Developer Mode's square picker and badge; 9 the GBC music panel)
 void text(int channel, const std::string& t);
 
 // The second screen (Tom, 2026-12-04: dual-screen devices - the AYN Thor, the RG DS, a Retroid with its add-on):

@@ -237,6 +237,23 @@ def main():
         cfg = (conf / "settings.cfg").read_text()
         assert "fixes_off=18446744073709551615" in cfg and "comforts_off=32\n" in cfg, cfg
         (conf / "settings.cfg").unlink()
+        # (Audio - Check for GBC Music, Tom 2026-12-05: a pack copied in is found without a Rescan - GBC Music can then
+        # be chosen; none: Music passes it over)
+        gbc = t / "gbcgames"
+        gbc.mkdir()
+        run(exe, gbc, conf, "wait:100,start,menu:Audio,a,menu:Music:,right,quit")
+        assert "music=0" in (conf / "settings.cfg").read_text(), "GBC Music offered with no pack"
+        (gbc / "GBC" / "Music" / "Town").mkdir(parents=True)
+        import struct, wave
+        with wave.open(str(gbc / "GBC" / "Music" / "Town" / "tone.wav"), "wb") as w:
+            w.setnchannels(1); w.setsampwidth(2); w.setframerate(22050)
+            w.writeframes(b"".join(struct.pack("<h", (i * 40) % 8000) for i in range(22050)))
+        (gbc / "GBC" / "Music" / "01. Pool of Radiance.txt").write_text("<area_000_folder>\nTown\\\n</area_000_folder>\n")
+        run(exe, gbc, conf, "wait:100,start,menu:Audio,a,menu:Music:,right,right,quit")
+        assert "music=0" in (conf / "settings.cfg").read_text(), "the pack found without Rescan or Check"
+        run(exe, gbc, conf, "wait:100,start,menu:Audio,a,menu:Check_for_GBC,a,b,menu:Music:,right,right,quit")
+        assert "music=2" in (conf / "settings.cfg").read_text(), "Check for GBC Music didn't find the pack"
+        (conf / "settings.cfg").unlink()
         # 1b. A firmware with A and B reversed (Knulli; the launch script's
         # --ab-reversed): Confirm starts on B, once - the player's change stands
         run(exe, t / "nothing", conf, "wait:100,quit", extra=["--ab-reversed"])

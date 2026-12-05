@@ -16,8 +16,10 @@
 #include <cctype>
 #include <cstdio>
 #include <cstdlib>
+#include <memory>
 #include <random>
 #include <string>
+#include <thread>
 #include <vector>
 
 #if defined(__GNUC__)
@@ -281,6 +283,10 @@ struct Track {
         for (float& t : taps) t = static_cast<float>(t / sum);
     }
     std::string name;
+    // where it is and how long it is, in source frames (the panel's time: Tom, 2026-12-05) - total -1 not known yet
+    // (an MP3's is counted on a thread of its own: its whole file is read for it)
+    std::atomic<int64_t> read_frames{0};
+    std::shared_ptr<std::atomic<int64_t>> total = std::make_shared<std::atomic<int64_t>>(-1);
     ~Track()
     {
         if (kind == Mp3) drmp3_uninit(&mp3);
@@ -302,6 +308,7 @@ struct Track {
         else got = stb_vorbis_get_samples_short_interleaved(ogg, channels, raw, static_cast<int>(frames * channels));
         if (got <= 0) return false;
         if (got > want) got = want;
+        read_frames += got;
         float mono[2048 + kTaps - 1];
         for (int i = 0; i < kTaps - 1; ++i) mono[i] = hist[i];
         for (long i = 0; i < got; ++i) {
@@ -394,6 +401,21 @@ Track* open_track(const std::string& card_path)
         return nullptr;
     }
     t->design();
+    // (its length: a WAV's and an OGG's are in their headers; an MP3's frames counted apart, the game never waiting)
+    if (t->kind == Track::Wav) t->total->store(static_cast<int64_t>(t->wav.totalPCMFrameCount));
+    else if (t->kind == Track::Ogg) t->total->store(static_cast<int64_t>(stb_vorbis_stream_length_in_samples(t->ogg)));
+    else {
+        std::shared_ptr<std::atomic<int64_t>> out = t->total;
+        std::thread([host, out]() {
+            drmp3* m = new (std::nothrow) drmp3;
+            if (!m) return;
+            if (drmp3_init_file(m, host.c_str(), nullptr)) {
+                out->store(static_cast<int64_t>(drmp3_get_pcm_frame_count(m)));
+                drmp3_uninit(m);
+            }
+            delete m;
+        }).detach();
+    }
     // (the frame before the first: the first itself - no click)
     if (!t->refill()) {
         delete t;
@@ -411,14 +433,17 @@ int gain_step = 0;                      // + fading in, - fading out (a sample's
 std::atomic<bool> faded{false};         // a fade-out reached silence
 std::atomic<bool> ended{false};         // the track is over
 std::atomic<int> volume{70};            // percent (read by the audio thread)
+std::atomic<bool> hold{false};          // paused: once faded, the track stays where it is
+std::atomic<bool> mute{false};
 constexpr int kFadeSamples = kAudioHz * 2 / 5;     // 0.4 s
 
 // (in pull(): the music added to `out`, which holds the engine's sound or silence)
 void mix(int16_t* out, int n)
 {
     if (!live) return;
+    if (hold && gain == 0 && gain_step == 0) return;        // (paused: not a frame read - Play goes on from here)
     int16_t buf[1024];
-    const int vol = volume.load();
+    const int vol = mute ? 0 : volume.load();
     for (int done = 0; done < n;) {
         const int k = n - done < 1024 ? n - done : 1024;
         live->render(buf, k);
@@ -454,6 +479,9 @@ bool fading = false;                    // a fade-out asked for (the game's thre
 play::MusicScene last_scene = play::MusicScene::None;
 std::string last_track;
 std::string now_name;
+bool user_paused = false;               // the player's Pause (until Play, the game left or Music off)
+std::vector<std::string> history;       // the tracks played before this one, newest last (Previous)
+constexpr size_t kHistory = 16;
 std::mt19937 rng{std::random_device{}()};
 
 void swap_in(Track* t, bool fade_in)
@@ -492,6 +520,22 @@ std::string pick(const std::string& folder)
     return *c[std::uniform_int_distribution<size_t>(0, c.size() - 1)(rng)];
 }
 
+// A track by its path under the root, now (false: it won't open)
+bool play_file(const std::string& f)
+{
+    Track* t = open_track(pack.root + "/" + f);
+    if (!t) return false;
+    if (!now_name.empty() && now_name != f) {
+        history.push_back(now_name);
+        if (history.size() > kHistory) history.erase(history.begin());
+    }
+    last_track = f;
+    now_name = f;
+    SDL_Log("[music] %s", f.c_str());
+    swap_in(t, true);
+    return true;
+}
+
 void start(const std::string& folder)
 {
     cur_folder = folder;
@@ -505,12 +549,7 @@ void start(const std::string& folder)
         const std::string f = pick(folder);
         if (f.empty()) break;
         last_track = f;
-        if (Track* t = open_track(pack.root + "/" + f)) {
-            now_name = f;
-            SDL_Log("[music] %s", f.c_str());
-            swap_in(t, true);
-            return;
-        }
+        if (play_file(f)) return;
     }
     swap_in(nullptr, false);
     now_name.clear();
@@ -620,6 +659,9 @@ void set_game(games::Game g)
     victory = false;
     last_area.clear();
     want_folder.clear();
+    user_paused = false;
+    hold = false;
+    history.clear();
     if (cur_folder.size() || live) {
         fade_out();
         cur_folder.clear();
@@ -631,7 +673,9 @@ void set_on(bool v)
     if (v == on) return;
     on = v;
     if (!on) {
-        // (off: what plays fades - update() lets it go)
+        // (off: what plays fades - update() lets it go; a pause ends with it)
+        user_paused = false;
+        hold = false;
         fade_out();
         want_folder.clear();
     }
@@ -650,7 +694,12 @@ void update(const play::MusicNow& now)
     }
     if (now.fights_won != won_seen) {
         won_seen = now.fights_won;
-        if (!pack.victory.empty()) victory = true;
+        if (!pack.victory.empty() && !user_paused) victory = true;
+    }
+    // (paused: nothing changes until Play - what played stays where it stopped)
+    if (user_paused && on) {
+        last_scene = now.scene;
+        return;
     }
     if (on && pack.any) {
         // (a new fight: the last one's Victory track is over - the won fight is counted while its scene is
@@ -712,5 +761,126 @@ void update(const play::MusicNow& now)
 }
 
 const char* playing() { return live ? now_name.c_str() : ""; }
+
+bool paused() { return user_paused; }
+
+void set_paused(bool p)
+{
+    if (p == user_paused || (p && !on)) return;
+    user_paused = p;
+    if (dev) SDL_LockAudioDevice(dev);
+    if (p) {
+        hold = true;
+        if (live) gain_step = -(65536 / kFadeSamples) - 1;
+        fading = false;
+    } else {
+        hold = false;
+        // (the same folder as when it stopped: the track comes back up where it was; another: update() changes it)
+        if (live) {
+            faded = false;
+            gain_step = 65536 / kFadeSamples;
+        }
+    }
+    if (dev) SDL_UnlockAudioDevice(dev);
+}
+
+void next()
+{
+    if (!on || !pack.any) return;
+    set_paused(false);
+    if (cur_folder.empty() || cur_folder.back() == '\x01') return;
+    for (int tries = 0; tries < 4; ++tries) {
+        const std::string f = pick(cur_folder);
+        if (f.empty()) return;
+        if (play_file(f)) return;
+    }
+}
+
+void previous()
+{
+    if (!on || !pack.any) return;
+    set_paused(false);
+    while (!history.empty()) {
+        const std::string f = history.back();
+        history.pop_back();
+        Track* t = open_track(pack.root + "/" + f);
+        if (!t) continue;
+        last_track = f;
+        now_name = f;           // (not put back in the history: another Previous goes further back)
+        SDL_Log("[music] %s", f.c_str());
+        swap_in(t, true);
+        return;
+    }
+    // (nothing before it: this one from its start)
+    if (!now_name.empty()) {
+        if (Track* t = open_track(pack.root + "/" + now_name)) swap_in(t, true);
+    }
+}
+
+void set_muted(bool m) { mute = m; }
+bool muted() { return mute; }
+
+std::string tidy(const std::string& path)
+{
+    std::string n = path.substr(path.rfind('/') == std::string::npos ? 0 : path.rfind('/') + 1);
+    const size_t dot = n.rfind('.');
+    if (dot != std::string::npos && dot > 0) n.resize(dot);
+    // (freesound's "466133__author__title")
+    size_t k = 0;
+    while (k < n.size() && isdigit(static_cast<unsigned char>(n[k]))) ++k;
+    if (k > 0 && n.compare(k, 2, "__") == 0) {
+        const size_t second = n.find("__", k + 2);
+        if (second != std::string::npos && second + 2 < n.size()) n = n.substr(second + 2);
+    }
+    // ("_" and a "-" between words: spaces; " - " stays)
+    std::string w;
+    for (size_t i = 0; i < n.size(); ++i) {
+        const char c = n[i];
+        const bool spaced = i > 0 && i + 1 < n.size() && n[i - 1] == ' ' && n[i + 1] == ' ';
+        w += c == '_' || (c == '-' && !spaced) ? ' ' : c;
+    }
+    std::string out;
+    for (char c : w)
+        if (!(c == ' ' && (out.empty() || out.back() == ' '))) out += c;
+    while (!out.empty() && out.back() == ' ') out.pop_back();
+    // (each word's first letter a capital - the small ones aside, but for the first)
+    static const char* const kSmall[] = {"a", "an", "the", "and", "of", "in", "on", "to", "for", "at", "by", "or", nullptr};
+    size_t i = 0;
+    bool first = true;
+    while (i < out.size()) {
+        size_t e = out.find(' ', i);
+        if (e == std::string::npos) e = out.size();
+        const std::string word = out.substr(i, e - i);
+        bool small = false;
+        for (const char* const* s = kSmall; *s; ++s)
+            if (word == *s) small = true;
+        if ((!small || first) && islower(static_cast<unsigned char>(out[i])))
+            out[i] = static_cast<char>(toupper(static_cast<unsigned char>(out[i])));
+        first = word == "-";
+        i = e + 1;
+    }
+    return out;
+}
+
+Now now()
+{
+    Now n;
+    n.on = on && pack.any && (live || user_paused) && !now_name.empty();
+    if (!n.on) return n;
+    n.paused = user_paused;
+    n.title = tidy(now_name);
+    const size_t slash = now_name.rfind('/');
+    n.folder = slash == std::string::npos ? std::string() : now_name.substr(0, slash);
+    if (dev) SDL_LockAudioDevice(dev);
+    if (live) {
+        const int rate = live->rate > 0 ? live->rate : 1;
+        n.pos = static_cast<int>(live->read_frames.load() / rate);
+        const int64_t t = live->total->load();
+        n.len = t > 0 ? static_cast<int>(t / rate) : -1;
+        if (n.len > 0 && n.pos > n.len) n.pos = n.len;
+    }
+    if (dev) SDL_UnlockAudioDevice(dev);
+    return n;
+}
 
 } // namespace musicpack
