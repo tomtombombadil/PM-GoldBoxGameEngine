@@ -82,11 +82,8 @@ a finished one moves to Done.
 - [ ] **Steam Treasures' Quick Reference Card** (640,638 bytes): PDFS.TXT says "-1 pages /ID -" - the engine's
       `pdf::open_large` can't open it (qpdf: 4 pages, no errors, an /ID in the trailer; its xref has many free
       entries at offset 0). Only the note is hurt (the app's viewer is Android's own); the engine's reader to look at.
-- [ ] **Restoration and No Race Limits** (found 2026-12-05 checking the old "Restoration ... level == limit" item):
-      Restoration has race limits of its own (the original's routine, `restore_limited` in the engine's create.cpp,
-      lower than training's) and applies them with the cheat ON too - a dwarf fighter trained past his limit with
-      the cheat, then drained, can't be restored past 7 / 8. The cheat says no race stops a class's levels: an engine
-      fix (the CYD repo, `if (g_race_limits && restore_limited(...))`), not done yet.
+- [x] v0.58.0 (engine 0.264.4, the other session's, with the pin): **Restoration and No Race Limits** - the cheat
+      takes Restoration's own race limits away too.
 - [ ] **Developer Mode** (0.41.0): checked on the PC (Curse Steam: on, Jump to Map, the picker, a save refused, Doors,
       off; v0.44.2: Export then Import, every file the same after the round trip). Not yet: Export through the real
       relay end to end (its 3 MB limit); the Dark Queen (no maps listed yet).
