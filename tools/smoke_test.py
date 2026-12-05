@@ -77,8 +77,10 @@ def update_test(exe):
             (t / (name + ".sha256")).write_text(hashlib.sha256((t / name).read_bytes()).hexdigest() + "  " + name + "\n")
             return name
 
-        def publish(*names):          # (as GitHub lists releases: newest first, a field a line)
-            rels = [{"tag_name": "v" + n.split("-v")[1][:-4], "prerelease": True,
+        def publish(*names, stable=(), notes=None):   # (as GitHub lists releases: newest first, a field a line;
+            notes = notes or {}                      # stable: the names published as stable; notes: a body each)
+            rels = [{"tag_name": "v" + n.split("-v")[1][:-4], "prerelease": n not in stable,
+                     "body": notes.get(n, ""),
                      "assets": [{"browser_download_url": f"file://{t}/{n}"},
                                 {"browser_download_url": f"file://{t}/{n}.sha256"}]} for n in names]
             import json
@@ -103,11 +105,19 @@ def update_test(exe):
         (game / "conf").mkdir(exist_ok=True)
         (game / "conf" / "settings.cfg").write_text("volume=30\n")
         second = release("99.0.0", "#!/bin/bash\necho THE NEW VERSION RUNS\n")
-        publish(second, first)
-        env["GOLDBOX_ARGS"] = f"--script wait:100,{MENU_UPDATE}a,wait:100,a,wait:100,a,wait:3000,quit"
+        # (a stable 98 beside the pre-release 99, as Pocket Curator's two channels: X shows both versions' notes,
+        # B goes back to the offer, Y takes the pre-release)
+        stable = release("98.0.0", "#!/bin/bash\necho THE STABLE RUNS\n")
+        publish(second, stable, first, stable=(stable,),
+                notes={second: "## 99.0.0\r\n- **Pre** note \"quoted\"\r\n", stable: "## 98.0.0\r\n- Stable note"})
+        env["GOLDBOX_ARGS"] = (f"--script wait:100,{MENU_UPDATE}a,wait:100,x,wait:100,b,wait:100,y,wait:100,a,"
+                               "wait:3000,quit")
         r = subprocess.run(["/bin/bash", str(ports / "Gold Box Game Engine.sh")], env=env, capture_output=True, text=True, timeout=180)
         print(r.stdout, r.stderr, sep="")
-        assert "Update Found" in r.stdout and "99.0.0" in r.stdout, "the check didn't find the release"
+        assert "Update Found" in r.stdout and "98.0.0 and the pre-release 99.0.0" in r.stdout, "the check didn't offer both"
+        assert "What's New" in r.stdout and "Stable note" in r.stdout and 'Pre note "quoted"' in r.stdout, \
+            "What's New didn't show both versions' notes"
+        assert "THE STABLE RUNS" not in r.stdout, "Y took the stable"
         assert "THE NEW VERSION RUNS" in r.stdout, "the update wasn't applied and started"
         assert (game / "VERSION").read_text().strip() == "99.0.0" and not (game / ".update").exists()
         assert "volume=30" in (game / "conf" / "settings.cfg").read_text(), "settings were lost"

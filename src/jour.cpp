@@ -1161,4 +1161,39 @@ std::string app_entry(int font)
     return out;
 }
 
+// The whole book as text (BOOK.TXT, made by the scan): each page under its number (Tom, 2026-10-31 on the CYD: "the
+// book" - the handhelds' Journal list ends with it, 2026-12-05). False: no BOOK.TXT, or not one.
+bool book_text(const std::string& cache_dir, std::string& out)
+{
+    out.clear();
+    FILE* f = fopen(pm::host_path((cache_dir + "/BOOK.TXT").c_str()).c_str(), "rb");
+    if (!f) return false;
+    std::string b;
+    char buf[8192];
+    size_t got;
+    while ((got = fread(buf, 1, sizeof buf, f)) > 0) b.append(buf, got);
+    fclose(f);
+    auto u16 = [&](size_t at) { return static_cast<uint32_t>(static_cast<uint8_t>(b[at]) | static_cast<uint8_t>(b[at + 1]) << 8); };
+    auto u32 = [&](size_t at) { return u16(at) | u16(at + 2) << 16; };
+    if (b.size() < 8 || b.compare(0, 4, "GBB1") != 0) return false;
+    const uint32_t pages = u16(6);
+    if (!pages || b.size() < 8 + 4 * (static_cast<size_t>(pages) + 1)) return false;
+    for (uint32_t p = 0; p < pages; ++p) {
+        const uint32_t a = u32(8 + 4 * p), e = u32(8 + 4 * (p + 1));
+        if (a > e || e > b.size()) return false;
+        std::string page = b.substr(a, e - a);
+        while (!page.empty() && (page.back() == '\n' || page.back() == ' ')) page.pop_back();
+        if (page.empty()) continue;
+        out += "Page " + std::to_string(p + 1);
+        for (size_t i = 0; i < page.size();) {      // (its paragraphs a gap apart - empty ones dropped)
+            size_t e = page.find('\n', i);
+            if (e == std::string::npos) e = page.size();
+            if (e > i) out += "\n\n" + page.substr(i, e - i);
+            i = e + 1;
+        }
+        out += "\n\n";
+    }
+    return !out.empty();
+}
+
 } // namespace jour

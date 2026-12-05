@@ -42,6 +42,10 @@ void close(pic::Canvas& game);
 // windows") - its title, its words ('\n' a line's end, a blank line a gap)
 bool open_text(const std::string& title, const std::string& text, pic::Canvas& game);
 
+// The whole book as text, a page under its number (BOOK.TXT, made by the scan; the Journal list's Whole Journal).
+// False: there is none (a scanned book's PDF has no text).
+bool book_text(const std::string& cache_dir, std::string& out);
+
 // The viewer's keys
 void scroll(int lines);         // a line up / down (pictures: a few rows)
 void page(int pages);

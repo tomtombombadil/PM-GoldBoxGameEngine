@@ -16,4 +16,7 @@ showed. They need real game files and are run by hand:
   race.py <n> <race> <rolls> tag=cfg ...   Race Adjustments - average rolled abilities
   norace.py <n> tag=cfg ...   Disable Race Level Limits - Darkness (Steam: its second saved game), the Trainer's lines
   racecap.py <slot> ...       the same cheat at / near / past the limit: a prepared save (see its head), cheat off then on
+  edview.py <exe> <games> <n> <out> "<item>"   a switch's effect on View (Thrown Strength, Thrown Weapons, Magic
+                          Items): the item given and readied by the port's Character Editor - its head lists the cases
+  bundle.py <exe> <games> <n> <out>       Scroll Bundles - Join on two scrolls the editor gave
 <game n> counts from 1. Scratch-grown scripts: read before reuse.

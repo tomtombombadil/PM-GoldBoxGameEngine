@@ -111,6 +111,7 @@ bool key_entries(std::vector<std::pair<std::string, std::string>>* out, std::str
 int key_book_page();                                                                           // (below)
 bool              jlist_open = false;
 int               jlist_sel = 0;
+bool              jlist_book = false;       // (the handhelds: the list ends with Whole Journal - the scan's BOOK.TXT)
 std::vector<jour::Document> jlist_docs;   // (Android: the game's PDFs, listed under its entries)
 
 // A message over everything, until a button (errors, journal mentions)
@@ -469,6 +470,36 @@ void centred(int row, const char* s, uint32_t fg, uint32_t bg = video::kClear)
 
 // Text wrapped at word ends into cols columns from (col, row); returns the
 // row after the last line
+// (skip / show: lines left out at the top, at most this many drawn - a notice that scrolls; then the return is
+// the text's whole count of lines)
+int wrapped(int col, int row, int cols, const std::string& s, uint32_t fg, int skip, int show)
+{
+    size_t i = 0;
+    int n = 0, y = row * 8;
+    while (i < s.size()) {
+        while (i < s.size() && s[i] == ' ') ++i;
+        if (i >= s.size()) break;
+        size_t end = i, brk = i;
+        bool nl = false;
+        while (end < s.size() && end - i < static_cast<size_t>(cols)) {
+            if (s[end] == '\n') {
+                nl = true;
+                break;
+            }
+            if (s[end] == ' ') brk = end;
+            ++end;
+        }
+        if (end < s.size() && !nl && s[end] != ' ' && brk > i) end = brk;
+        if (n >= skip && n < skip + show) {
+            video::text_at(col * 8, y, s.substr(i, end - i).c_str(), fg);
+            y += 10;
+        }
+        ++n;
+        i = end + (nl ? 1 : 0);
+    }
+    return n;
+}
+
 int wrapped(int col, int row, int cols, const std::string& s, uint32_t fg)
 {
     size_t i = 0;
@@ -633,7 +664,14 @@ void        sound_cycle(int step);
 // ---- The network jobs (tools/update.sh, tools/sendlogs.sh) ------------------
 enum class Job : uint8_t { None, Check, Fetch, Logs };
 Job         job = Job::None;
-std::string update_tag, update_zip, update_sha;     // the release a check found
+std::string update_tag, update_zip, update_sha;     // the release to download (the one the player chose)
+// What a check found (Tom, 2026-12-05 - Pocket Curator's two channels): the newest stable and the newest
+// pre-release, each only when newer than this version (the pre-release only when newer than the stable too);
+// their release notes a line each (the CHANGELOG's section)
+struct Offer {
+    std::string tag, zip, sha, notes;
+};
+Offer offer_stable, offer_pre;
 std::string update_staged;                          // downloaded: this version starts at the next launch
 bool        restart_wanted = false;
 
@@ -644,12 +682,20 @@ struct Notice {
     const char* yes = nullptr;      // Confirm's label (nullptr: none)
     const char* no = "Close";       // Back's
     void (*on_yes)() = nullptr;
+    const char* alt = nullptr;      // Y's (the updater's second choice - Tom's Pocket Curator: A stable, Y pre-release)
+    void (*on_alt)() = nullptr;
+    const char* info = nullptr;     // X's (the updater's What's New)
+    void (*on_info)() = nullptr;
+    void (*on_no)() = nullptr;      // Back's, when it goes somewhere (What's New: back to the offer)
+    int         top = 0;            // the body's first line shown (Up / Down, L2 / R2 scroll a long one)
+    int         lines = 0;          // the body's lines (draw_notice counts them)
 };
 Notice notice;
 
 void show_notice(const char* title, const std::string& body, const char* yes = nullptr, void (*on_yes)() = nullptr,
                  const char* no = "Close")
 {
+    notice = Notice{};
     notice.open = true;
     notice.title = title;
     notice.body = body;
@@ -697,6 +743,104 @@ void update_fetch()
             tool("update.sh") + " fetch " + task::quoted(update_tag) + " " + task::quoted(update_zip) + " " +
                 task::quoted(update_sha) + " " + task::quoted(port_dir()),
             "Updating", "Downloading the new version...");
+}
+
+// The check's result: A the stable (or the only one), Y the pre-release, X What's New, B Later
+long version_number(const std::string& v);
+void update_offer();
+void offer_take(const Offer& o)
+{
+    update_tag = o.tag;
+    update_zip = o.zip;
+    update_sha = o.sha;
+    update_fetch();
+}
+void offer_first() { offer_take(offer_stable.tag.empty() ? offer_pre : offer_stable); }
+void offer_second() { offer_take(offer_pre); }
+void offer_notes()
+{
+    std::string b;
+    for (const Offer* o : {&offer_stable, &offer_pre}) {
+        if (o->tag.empty()) continue;
+        if (!b.empty()) b += "\n\n";
+        b += "Version " + o->tag.substr(1) + (o == &offer_pre ? " (a pre-release)" : "") + ":\n";
+        b += o->notes.empty() ? "(no notes)" : o->notes;
+    }
+    show_notice("What's New", b, nullptr, nullptr, "Back");
+    notice.on_no = update_offer;
+}
+void update_offer()
+{
+    const bool s = !offer_stable.tag.empty(), p = !offer_pre.tag.empty();
+    std::string body;
+    if (s && p)
+        body = "Version " + offer_stable.tag.substr(1) + " and the pre-release " + offer_pre.tag.substr(1) +
+               " are out. You have " PM_VERSION ".";
+    else
+        body = "Version " + (s ? offer_stable : offer_pre).tag.substr(1) + (p ? " (a pre-release)" : "") +
+               " is out. You have " PM_VERSION ".";
+    show_notice("Update Found", body, s && p ? "Stable" : "Download", offer_first, "Later");
+    if (s && p) {
+        notice.alt = "Pre-release";
+        notice.on_alt = offer_second;
+    }
+    notice.info = "What's New";
+    notice.on_info = offer_notes;
+}
+
+// A check's lines into the two offers (update.sh: STABLE_* / PREREL_*, NOTE <tag> <line>; an older script's TAG /
+// ZIP / SHA / PRE alone: that one as the offer of its kind)
+void read_offers(const std::string& out)
+{
+    offer_stable = offer_pre = Offer{};
+    auto fill = [&](Offer& o, const char* k) {
+        o.tag = task::field(out, (std::string(k) + "_TAG").c_str());
+        o.zip = task::field(out, (std::string(k) + "_ZIP").c_str());
+        o.sha = task::field(out, (std::string(k) + "_SHA").c_str());
+    };
+    fill(offer_stable, "STABLE");
+    fill(offer_pre, "PREREL");
+    if (offer_stable.tag.empty() && offer_pre.tag.empty()) {
+        Offer& o = task::field(out, "PRE") == "1" ? offer_pre : offer_stable;
+        o.tag = task::field(out, "TAG");
+        o.zip = task::field(out, "ZIP");
+        o.sha = task::field(out, "SHA");
+    }
+    const long cur = version_number(PM_VERSION);
+    if (offer_stable.tag.size() < 2 || offer_stable.zip.empty() || version_number(offer_stable.tag) <= cur) offer_stable = Offer{};
+    if (offer_pre.tag.size() < 2 || offer_pre.zip.empty() || version_number(offer_pre.tag) <= cur ||
+        (!offer_stable.tag.empty() && version_number(offer_pre.tag) <= version_number(offer_stable.tag)))
+        offer_pre = Offer{};
+    // (the notes: "NOTE v0.58.0 <line>" - markdown's marks dropped, blank lines kept)
+    size_t i = 0;
+    while (i < out.size()) {
+        size_t e = out.find('\n', i);
+        if (e == std::string::npos) e = out.size();
+        const std::string l = out.substr(i, e - i);
+        i = e + 1;
+        if (l.compare(0, 5, "NOTE ") != 0) continue;
+        const size_t sp = l.find(' ', 5);
+        const std::string tag = l.substr(5, sp == std::string::npos ? std::string::npos : sp - 5);
+        std::string text = sp == std::string::npos ? "" : l.substr(sp + 1);
+        while (!text.empty() && (text[0] == '#' || text[0] == ' ')) text.erase(0, 1);
+        if (text.compare(0, 2, "- ") == 0 || text.compare(0, 2, "* ") == 0) text = "- " + text.substr(2);
+        for (size_t k; (k = text.find("**")) != std::string::npos;) text.erase(k, 2);
+        for (size_t k; (k = text.find('`')) != std::string::npos;) text.erase(k, 1);
+        Offer* o = tag == offer_stable.tag ? &offer_stable : tag == offer_pre.tag ? &offer_pre : nullptr;
+        if (!o) continue;
+        // (the CHANGELOG's lines are wrapped at ~120 letters: a paragraph's lines joined again, its points and
+        // blank lines kept; a heading that only says the version left out)
+        if (o->notes.empty() && (text.empty() || text == tag.substr(1) || text == tag)) continue;
+        if (text.empty()) {
+            if (o->notes.size() >= 1 && o->notes.back() != '\n') o->notes += "\n\n";
+        } else if (o->notes.empty() || o->notes.back() == '\n') {
+            o->notes += text;
+        } else {
+            o->notes += (text.compare(0, 2, "- ") == 0 ? "\n" : " ") + text;
+        }
+    }
+    for (Offer* o : {&offer_stable, &offer_pre})
+        while (!o->notes.empty() && o->notes.back() == '\n') o->notes.pop_back();
 }
 
 void update_check()
@@ -778,18 +922,12 @@ void job_tick()
         return;
     }
     if (was == Job::Check) {
-        update_tag = task::field(out, "TAG");
-        update_zip = task::field(out, "ZIP");
-        update_sha = task::field(out, "SHA");
-        const bool pre = task::field(out, "PRE") == "1";
-        if (update_tag.size() < 2 || version_number(update_tag) <= version_number(PM_VERSION)) {
+        read_offers(out);
+        if (offer_stable.tag.empty() && offer_pre.tag.empty()) {
             show_notice("Updates", "This is the newest version (" PM_VERSION ").");
             return;
         }
-        show_notice("Update Found",
-                    "Version " + update_tag.substr(1) + (pre ? " (a pre-release)" : "") +
-                        " is out. You have " PM_VERSION ".",
-                    "Download", update_fetch, "Later");
+        update_offer();
     } else if (was == Job::Fetch) {
         update_staged = task::field(out, "STAGED");
         if (update_staged.size() < 2) {     // (no "STAGED vX" though the script ended well: nothing staged - m3)
@@ -809,10 +947,23 @@ void draw_notice()
 {
     box(3, 6, 34, 13);
     centred(7, notice.title.c_str(), video::kGold);
-    wrapped(4, 9, 32, notice.body, video::kCream);
+    // (the body: 7 lines - 6 with a second row of buttons; a longer one scrolls, marks at the right)
+    const bool two = job == Job::None && (notice.alt || notice.info);
+    const int room = two ? 6 : 7;
+    notice.lines = wrapped(4, 9, 32, notice.body, video::kCream, notice.top, room);
+    for (int k = 0; k < 4; ++k) {      // (more above / below: small arrowheads at the right, as the menu's)
+        if (notice.top > 0) video::fill(292 - k, 9 * 8 + k, 2 * k + 1, 1, video::kGold);
+        if (notice.top + room < notice.lines) video::fill(292 - k, 9 * 8 + room * 10 - 4 - k, 2 * k + 1, 1, video::kGold);
+    }
     char line[41] = "";
+    if (two) {
+        if (notice.alt && notice.info) snprintf(line, sizeof line, "Y: %s   X: %s", notice.alt, notice.info);
+        else snprintf(line, sizeof line, "%s: %s", notice.alt ? "Y" : "X", notice.alt ? notice.alt : notice.info);
+        centred(17, line, video::kMuted);
+    }
     if (job != Job::None) snprintf(line, sizeof line, "Please wait...");
     else if (notice.yes) snprintf(line, sizeof line, "%s: %s   %s: %s", confirm_name(), notice.yes, back_name(), notice.no);
+    else if (notice.lines > room) snprintf(line, sizeof line, "Up / Down: More   %s: %s", back_name(), notice.no ? notice.no : "Close");
     else snprintf(line, sizeof line, "%s: %s", confirm_name(), notice.no ? notice.no : "Close");
     centred(18, line, video::kMuted);
 }
@@ -1321,7 +1472,7 @@ const char* menu_help(const MItem& it)
     case MDisplayPg: return "How the picture fills the screen.";
     case MAudioPg: return "Sound effects, music and volume.";
     case MPlayPg: return "Original Games, the Enhancements, the AD&D 1E Rules and the Game Fixes.";
-    case MJournal: return "The journal entries the game has told you to read so far.";
+    case MJournal: return "The journal entries the game has told you to read so far - and the whole journal, where its text could be read.";
     case MCheats: return playing ? "Healer, Merchant, Sanctuary, Trainer, Max Hit Points, Race Level Limits." : "Max Hit Points, Race Level Limits. The other cheats are here while a game is played.";
     case MQuickPg: return "What Quick may do for each member of the party in a fight.";
     case MControlsPg: return "What each button does, and the buttons' settings.";
@@ -1896,7 +2047,7 @@ void draw_menu()
     }
     const int hy = 196 - hl * 9 - 3;
     video::fill(x0 + 4, hy - 4, w - 8, 1, video::kEdge);
-    wrap_at(x0 + 8, hy, cols, help, video::kCream, hl);
+    if (!jlist_open) wrap_at(x0 + 8, hy, cols, help, video::kCream, hl);    // (the Journal list over it: it showed through)
 }
 
 // ---- Quick Actions ---------------------------------------------------------
@@ -2531,7 +2682,7 @@ bool prepare_game_files(const library::GameDir& g, const std::string& cache)
     }
     return play::game_prepared(cache.c_str());
 }
-constexpr char kScanTag[] = "scan 9";       // (2: engine 0.198.1 - journals read anew, music 16-bit; 3: 0.199 - Queen's and Champions' music; 4: 0.200.4 - journal sections read anew; 5: 0.200.6 / 0.201.0 - the Steam Treasures journal, GOG Secret entry 45: journals made anew; 6: 0.221.3 - the Steam journals' text: standard fonts' widths, word gaps; 7: 0.221.6 - the Steam journals' text corrected; 8: 0.221.7 - the Dark Queen's letter a picture; 9: 0.235.0 - Treasures' first journal map cleaned up, made anew where older)
+constexpr char kScanTag[] = "scan 10";      // (10: 0.264.6 - a Game.dat journal entry cut short finished from the book; 2: engine 0.198.1 - journals read anew, music 16-bit; 3: 0.199 - Queen's and Champions' music; 4: 0.200.4 - journal sections read anew; 5: 0.200.6 / 0.201.0 - the Steam Treasures journal, GOG Secret entry 45: journals made anew; 6: 0.221.3 - the Steam journals' text: standard fonts' widths, word gaps; 7: 0.221.6 - the Steam journals' text corrected; 8: 0.221.7 - the Dark Queen's letter a picture; 9: 0.235.0 - Treasures' first journal map cleaned up, made anew where older)
 std::vector<std::string> scan_log;
 bool                     scan_done = false, scan_progress = false;
 bool                     scan_from_menu = false;  // (the Android app: Rescan / Clean Up - Continue back to the menu)
@@ -3204,7 +3355,7 @@ bool journal_due()
 // The entries met so far (the Start menu's Journal)
 void draw_jlist()
 {
-    const int n = play::journal_seen_count(), rows = 16;
+    const int seen = play::journal_seen_count(), n = seen + (jlist_book ? 1 : 0), rows = 16;
     box(8, 3, 24, rows + 3);
     centred(3, "Journal", video::kGold);
     int first = jlist_sel - rows / 2;
@@ -3213,23 +3364,42 @@ void draw_jlist()
     for (int i = first; i < n && i < first + rows; ++i) {
         char kind, name[40];
         int number;
-        if (!play::journal_seen(i, &kind, &number)) continue;
-        journal::mention_name(kind, number, name, sizeof name);
+        if (i == seen) snprintf(name, sizeof name, "Whole Journal");
+        else if (!play::journal_seen(i, &kind, &number)) continue;
+        else journal::mention_name(kind, number, name, sizeof name);
         const bool sel = i == jlist_sel;
         if (sel) video::fill(8 * 8 - 2, (5 + i - first) * 8 - 1, 24 * 8 + 4, 10, video::kLit);
         video::text(9, 5 + i - first, name, sel ? video::kCream : video::kMuted);
     }
     char line[41];
     snprintf(line, sizeof line, "%s: Read   %s: Back", confirm_name(), back_name());
-    centred(22, line, video::kMuted);
+    centred(21, line, video::kMuted);           // (inside the box: row 22 is the menu's help text - it showed through)
+}
+
+// The scan's BOOK.TXT in the journal viewer (the list's Whole Journal)
+void open_book()
+{
+    std::string body;
+    if (game_sel < 0 || game_sel >= static_cast<int>(games_found.size()) ||
+        !jour::book_text(library::cache_dir(games_found[game_sel]), body)) {
+        show_notice("Whole Journal", "The journal's text couldn't be read - Rescan Game Files makes it anew.");
+        return;
+    }
+    jlist_open = false;
+    menu_open = false;
+    key_by_y = false;
+    if (!jour::open_text("Whole Journal", body, cv)) return;
+    if (shell::on()) shell::text(shell::ChJournal, jour::app_entry(cfg.journal_font));
+    journal_detach();
 }
 
 void jlist_press(int b)
 {
-    const int n = play::journal_seen_count();
+    const int seen = play::journal_seen_count(), n = seen + (jlist_book ? 1 : 0);
     if (b == BUp && n) jlist_sel = (jlist_sel + n - 1) % n;
     else if (b == BDown && n) jlist_sel = (jlist_sel + 1) % n;
     else if (b == BB || b == BStart) jlist_open = false;
+    else if (b == BA && jlist_book && jlist_sel == seen) open_book();
     else if (b == BA && n) {
         char kind;
         int number;
@@ -4766,6 +4936,14 @@ void menu_press(int b)
                 break;
             }
 #endif
+#ifndef __ANDROID__
+            jlist_book = plat::exists((library::cache_dir(games_found[game_sel]) + "/BOOK.TXT").c_str());
+#endif
+            if (play::journal_seen_count() <= 0 && jlist_book) {
+                jlist_open = true;
+                jlist_sel = 0;
+                break;
+            }
             if (play::journal_seen_count() <= 0) {
                 show_notice("Journal", "The game hasn't told you to read a journal entry yet. Each one it mentions is listed here.");
                 break;
@@ -5606,11 +5784,21 @@ void press(int b)
     if (b <= BRight && !ptr_mode) ptr_on = false;
     if (notice.open) {
         if (job != Job::None) return;               // (working: nothing to press yet)
-        if (b == BA || b == BB || b == BStart) {
-            void (*go)() = b == BA ? notice.on_yes : nullptr;
-            notice.open = false;
-            if (go) go();
+        const int room = notice.alt || notice.info ? 6 : 7, last = notice.lines > room ? notice.lines - room : 0;
+        if (b == BUp || b == BL2 || b == BDown || b == BR2) {
+            notice.top += b == BUp ? -1 : b == BDown ? 1 : b == BL2 ? -room : room;
+            notice.top = notice.top < 0 ? 0 : notice.top > last ? last : notice.top;
+            return;
         }
+        void (*go)() = nullptr;
+        if (b == BA && !notice.yes && notice.on_no && last > 0) return;     // (a scrolling page: Back leaves it)
+        if (b == BA) go = notice.on_yes ? notice.on_yes : notice.yes ? nullptr : notice.on_no;
+        else if (b == BY && notice.alt) go = notice.on_alt;
+        else if (b == BX && notice.info) go = notice.on_info;
+        else if (b == BB || b == BStart) go = notice.on_no;
+        else return;
+        notice.open = false;
+        if (go) go();
         return;
     }
     if (prompt_open) {
@@ -5909,9 +6097,12 @@ void touch_tap(int cx, int cy)
     const bool in_page = cx >= 8 && cx < 312 && cy >= 2 && cy < 198;     // (the menus' box)
     if (notice.open) {
         if (job != Job::None) return;
-        if (!notice.yes) press(BA);
-        else if (cx < 20 || cx >= 300 || cy < 44 || cy >= 156) press(BB);      // (outside the box: No)
-        else if (cy >= 136) press(cx < video::kW / 2 ? BA : BB);                // (its foot: Yes at the left, No at the right)
+        const bool two = notice.alt || notice.info;
+        if (cx < 20 || cx >= 300 || cy < 44 || cy >= 156) press(BB);             // (outside the box: No)
+        else if (two && cy >= 134 && cy < 144) press(notice.alt && (cx < video::kW / 2 || !notice.info) ? BY : BX);
+        else if (cy >= 144 || (!two && cy >= 136)) press(!notice.yes && notice.lines <= 7 ? BA : cx < video::kW / 2 && notice.yes ? BA : BB);
+        else if (notice.lines > (two ? 6 : 7)) press(cy < 100 ? BUp : BDown);    // (a long body: its top half up, its foot down)
+        else if (!notice.yes) press(BA);
         return;
     }
     if (prompt_open) {
@@ -5930,7 +6121,7 @@ void touch_tap(int cx, int cy)
             press(BB);
             return;
         }
-        const int n = play::journal_seen_count(), rows = 16;
+        const int n = play::journal_seen_count() + (jlist_book ? 1 : 0), rows = 16;
         int first = jlist_sel - rows / 2;
         if (first > n - rows) first = n - rows;
         if (first < 0) first = 0;

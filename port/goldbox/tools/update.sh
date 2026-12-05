@@ -6,7 +6,7 @@
 # staged/, READY written last; the launch script applies it at the start
 # of the next launch.
 #
-#   update.sh check                        -> TAG v0.3.0 / ZIP <url> / SHA <url> / PRE 0|1
+#   update.sh check                        -> TAG v0.3.0 / ZIP <url> / SHA <url> / PRE 0|1, STABLE_* / PREREL_*, NOTE <tag> <line>
 #   update.sh fetch <tag> <zip> <sha> <gamedir>   -> STAGED v0.3.0
 # A problem is one line: ERROR <what to tell the player>.
 REPO="tomtombombadil/PM-GoldBoxGameEngine"
@@ -26,18 +26,30 @@ excuse() {
 case "$1" in
 check)
   json="$(curl -sfL --connect-timeout 10 -m 25 -H 'Accept: application/vnd.github+json' "$API")" || fail "$(excuse)"
-  # The list is newest first, pre-releases included; GitHub prints a
-  # field a line. The first port zip named is the newest release's.
-  zip="$(printf '%s\n' "$json" | grep -o '"browser_download_url": *"[^"]*goldbox_port-v[0-9.]*\.zip"' | head -1 | sed -E 's/.*"(https?:[^"]+|file:[^"]+)"$/\1/')"
-  [ -n "$zip" ] || fail "No release found on GitHub yet."
-  tag="$(printf '%s' "$zip" | sed -E 's/.*goldbox_port-(v[0-9.]+)\.zip$/\1/')"
-  sha="$(printf '%s\n' "$json" | grep -o "\"browser_download_url\": *\"[^\"]*goldbox_port-$tag\.zip\.sha256\"" | head -1 | sed -E 's/.*"([a-z]+:[^"]+)"$/\1/')"
-  # (is that release a pre-release? its "prerelease" line follows its tag's)
-  pre="$(printf '%s\n' "$json" | grep -E '"tag_name"|"prerelease"' | grep -A1 "\"$tag\"" | grep -c 'true')"
-  echo "TAG $tag"
-  echo "ZIP $zip"
-  echo "SHA $sha"
-  echo "PRE $pre"
+  # The list is newest first, pre-releases included; GitHub prints a field a line. Per release: its tag,
+  # prerelease, port zip, checksum and notes (its "body" - the CHANGELOG section). Printed: the newest of all
+  # (TAG / ZIP / SHA / PRE, as before), the newest stable (STABLE_*) and the newest pre-release (PREREL_*), and
+  # the notes of those two a line at a time (NOTE <tag> <line>) - Pocket Curator's two channels (v0.54.1)
+  printf '%s\n' "$json" | awk '
+    function out(k, i) { if (i) { print k "_TAG " tag[i]; print k "_ZIP " zip[i]; print k "_SHA " sha[i] } }
+    function notes(i,   b, n, a, j, c) {
+      if (!i || done[tag[i]]++) return
+      b = body[i]; gsub(/\\r/, "", b); gsub(/\\t/, " ", b); gsub(/\\"/, "\"", b); gsub(/\\\\/, "\\", b)
+      n = split(b, a, /\\n/); c = 0
+      for (j = 1; j <= n && c < 80; j++) { print "NOTE " tag[i] " " a[j]; c++ }
+    }
+    /"tag_name":/ { r++; t = $0; sub(/.*"tag_name": *"/, "", t); sub(/".*/, "", t); tag[r] = t }
+    /"prerelease":/ && r { pre[r] = ($0 ~ /true/) }
+    /"browser_download_url":/ && r {
+      u = $0; sub(/.*"browser_download_url": *"/, "", u); sub(/".*/, "", u)
+      if (u ~ /goldbox_port-v[0-9.]+\.zip$/) zip[r] = u; else if (u ~ /goldbox_port-v[0-9.]+\.zip\.sha256$/) sha[r] = u }
+    /"body":/ && r { b = $0; sub(/^[^"]*"body": *"/, "", b); sub(/",? *$/, "", b); body[r] = b }
+    END {
+      for (i = 1; i <= r; i++) if (zip[i]) { if (!any) any = i; if (pre[i] && !p) p = i; if (!pre[i] && !s) s = i }
+      if (!any) { print "ERROR No release found on GitHub yet."; exit 1 }
+      print "TAG " tag[any]; print "ZIP " zip[any]; print "SHA " sha[any]; print "PRE " (pre[any] ? 1 : 0)
+      out("STABLE", s); out("PREREL", p); notes(s); notes(p)
+    }' || exit 1
   ;;
 fetch)
   tag="$2"; zip_url="$3"; sha_url="$4"; game="$5"
