@@ -18,6 +18,14 @@ Radiance ... an Enhancement ... a toggle ... off by default", with a message abo
   the original game, and those characters might not import into Curse outside this engine. (Inside the engine,
   Curse's Add Character takes them as its own paladins and rangers.)
 - Original Games turns it off with the rest and gives it back.
+## [0.63.1] - 2026-12-06
+
+Built on the CYD engine 0.270.0. Found while bringing 0.62.0 / 0.63.0 into the Android app.
+
+- **The Android chooser's logo for GOG's Linux and Mac releases.** 0.63.0 gave the handhelds' list `support/icon.png`
+  and `Contents/Resources/app.icns`, but not `art::logo_rgba` - the Android app's chooser picture - so there a Linux or
+  Mac copy still had no art. Both now use one search (`find_logo`). Checked on the PC build: a Linux-layout and a Mac
+  .app-layout copy (stand-in icons) each found and its logo shown in the game list.
 
 ## [0.63.0] - 2026-12-06
 

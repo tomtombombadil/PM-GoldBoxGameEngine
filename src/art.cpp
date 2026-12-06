@@ -96,6 +96,17 @@ void find_icon(const std::string& rel, std::string& out, int& best, const char* 
     }
 }
 
+// A game's logo file, wherever its release keeps one: the folder and the game's own folder (GOG's .ico / .dll), GOG
+// Linux's support/icon.png, GOG Mac's Contents/Resources/app.icns (engine 0.270.0's icon::find reads both) - for the
+// handhelds' list (icon) and the Android chooser (logo_rgba) alike
+void find_logo(const library::GameDir& g, std::string& out, int& best)
+{
+    find_icon(g.folder, out, best);
+    if (g.data_dir != g.folder) find_icon(g.data_dir, out, best);
+    if (best < 3) find_icon(g.folder + "/support", out, best, "icon.png");
+    if (best < 2) find_icon(g.folder + "/Contents/Resources", out, best, "app.icns");
+}
+
 struct IconTo {
     int x, y;
 };
@@ -261,12 +272,7 @@ const uint32_t* icon(const library::GameDir& g, int rows, int icon_rows)
     if (rows <= 0 || rows > video::kBackH || icon_rows < 32 || icon_rows > rows) return nullptr;
     std::string path;
     int best = 0;
-    find_icon(g.folder, path, best);
-    if (g.data_dir != g.folder) find_icon(g.data_dir, path, best);
-    // (GOG's Linux install: support/icon.png; its Mac .app: Contents/Resources/app.icns - engine 0.270.0's icon::find
-    // reads both)
-    if (best < 3) find_icon(g.folder + "/support", path, best, "icon.png");
-    if (best < 2) find_icon(g.folder + "/Contents/Resources", path, best, "app.icns");
+    find_logo(g, path, best);
     if (best == 0) return nullptr;
     plat::File f = plat::open(path.c_str());
     if (!f) return nullptr;
@@ -317,8 +323,7 @@ bool logo_rgba(const library::GameDir& g, int size, std::vector<uint8_t>& rgba, 
 {
     std::string path;
     int best = 0;
-    find_icon(g.folder, path, best);
-    if (g.data_dir != g.folder) find_icon(g.data_dir, path, best);
+    find_logo(g, path, best);       // (the Android chooser's logo - the same files as the handhelds' list, v0.63.1)
     if (best == 0) return false;
     plat::File f = plat::open(path.c_str());
     if (!f) return false;

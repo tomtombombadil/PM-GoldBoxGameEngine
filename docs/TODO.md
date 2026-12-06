@@ -493,3 +493,4 @@ a finished one moves to Done.
       Android scan page shows the log and Your Games together (no Continue between them).
 - [x] v0.61.1 (Tom, 2026-12-06): the scan's page - one gold heading a game ("Found" / "Updating <game>"), its steps
       indented under it.
+- [x] v0.63.1: the Android chooser's logo for GOG Linux / Mac copies (`art::find_logo` shared with the handhelds' list).
