@@ -454,6 +454,9 @@ std::vector<Document> documents(const library::GameDir& g)
     std::vector<Document> out;
     add_pdfs(g.folder, 1, out);
     if (g.data_dir != g.folder) add_pdfs(g.data_dir, 1, out);
+    // (GOG's Mac .app: its PDFs beside the game's folder, Contents/Resources/game - GOG Linux's docs/ is a level down
+    // already)
+    add_pdfs(g.folder + "/Contents/Resources/game", 0, out);
     // the journal first, the rest by name
     std::stable_sort(out.begin(), out.end(), [](const Document& a, const Document& b) {
         const bool ja = contains_nocase(a.label, "journal"), jb = contains_nocase(b.label, "journal");

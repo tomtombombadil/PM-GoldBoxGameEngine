@@ -3,6 +3,19 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.63.0] - 2026-12-06
+
+Built on the CYD engine 0.270.0 (was 0.269.1). Tom, 2026-12-06: a Linux player's GOG copy showed no game art.
+
+- **GOG's Linux and Mac releases are found whole.** A Linux install (`start.sh`, `data/<GAME>/`, `docs/`,
+  `support/`) now shows its art (`support/icon.png`); a Mac release copied as its `<Game>.app` folder is found as a
+  game (its files are in `Contents/Resources/game/<GAME>`), with its art (`Contents/Resources/app.icns`) and its
+  journal, cluebook and other PDFs (`Contents/Resources/game/`). Linux's PDFs in `docs/` were already found.
+- **Clean Up Game Files** keeps those icons and removes the Linux and Mac installs' own DOSBox, launchers and
+  libraries (the PDFs and the game stay).
+- Checked on PoolRad's GOG Linux and Mac installers (the game, its 256 x 256 art, the journal and cluebook found;
+  Clean Up's dry run and run on copies of both).
+
 ## [0.62.0] - 2026-12-06
 
 Built on the CYD engine 0.269.1 (was 0.268.0). Tom, 2026-12-06: "Review the recent engine changes and incorporate them

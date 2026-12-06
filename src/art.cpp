@@ -64,9 +64,12 @@ bool ends_with(const char* s, const char* ext)
 }
 
 // Which file to take the icon from (the CYD library's order): GOG's own
-// .ico, then its .dll, then any other .ico but GOG's Support.ico
-int icon_rank(const char* name)
+// .ico, then its .dll or `only` (GOG Linux's support/icon.png, GOG Mac's
+// Contents/Resources/app.icns - that folder's one file asked for), then any
+// other .ico but GOG's Support.ico
+int icon_rank(const char* name, const char* only = nullptr)
 {
+    if (only) return strcasecmp(name, only) == 0 ? 2 : 0;
     const bool gog = strncasecmp(name, "goggame-", 8) == 0;
     if (ends_with(name, ".ICO")) {
         if (gog) return 3;
@@ -76,7 +79,7 @@ int icon_rank(const char* name)
     return 0;
 }
 
-void find_icon(const std::string& rel, std::string& out, int& best)
+void find_icon(const std::string& rel, std::string& out, int& best, const char* only = nullptr)
 {
     const std::string dir = std::string(games::kRootDir) + "/" + rel;
     plat::File d = plat::open(dir.c_str());
@@ -84,7 +87,7 @@ void find_icon(const std::string& rel, std::string& out, int& best)
     for (plat::File f = d.openNextFile(); f; f = d.openNextFile()) {
         const char* nm = f.name();
         if (const char* slash = strrchr(nm, '/')) nm = slash + 1;
-        const int r = f.isDirectory() ? 0 : icon_rank(nm);
+        const int r = f.isDirectory() ? 0 : icon_rank(nm, only);
         if (r > best) {
             best = r;
             out = dir + "/" + nm;
@@ -260,6 +263,10 @@ const uint32_t* icon(const library::GameDir& g, int rows, int icon_rows)
     int best = 0;
     find_icon(g.folder, path, best);
     if (g.data_dir != g.folder) find_icon(g.data_dir, path, best);
+    // (GOG's Linux install: support/icon.png; its Mac .app: Contents/Resources/app.icns - engine 0.270.0's icon::find
+    // reads both)
+    if (best < 3) find_icon(g.folder + "/support", path, best, "icon.png");
+    if (best < 2) find_icon(g.folder + "/Contents/Resources", path, best, "app.icns");
     if (best == 0) return nullptr;
     plat::File f = plat::open(path.c_str());
     if (!f) return nullptr;
