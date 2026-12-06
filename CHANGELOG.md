@@ -3,6 +3,15 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.63.1] - 2026-12-06
+
+Built on the CYD engine 0.270.0. Found while bringing 0.62.0 / 0.63.0 into the Android app.
+
+- **The Android chooser's logo for GOG's Linux and Mac releases.** 0.63.0 gave the handhelds' list `support/icon.png`
+  and `Contents/Resources/app.icns`, but not `art::logo_rgba` - the Android app's chooser picture - so there a Linux or
+  Mac copy still had no art. Both now use one search (`find_logo`). Checked on the PC build: a Linux-layout and a Mac
+  .app-layout copy (stand-in icons) each found and its logo shown in the game list.
+
 ## [0.63.0] - 2026-12-06
 
 Built on the CYD engine 0.270.0 (was 0.269.1). Tom, 2026-12-06: a Linux player's GOG copy showed no game art.
