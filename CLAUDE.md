@@ -222,6 +222,11 @@ and maintains it; it is the primary output of the Claude Project
   https://claude.ai/artifact/UyH1Hc7uz9v1yiWBkM4bAM (to Tom 2026-12-05 16:1x). **16:21 Tom: the zoom buttons in the
   strip with the menu button; Select + Up / Down; the marks (Z H S F C P B) as drawn - "build it".** Built: PM 0.60.0
   (`draw_battle_z` in panel.cpp), engine 0.266.0, app 0.48.0. A pan stops the following; a zoom doesn't.
+- **The scan's page: one gold heading line a game's section - never several** (Tom, 2026-12-06: "a visual separator
+  that draws the eye and neatens the appearance of the display ... easier to look over quickly"): "Found <game>" (found
+  anew) or "Updating <game>" (found before, something made again - 0.61.0 and earlier wrote each step's "Preparing
+  ... for <game>" at the left, white), every step indented under it; `scan_heading` says which (the handhelds' gold;
+  the app's ScanView the same two words). A new scan step keeps to it.
 - **Curse's travel map names its places** (Tom, 2026-12-05 21:46 / 22:34: "Can we add place names to the locations
   on the map displayed in game?" - **on the game's own map, not the Map / Party display, and all of them shown**):
   the engine's `play::map_labels` (engine 0.268.0 - the fourteen marks, the program's place table, the travel

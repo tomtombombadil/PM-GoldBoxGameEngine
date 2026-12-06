@@ -2731,6 +2731,13 @@ const char*              scan_title = SCAN_TITLE;     // (Clean Up Game Files: i
 // backdrop's sharper picture), as many across as the panel has room for
 std::vector<uint32_t> scan_page;
 
+// A game's section heading on the scan's page - one gold line a game (Tom, 2026-12-06): "Found <game>" (found
+// anew) or "Updating <game>" (a game found before, something made for it again)
+bool scan_heading(const std::string& l)
+{
+    return l.compare(0, 6, "Found ") == 0 || l.compare(0, 9, "Updating ") == 0;
+}
+
 void draw_scan()
 {
     const int m = video::margin(), bw = video::back_w(), rows_px = (video::kH - kHeaderH) * 2;
@@ -2764,7 +2771,7 @@ void draw_scan()
     scan_page.assign(static_cast<size_t>(bw) * video::kBackH, 0xFF000000u);
     for (size_t k = from; k < rows.size(); ++k)
         video::small_text(scan_page.data(), bw, rows_px, 12, 10 + static_cast<int>(k - from) * pitch, rows[k].c_str(),
-                          rows[k].compare(0, 5, "Found") == 0 ? video::kGold : video::kCream);
+                          scan_heading(rows[k]) ? video::kGold : video::kCream);
     video::set_backdrop(scan_page.data(), kHeaderH);
 }
 
@@ -3015,6 +3022,16 @@ bool discover(bool all, bool pictures = true)
         const std::string cache = library::cache_dir(g);
         char line[120];
         if (!all && scan_marked(cache)) {
+            // (each game's section one gold heading, its steps indented under it - Tom, 2026-12-06: "one gold line at
+            // the beginning of each game's section. Not several throughout")
+            bool headed = false;
+            auto heading = [&]() {
+                scan_begin(any);
+                if (headed) return;
+                headed = true;
+                snprintf(line, sizeof line, "Updating %s", games::title(g.game));
+                scan_say(line, false, nullptr);
+            };
             // (found by a version whose scan didn't make these yet)
             if (!g.hlib && !plat::exists((cache + "/PROGRAM.BIN").c_str()))
                 play::prepare_program(g.data_dir.c_str(), g.game, cache.c_str());
@@ -3023,9 +3040,8 @@ bool discover(bool all, bool pictures = true)
 #ifdef __ANDROID__
             // (found by a version before the app's own pictures: made now, once - none: an empty file says so)
             if (!plat::exists(app_art_path(g).c_str())) {
-                scan_begin(any);
-                snprintf(line, sizeof line, "Preparing the picture for %s", games::title(g.game));
-                scan_say(line, false, nullptr);
+                heading();
+                scan_say("  Preparing its picture.", false, nullptr);
                 app_art_make(g);
             }
             // (and the Game Font list's picture of its font, before 0.23.3: made now, once - quick, no page)
@@ -3038,19 +3054,15 @@ bool discover(bool all, bool pictures = true)
             // (found by a version before the cluebook maps: made now, once)
             if (!cluemaps::ready(cache) && cluemaps::find(g).empty()) cluemaps::none(cache);
             if (!cluemaps::ready(cache)) {
-                scan_begin(any);
+                heading();
 #ifdef __ANDROID__
                 found_new = true;       // (the cluebook's maps and keys made anew: their lines and Your Games waited
                                         // at, as a scan's - Tom, 2026-11-29: an update's went straight to the list)
 #endif
-                snprintf(line, sizeof line, "Preparing the cluebook maps for %s", games::title(g.game));
-                scan_say(line, false, nullptr);
                 cluemaps::make(g, cache, scan_say);
             }
             if (pictures && !art::ready(g, cache, art_want(g))) {
-                scan_begin(any);
-                snprintf(line, sizeof line, "Preparing the picture for %s", games::title(g.game));
-                scan_say(line, false, nullptr);
+                heading();
                 scan_picture(g, cache);
             }
             continue;

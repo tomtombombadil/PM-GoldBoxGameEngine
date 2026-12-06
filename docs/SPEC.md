@@ -356,7 +356,9 @@ game (menu, Quick Actions, editor, journal list, a notice).
   start, every playable game folder without the mark
   `_CYD/<folder>/PMSCAN.TXT` (`discover()` in main.cpp). The screen lists
   what it does in Tom's layout (2026-11-23, v0.12.11: "Found <game>" at the
-  left, what is made for it indented two, a step's heading ending in a colon
+  left - **one gold heading a game's section, never more** (Tom, 2026-12-06, v0.61.1): a game found before and
+  something made for it again (its cluebook maps, its picture) is headed "Updating <game>", its steps
+  indented under it - what is made for it indented two, a step's heading ending in a colon
   with its counter indented four under it and counting in place -
   "  Processing the journal:" / "    page n of m", "  Rendering the <game>
   music:" / "    song n of m... (s of music, s to make)"; what a copy lacks

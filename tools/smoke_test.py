@@ -324,7 +324,7 @@ def main():
         # (the scan's layout, v0.12.11: what is made for a game indented two under its "Found" line)
         assert out.count("[scan]   No journal: its PDF isn't in the game's folder.") == 2, "the scan's journal line"
         assert not [l for l in out.splitlines() if l.startswith("[scan] ") and not re.match(
-            r"\[scan\] (Searching|Found |Done\.|Preparing |  \S|    \S)", l)], "a scan line out of the layout"
+            r"\[scan\] (Searching|Found |Updating |Done\.|  \S|    \S)", l)], "a scan line out of the layout"
         assert (g / "_CYD" / "curse of the azure bonds" / "PMSCAN.TXT").is_file(), "the scan's mark"
         assert (g / "_CYD" / "curse of the azure bonds" / "ART.BIN").is_file(), "the scan's picture file"
         # (v0.35.0: the engine's prepare_game ran for each game - the Character Editor's item list, or its line saying
@@ -342,12 +342,14 @@ def main():
         # (another Display shape: the list's pictures are made again when the menu closes - and only they)
         out = run(exe, g, conf, "wait:100,start,menu:Display,a,menu:Picture,right,b,b,wait:100,a,"
                                 "start,menu:Display,a,menu:Picture,left,b,b,wait:100,a,quit")
-        assert out.count("[scan] Preparing the ") == 4 and "[scan] Found" not in out, "pictures after a Display change"
+        # (a game found before: one gold heading "Updating <game>", its step indented under it - Tom, 2026-12-06)
+        assert out.count("[scan] Updating ") == 4 and "[scan] Found" not in out, "pictures after a Display change"
+        assert "[scan] Preparing" not in out, "a step at the left edge - one heading a game"
         # (a panel whose real size arrives after the start - Tom's RGB10 MAX3, v0.6.2: the pictures are made
         # for the shape it settles at, once; the next start finds them ready)
         late = "wait:100,resize:1280x720,wait:700,right,wait:100,quit"
         out = run(exe, g, conf, late, "640x480")
-        assert out.count("[scan] Preparing the ") == 2, "pictures for the panel's late size"
+        assert out.count("[scan] Updating ") == 2, "pictures for the panel's late size"
         out = run(exe, g, conf, late, "640x480")
         assert "[scan]" not in out, "pictures made again at the next start"
         out = run(exe, g, conf, "wait:100,start,menu:Rescan,a,wait:100,a,right,quit")

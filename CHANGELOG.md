@@ -3,6 +3,16 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.61.1] - 2026-12-06
+
+Built on the CYD engine 0.268.0. Tom, 2026-12-06: one gold heading line at the beginning of each game's section of
+the scan's page, never several.
+
+- **A game found before gets one heading too**: when the start makes something again for it (its cluebook maps, its
+  picture), its section is headed "Updating <game>" - gold, as "Found <game>" - and the steps are indented under it
+  ("  Preparing its picture.", "  Processing the cluebook's maps:" ...). Before, each step wrote its own
+  "Preparing the ... for <game>" at the left edge, in white. `scan_heading` says which lines are headings.
+
 ## [0.61.0] - 2026-12-05
 
 Built on the CYD engine 0.268.0 (with 0.267.0's area spells: targets in a spiral from the centre, a big monster's

@@ -478,3 +478,5 @@ a finished one moves to Done.
       magic bonus action - asked in Tom's section.
 - [x] v0.61.0 (Tom, 2026-12-05): Curse's travel map names its places on the game's own picture (engine 0.268.0); the
       Android scan page shows the log and Your Games together (no Continue between them).
+- [x] v0.61.1 (Tom, 2026-12-06): the scan's page - one gold heading a game ("Found" / "Updating <game>"), its steps
+      indented under it.
