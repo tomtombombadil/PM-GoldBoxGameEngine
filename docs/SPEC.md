@@ -325,6 +325,13 @@ art, arrowheads). The game list's picture is made by the scan at that
 width (`ART.BIN` keeps its width; another panel: made again). With a game
 on screen the overlay is 320 again.
 
+**Names over the picture** (v0.61.0, Tom 2026-12-05): Curse's travel map has every place named at its mark
+(the engine's `play::map_labels`) - drawn after the picture at the screen's size (`video::set_labels`,
+`draw_labels`): the game's clear letters, a font pixel `dst.h / 400` screen pixels (at least 1), cream on a dark
+box, the party's place gold; each tried right, left, above, below and at the corners of its mark, the first that
+covers no earlier name and no other mark, inside the map's rows. Not while a page of the port's own covers the
+game (menu, Quick Actions, editor, journal list, a notice).
+
 ## 6. The port's own screens
 - **Game list** (as the CYD's library): a game a page - its box art from
   the player's Steam `Launcher` folder in games/ (read at a quarter size by

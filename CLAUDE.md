@@ -222,6 +222,18 @@ and maintains it; it is the primary output of the Claude Project
   https://claude.ai/artifact/UyH1Hc7uz9v1yiWBkM4bAM (to Tom 2026-12-05 16:1x). **16:21 Tom: the zoom buttons in the
   strip with the menu button; Select + Up / Down; the marks (Z H S F C P B) as drawn - "build it".** Built: PM 0.60.0
   (`draw_battle_z` in panel.cpp), engine 0.266.0, app 0.48.0. A pan stops the following; a zoom doesn't.
+- **Curse's travel map names its places** (Tom, 2026-12-05 21:46 / 22:34: "Can we add place names to the locations
+  on the map displayed in game?" - **on the game's own map, not the Map / Party display, and all of them shown**):
+  the engine's `play::map_labels` (engine 0.268.0 - the fourteen marks, the program's place table, the travel
+  scripts' names), drawn by `video::set_labels` over the game picture at the screen's size (the game's clear
+  letters, half the game's text height, cream on a dark box, the party's place gold), each beside its mark where it
+  covers no other name or mark. Not while a page of the port's own covers the game. Here and on Android (SDL draws
+  the game there too); not the CYDs. Only Curse travels by a list of places (the others walk their overland maps).
+  The party's square blinks as the original's does (its code: coab's MapCursor) - Tom thought it didn't; told.
+- **The scan's page on Android: the log, then Your Games under it on the same page** (Tom, 2026-12-05 22:34 - "list
+  the scan log on screen ... and then summarize at the end, allowing the user to scroll back up through to review the
+  specifics"): no tap between them (0.55.0 had put a Continue between the log and Your Games - wrong); the page opens
+  at Your Games, the log a scroll up; its one button Play (Continue from the menu).
 - **The Gold Box Companion's music packs** (Tom, 2026-12-04; v0.46.0 - here and on Android, never the CYDs): Audio's
   Music is None / AdLib / GBC Music, with Sound Effects Volume and Music Volume apart (Tom). `src/musicpack.*` -
   compiled inside audio_sdl.cpp (`musicpack.inc`) so the app's build list needs no new file; the scan reads the

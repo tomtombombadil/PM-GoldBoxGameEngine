@@ -476,3 +476,5 @@ a finished one moves to Done.
       `edit_choice_word`) - the Cheats line on Android too.
 - [x] v0.38.0: piles, the magic bonus, the spell book on Android's page (engine 0.249.0). The handhelds' page has no
       magic bonus action - asked in Tom's section.
+- [x] v0.61.0 (Tom, 2026-12-05): Curse's travel map names its places on the game's own picture (engine 0.268.0); the
+      Android scan page shows the log and Your Games together (no Continue between them).

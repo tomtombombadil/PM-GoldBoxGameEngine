@@ -7,6 +7,8 @@
 #include <SDL.h>
 
 #include <cstring>
+#include <string>
+#include <vector>
 
 namespace video {
 namespace {
@@ -14,6 +16,8 @@ namespace {
 SDL_Window*   win = nullptr;
 SDL_Renderer* ren = nullptr;
 SDL_Texture*  tex = nullptr;        // 320 x 200, the frame as composed
+SDL_Texture*  lab_tex = nullptr;    // the names over the picture (set_labels), at the picture's screen size
+std::string   lab_key;              // (the names and the picture's place lab_tex was made for)
 SDL_Texture*  big = nullptr;        // the frame at a whole multiple (sharp pixels, then smoothed to the panel)
 SDL_Texture*  side[2] = {nullptr, nullptr};     // the Companion beside the game (wide panels)
 int           side_used[2] = {kSideH, kSideH};   // the two pictures' rows in use from the top (set_side_used)
@@ -548,6 +552,9 @@ void end()
     if (back) SDL_DestroyTexture(back);
     back = nullptr;
     back_on = false;
+    if (lab_tex) SDL_DestroyTexture(lab_tex);
+    lab_tex = nullptr;
+    lab_key.clear();
     if (big) SDL_DestroyTexture(big);
     if (tex) SDL_DestroyTexture(tex);
     if (ren) SDL_DestroyRenderer(ren);
@@ -666,6 +673,106 @@ void pointer(int x, int y)
         }
 }
 
+// ---- names over the picture (set_labels) ----
+struct Placed {
+    std::string text;
+    int         x, y;
+    bool        gold;
+};
+std::vector<Placed> labels;
+
+void set_labels(const Label* l, int n)
+{
+    std::vector<Placed> v;
+    for (int i = 0; l && i < n; ++i) v.push_back({l[i].text ? l[i].text : "", l[i].x, l[i].y, l[i].gold});
+    labels.swap(v);
+}
+
+// The names drawn at the screen's size over the picture: the game's own clear letters, a font pixel p screen pixels
+// (p = the picture's height / 400, at least 1 - 8 screen pixels a letter on a 640 x 480 handheld), cream on a dark
+// box (the party's place gold); each tried right, left, above, below and the corners of its mark, the first where
+// it covers no name placed before it and no other mark, inside the map (the picture's rows 1 - 16), else the one
+// that covers least
+void draw_labels()
+{
+    if (labels.empty() || !ren || dst.w <= 0 || dst.h <= 0) return;
+    std::string key = std::to_string(dst.x) + "," + std::to_string(dst.y) + "," + std::to_string(dst.w) + "," +
+                      std::to_string(dst.h) + "," + std::to_string(uw);
+    for (const Placed& l : labels) key += "|" + l.text + (l.gold ? "*" : "") + std::to_string(l.x) + "," + std::to_string(l.y);
+    if (key != lab_key || !lab_tex) {
+        lab_key = key;
+        if (lab_tex) SDL_DestroyTexture(lab_tex);
+        lab_tex = SDL_CreateTexture(ren, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STATIC, dst.w, dst.h);
+        if (!lab_tex) return;
+        SDL_SetTextureBlendMode(lab_tex, SDL_BLENDMODE_BLEND);
+        std::vector<uint32_t> buf(static_cast<size_t>(dst.w) * dst.h, 0);
+        const int p = dst.h / 400 > 1 ? dst.h / 400 : 1;
+        auto sx = [&](int cx) { return (cx + ox) * dst.w / uw; };
+        auto sy = [&](int cy) { return cy * dst.h / kH; };
+        const int cell = sx(8) - sx(0) > 1 ? sx(8) - sx(0) : 1;
+        struct Box { int x, y, w, h; };
+        auto overlap = [](const Box& a, const Box& b) {
+            const int w = (a.x + a.w < b.x + b.w ? a.x + a.w : b.x + b.w) - (a.x > b.x ? a.x : b.x);
+            const int h = (a.y + a.h < b.y + b.h ? a.y + a.h : b.y + b.h) - (a.y > b.y ? a.y : b.y);
+            return w > 0 && h > 0 ? w * h : 0;
+        };
+        std::vector<Box> marks, placed;
+        for (const Placed& l : labels) marks.push_back({sx(l.x) - cell / 2, sy(l.y) - cell / 2, cell, cell});
+        const Box area{sx(8), sy(8), sx(kW - 8) - sx(8), sy(17 * 8) - sy(8)};
+        for (size_t i = 0; i < labels.size(); ++i) {
+            const Placed& l = labels[i];
+            const int w = static_cast<int>(l.text.size()) * 8 * p + 4 * p, h = 8 * p + 2 * p;
+            const int mx = sx(l.x), my = sy(l.y), half = cell / 2 + p;
+            const Box tries[8] = {
+                {mx + half, my - h / 2, w, h},          {mx - half - w, my - h / 2, w, h},
+                {mx - w / 2, my - half - h, w, h},      {mx - w / 2, my + half, w, h},
+                {mx + half, my - half - h, w, h},       {mx + half, my + half, w, h},
+                {mx - half - w, my - half - h, w, h},   {mx - half - w, my + half, w, h}};
+            int best = -1;
+            long best_cost = 0;
+            for (int t = 0; t < 8; ++t) {
+                Box b = tries[t];
+                // (kept inside the map: moved in from an edge)
+                if (b.x < area.x) b.x = area.x;
+                if (b.x + b.w > area.x + area.w) b.x = area.x + area.w - b.w;
+                if (b.y < area.y) b.y = area.y;
+                if (b.y + b.h > area.y + area.h) b.y = area.y + area.h - b.h;
+                long cost = 0;
+                for (const Box& o : placed) cost += 4L * overlap(b, o);
+                for (size_t k = 0; k < marks.size(); ++k) cost += 2L * overlap(b, marks[k]);
+                cost += t;      // (in order when nothing is covered)
+                if (best < 0 || cost < best_cost) {
+                    best = t;
+                    best_cost = cost;
+                    placed.resize(i);
+                    placed.push_back(b);
+                }
+            }
+            const Box b = placed[i];
+            const uint32_t fg = l.gold ? kGold : kCream;
+            for (int y = b.y; y < b.y + b.h; ++y)
+                for (int x = b.x; x < b.x + b.w; ++x)
+                    if (x >= 0 && y >= 0 && x < dst.w && y < dst.h) buf[static_cast<size_t>(y) * dst.w + x] = 0xC8000000u;
+            int cx = b.x + 2 * p;
+            for (char ch : l.text) {
+                const uint8_t* g = glyph(ch);
+                for (int j = 0; j < 8; ++j)
+                    for (int k = 0; k < 8; ++k)
+                        if (g[j] & (0x80 >> k))
+                            for (int yy = 0; yy < p; ++yy)
+                                for (int xx = 0; xx < p; ++xx) {
+                                    const int px = cx + k * p + xx, py = b.y + p + j * p + yy;
+                                    if (px >= 0 && py >= 0 && px < dst.w && py < dst.h)
+                                        buf[static_cast<size_t>(py) * dst.w + px] = fg;
+                                }
+                cx += 8 * p;
+            }
+        }
+        SDL_UpdateTexture(lab_tex, nullptr, buf.data(), dst.w * 4);
+    }
+    SDL_RenderCopy(ren, lab_tex, nullptr, &dst);
+}
+
 void present(const pic::Canvas* game)
 {
     if (!ren) return;
@@ -712,6 +819,7 @@ void present(const pic::Canvas* game)
         SDL_RenderClear(ren);
         SDL_RenderCopy(ren, tex, &part, &dst);
     }
+    if (game) draw_labels();
     draw_side();
     touchpad::draw(ren);
     SDL_RenderPresent(ren);

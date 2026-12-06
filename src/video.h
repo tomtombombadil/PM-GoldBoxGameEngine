@@ -116,6 +116,16 @@ void set_below(const uint32_t* px);
 // The pointer's arrow, its tip at (x, y)
 void pointer(int x, int y);
 
+// Names over the game's picture at the screen's own size (Curse's travel map - Tom, 2026-12-05: every place named
+// on the game's map): each at a mark's centre (canvas pixels), placed beside it where it covers no other name or
+// mark; the party's place in gold. set_labels(nullptr, 0): none. Kept until set again.
+struct Label {
+    const char* text;
+    int         x, y;
+    bool        gold;
+};
+void set_labels(const Label* l, int n);
+
 // Shows a frame: the canvas (nullptr: black) under the overlay
 void present(const pic::Canvas* game);
 

@@ -2505,6 +2505,7 @@ void draw_frame()
         // game, which stays as it was)
         const bool canvas = shell::on() ? true : jour::draw(cv);
         if (notice.open && !app) draw_notice();
+        video::set_labels(nullptr, 0);
         video::present(canvas ? &cv : nullptr);
         return;
     }
@@ -2514,6 +2515,16 @@ void draw_frame()
     if (jlist_open && !app) draw_jlist();
     if (prompt_open) draw_prompt();
     if (notice.open && !app) draw_notice();
+    // (Curse's travel map: every place's name at its mark - Tom, 2026-12-05; none while a page of the port's own
+    // covers the game)
+    {
+        play::MapLabel ml[16];
+        const bool covered = !playing || ((menu_open || quick_open || ed_open || jlist_open || notice.open) && !app);
+        const int n = covered ? 0 : play::map_labels(ml, 16);
+        video::Label vl[16];
+        for (int i = 0; i < n; ++i) vl[i] = {ml[i].name, ml[i].x, ml[i].y, ml[i].here};
+        video::set_labels(vl, n);
+    }
     video::present(playing ? &cv : nullptr);
 }
 
@@ -2709,7 +2720,6 @@ constexpr char kScanTag[] = "scan 10";      // (10: 0.264.6 - a Game.dat journal
 std::vector<std::string> scan_log;
 bool                     scan_done = false, scan_progress = false;
 bool                     scan_from_menu = false;  // (the Android app: Rescan / Clean Up - Continue back to the menu)
-bool                     scan_summary = false;    // (the Android app: the scan's log read, Your Games shown)
 #ifdef __ANDROID__
 #define SCAN_TITLE "Processing Game Files"      // (the app's - Tom, 2026-11-28; the handhelds keep theirs)
 #else
@@ -2870,7 +2880,7 @@ void scan_begin(bool& any)
     any = true;
     scan_title = SCAN_TITLE;
     scan_log.clear();
-    scan_done = scan_progress = scan_summary = false;
+    scan_done = scan_progress = false;
     screen = Screen::Scan;
     // (the scan's lines kept apart, for Report a Problem / Send Logs - log.txt is replaced at the next start: Tom,
     // 2026-12-05. Into SCANLOG.NEW; a scan that found games anew keeps it as SCANLOG.TXT - discover's end)
@@ -5714,10 +5724,9 @@ std::string android_scan_text()
     std::string t = "scan\t";
     field(t, scan_title);
     t += scan_done ? "\t1\t" : "\t0\t";
-    // (a game scan's log waits at its end with Continue, then Your Games with Play - Tom, 2026-12-05: the pause
-    // had gone, the log replaced by Your Games the moment it was done)
-    const bool summary_next = scan_done && !scan_summary && !strcmp(scan_title, SCAN_TITLE);
-    t += summary_next || scan_from_menu ? "Continue" : "Play";
+    // (a game scan done: its log and Your Games on one page - the summary under the log, the log a scroll up;
+    // no tap between them - Tom, 2026-12-05 22:34)
+    t += scan_from_menu ? "Continue" : "Play";
     for (const std::string& l : scan_log) {
         t += '\n';
         field(t, l.c_str());
@@ -5774,7 +5783,7 @@ std::string android_scan_text()
             }
             made = true;
         }
-        if (scan_summary) t += results;
+        t += results;
     }
     return t;
 }
@@ -5873,13 +5882,6 @@ void press(int b)
     }
     if (screen == Screen::Scan) {
         if (scan_done && (b == BA || b == BB || b == BStart)) {
-#ifdef __ANDROID__
-            // (the log first, then Your Games - a game scan's, not Clean Up's)
-            if (!scan_summary && !strcmp(scan_title, SCAN_TITLE)) {
-                scan_summary = true;
-                return;
-            }
-#endif
             screen = Screen::Games;
             // (the Android app: Rescan / Clean Up came from the menu - back to it, on the page it was on)
             if (scan_from_menu) {

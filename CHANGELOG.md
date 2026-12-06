@@ -3,6 +3,20 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.61.0] - 2026-12-05
+
+Built on the CYD engine 0.268.0 (with 0.267.0's area spells: targets in a spiral from the centre, a big monster's
+aimed square the target). Tom, 2026-12-05: Curse's travel map doesn't say which dot or square is which place; and
+the Android scan page's tap between the log and Your Games.
+
+- **Curse's travel map names every place.** While the map is up, each dot and square has its name beside it -
+  Tilverton, Shadowdale, Ashabenford, Dagger Falls, Standing Stones, Voonlar, Phlan, Teshwave, Essembra, Hap,
+  Yulash, Hillsfar, Zhentil Keep, Myth Drannor - the party's own place in gold. The names are drawn at the screen's
+  size over the game's picture (`video::set_labels`), each placed where it covers no other name or mark; hidden
+  while one of the port's pages covers the game. The places and names are the engine's (`play::map_labels`).
+- **Android: the scan's log and Your Games on one page.** A finished scan sends Your Games with its log; the app
+  shows it under the log (no Continue between them).
+
 ## [0.60.5] - 2026-12-05
 
 Built on the CYD engine 0.266.3. Tom, 2026-12-05: the scan said a cluebook had "48 maps found" and made 15 - say when
