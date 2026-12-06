@@ -3,6 +3,16 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.64.2] - 2026-12-06
+
+Built on the CYD engine 0.271.2. Tom, 2026-12-06: "The place names on Curse's overland map do not appear."
+
+- **Curse's travel map names show in play.** The engine drew them only when the party's square could show - and the
+  original hides that square after a small town's picture (0x50) until another picture comes, which the northern
+  map's script shows first and every small-town visit leaves behind. So in play the names were mostly missing (the
+  check had jumped straight onto the southern map). Now they show whenever the map is on screen with no picture over
+  it (engine 0.271.2). Checked on the PC build: the northern map (its script's 0x50 first) and the southern, named.
+
 ## [0.64.1] - 2026-12-06
 
 Built on the CYD engine 0.271.1 (was 0.271.0). Tom, 2026-12-06: "You forgot the Cleric/Ranger class combo for

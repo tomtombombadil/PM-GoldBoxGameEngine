@@ -494,3 +494,5 @@ a finished one moves to Done.
 - [x] v0.61.1 (Tom, 2026-12-06): the scan's page - one gold heading a game ("Found" / "Updating <game>"), its steps
       indented under it.
 - [x] v0.63.1: the Android chooser's logo for GOG Linux / Mac copies (`art::find_logo` shared with the handhelds' list).
+- [x] v0.64.2 (Tom, 2026-12-06): Curse's travel map names missing in play - engine 0.271.2 (shown whenever the map is
+      uncovered, not by the party square's rule).
