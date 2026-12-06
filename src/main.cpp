@@ -1607,7 +1607,7 @@ const char* menu_help(const MItem& it)
                "square is always the cloud's top-left, spreading east and south.";
     case MPoolCls:
         return "Pool of Radiance: Create New Character also offers humans the Paladin and the Ranger (half-elves the "
-               "Ranger), played as in Curse, to 8th level. Saves with them will likely NOT work in the original game, "
+               "Ranger and Cleric/Ranger), played as in Curse, to 8th level. Saves with them will likely NOT work in the original game, "
                "and they might not import into Curse outside this engine. Off unless you turn it on.";
     case MAddInfo: return "While Add Character to Party lists your characters, the empty half of the screen shows the highlighted one as View Character does: name, race, class and levels, the abilities, armour class, hit points, THAC0, weapon, armour and icon. Off: as the original.";
     case MKeepMem: return "A rest that is interrupted keeps the spells still to memorize for the next rest. Off: the list is forgotten.";

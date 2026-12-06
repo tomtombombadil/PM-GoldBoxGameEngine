@@ -3,6 +3,14 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.64.1] - 2026-12-06
+
+Built on the CYD engine 0.271.1 (was 0.271.0). Tom, 2026-12-06: "You forgot the Cleric/Ranger class combo for
+Half-Elves."
+
+- **PoolRad Paladins & Rangers: a half-elf can be a Cleric/Ranger** - in the class list after the Cleric/Fighter,
+  where Curse has it; good alignments only; each of its classes trains on its own experience table.
+
 ## [0.64.0] - 2026-12-06
 
 Built on the CYD engine 0.271.0 (was 0.270.0). Tom, 2026-12-06: "add the Paladin and Ranger classes to Pool of
