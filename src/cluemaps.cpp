@@ -41,7 +41,7 @@ constexpr char kList[] = "CLUEMAPS.TXT";
 // the Dark Queen's Naulidis, Passageway, Aldinanachru's Guest Room / Ground, Tower of Flame 2 / 3, Hawkbluff's Level
 // Three / Dungeon. "21" (0.58.0, engine 0.265.0): the cluebook chosen from every PDF of the game, a book in parts read
 // as one, a known book whose pages moved recognised by its maps (Tom, 2026-12-05) - its files on "F\t<pages>\t<path>"
-// lines, the star opening the player's own book where its maps couldn't be made. "22" (0.61.0, engine 0.266.3): the real
+// lines, the star opening the player's own book where its maps couldn't be made. "22" (0.60.4, engine 0.266.3): the real
 // Steam Secret cluebook recognised (Tom's devices said "unknown edition" - its 300 dpi pages; the table came from a
 // shrunk copy) - made again on every device that wrote "none 21".
 constexpr char kStamp[] = "22";
@@ -90,12 +90,61 @@ std::string pic_path(const std::string& cache, const char* file, int block)
     return cache + "/CM_" + f + b;
 }
 
+// The edition a row of the engine's tables belongs to (its maps array holds the row); nullptr: none
+const cluebook::Book* book_of(const cluebook::Map* m)
+{
+    for (int i = 0; i < cluebook::kBookCount; ++i) {
+        const cluebook::Book& b = cluebook::kBooks[i];
+        if (m >= b.maps && m < b.maps + b.n) return &b;
+    }
+    return nullptr;
+}
+
+bool same_map(const cluebook::Map& a, const cluebook::Map& b) { return a.geo == b.geo && a.block == b.block; }
+
+// The book's maps: its rows a map at a time (a map drawn in pieces is rows in a row, a drawing cut into rectangles a
+// row each)
+int maps_of(const cluebook::Book& b)
+{
+    int n = 0;
+    for (int i = 0; i < b.n; ++i)
+        if (i == 0 || !same_map(b.maps[i - 1], b.maps[i])) ++n;
+    return n;
+}
+
+// The book's drawings a map is made from: its rows' pages (and pictures on a page) - a blank row (page 0) none
+int drawings(const cluebook::Book& b, const cluebook::Map* first)
+{
+    int seen[64], n = 0;
+    for (const cluebook::Map* r = first; r < b.maps + b.n && same_map(*r, *first); ++r) {
+        if (r->page < 1) continue;
+        const int k = r->page * 16 + r->pic;
+        bool had = false;
+        for (int i = 0; i < n && !had; ++i) had = seen[i] == k;
+        if (!had && n < 64) seen[n++] = k;
+    }
+    return n;
+}
+
+// What the scan says of the maps (Tom, 2026-12-05: "48 maps found, and 15 generated" - the counter counted the
+// engine's table rows, a drawing's rectangles each, and nothing said maps were put together): the complete maps, and
+// how many of the book's drawings were combined into how many of them
+struct Tally {
+    int maps = 0;           // complete maps made
+    int found = 0;          // the book's drawings they came from
+    int combined = 0;       // drawings of maps made of more than one
+    int into = 0;           // those maps
+    int of = -1;            // the edition's maps (-1: not known)
+};
+
 struct Writer : cluebook::Sink {
     std::string cache;
+    Tally tally;
+    games::Game game = games::Game::Unknown;
+    std::string shown;      // (the counter's line on screen)
     std::string list;
     std::string data_dir;   // (the game's files, under games/: its GEO files for the squares a book leaves blank)
     Say say;
-    int last = -1;
     bool map(uint8_t geo_n, uint8_t block, geo::Map& out) override
     {
         char path[320];
@@ -122,6 +171,17 @@ struct Writer : cluebook::Sink {
     bool picture(const cluebook::Map& m, int square, int w, int h, const uint8_t* rgb) override
     {
         const std::string g = geo_name(m);
+        // (counted as the engine counts its made maps - one a call, whether or not the card took it)
+        ++tally.maps;
+        if (const cluebook::Book* b = book_of(&m)) {
+            const int d = drawings(*b, &m);
+            tally.found += d;
+            if (d > 1) {
+                tally.combined += d;
+                ++tally.into;
+            }
+            tally.of = maps_of(*b);
+        }
         // (a picture the card couldn't take whole is no picture: not listed, so the list doesn't promise it - m13)
         const std::string path = pic_path(cache, g.c_str(), m.block);
         plat::File f = plat::open(path.c_str(), "w");
@@ -184,10 +244,17 @@ struct Writer : cluebook::Sink {
     void note(const char* line) override { plat::log("[cluebook] %s: %s\n", folder.c_str(), line); }
     void progress(int n, int total) override
     {
-        if (n == last) return;
-        last = n;
+        // (complete maps, not the table's rows: the edition's maps - found by the game and its row count before the
+        // first picture names it)
+        if (tally.of < 0)
+            for (int i = 0; i < cluebook::kBookCount && tally.of < 0; ++i)
+                if (cluebook::kBooks[i].game == game && cluebook::kBooks[i].n == total) tally.of = maps_of(cluebook::kBooks[i]);
         char line[48];
-        snprintf(line, sizeof line, "    map %d of %d", n < total ? n + 1 : total, total);
+        const int k = n < total ? tally.maps + 1 : tally.maps;
+        if (tally.of > 0) snprintf(line, sizeof line, "    map %d of %d", k < tally.of ? k : tally.of, tally.of);
+        else snprintf(line, sizeof line, "    map %d", k);
+        if (shown == line) return;
+        shown = line;
         say(line, true, nullptr);
     }
 };
@@ -237,6 +304,7 @@ void make(const library::GameDir& g, const std::string& cache, Say say)
     int made = -1;
     const jour::Book* used = &bs[0];
     std::string list;
+    Tally tally;
     for (const jour::Book& b : bs) {
         std::vector<std::unique_ptr<HostSource>> files;
         std::vector<dax::ByteSource*> parts;
@@ -252,13 +320,14 @@ void make(const library::GameDir& g, const std::string& cache, Say say)
         w.say = say;
         w.folder = g.folder;
         w.list = std::string("maps ") + kStamp + "\n";
-        w.last = -1;
+        w.game = g.game;
         plat::log("[cluebook] %s: %s\n", g.folder.c_str(), b.what.c_str());
         made = open && static_cast<int>(parts.size()) <= cluebook::kMaxParts
                    ? cluebook::make(parts.data(), static_cast<int>(parts.size()), g.game, w)
                    : -1;
         used = &b;
         list = w.list;
+        tally = w.tally;
         if (made != -1) break;
     }
     // (its files, for the star to open the player's own book - each one's pages, then its path)
@@ -266,10 +335,22 @@ void make(const library::GameDir& g, const std::string& cache, Say say)
     for (size_t i = 0; i < used->path.size(); ++i)
         files += "F\t" + std::to_string(used->pages[i]) + "\t" + used->path[i] + "\n";
     if (made > 0) {
-        write_list(cache, list + files);
+        // (its tally on a line of its own for Device Info: "S\t<maps>\t<found>\t<combined>\t<into>\t<edition's maps>")
+        char s[64];
+        snprintf(s, sizeof s, "S\t%d\t%d\t%d\t%d\t%d\n", made, tally.found, tally.combined, tally.into, tally.of);
+        write_list(cache, list + s + files);
         char line[64];
-        snprintf(line, sizeof line, "  Its cluebook's maps are ready (%d).", made);
+        snprintf(line, sizeof line, "  Its cluebook's maps are ready: %d complete map%s.", made, made == 1 ? "" : "s");
         say(line, false, nullptr);
+        if (tally.into > 0) {
+            snprintf(line, sizeof line, "    %d found, %d combined into %d complete map%s.", tally.found, tally.combined,
+                     tally.into, tally.into == 1 ? "" : "s");
+            say(line, false, nullptr);
+        }
+        if (tally.of > made) {
+            snprintf(line, sizeof line, "    %d more not in this copy (pages missing).", tally.of - made);
+            say(line, false, nullptr);
+        }
     } else {
         write_list(cache, std::string("none ") + kStamp + (made == -1 ? "\tunknown edition\n" : "\tnot made\n") + files);
         say(made == -1 ? "  No cluebook maps: this edition isn't known." : "  No cluebook maps: they couldn't be made.",

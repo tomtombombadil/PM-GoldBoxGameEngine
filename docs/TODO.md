@@ -140,6 +140,9 @@ a finished one moves to Done.
       from Tom's fork of PortsMaster/PortMaster-New, branch `goldbox`.
 
 ## Done
+- [x] v0.60.5 (Tom, 2026-12-05: "48 maps found, and 15 generated"): **the scan counts complete maps** and says how
+      many of the book's drawings were combined into how many maps; Device Info the same. The old counter counted the
+      engine's table rows (a drawing's rectangles each). Checked: the GOG set's scan by the PC build (below).
 - [x] v0.60.4 (Tom, 2026-12-05, reports from his Thor and a second device): **the Secret cluebook not recognised** -
       the engine's Steam table came from Tom's shrunk upload copy; the real file's 300 dpi pages failed its check
       (engine 0.266.3: the grey page by the block's mean). Checked: all 19 cluebooks in hand through the engine's

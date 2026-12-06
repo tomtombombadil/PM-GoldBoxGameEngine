@@ -1783,9 +1783,12 @@ std::vector<std::pair<std::string, std::string>> device_lines()
             char l[512];
             int maps = -1;
             std::string why, seen;
+            int s_found = 0, s_combined = 0, s_into = 0, s_maps = 0, s_of = 0;
             while (fgets(l, sizeof l, f)) {
                 l[strcspn(l, "\r\n")] = 0;
-                if (maps < 0 && !strncmp(l, "maps", 4)) maps = 0;
+                if (maps >= 0 && l[0] == 'S' && l[1] == '\t')
+                    sscanf(l + 2, "%d\t%d\t%d\t%d\t%d", &s_maps, &s_found, &s_combined, &s_into, &s_of);
+                else if (maps < 0 && !strncmp(l, "maps", 4)) maps = 0;
                 else if (maps < 0 && !strncmp(l, "none", 4)) {
                     const char* t = strchr(l, '\t');
                     why = t ? t + 1 : "";
@@ -1804,7 +1807,16 @@ std::vector<std::pair<std::string, std::string>> device_lines()
                 }
             }
             fclose(f);
-            if (maps > 0) clue = "Found, recognised and processed (" + std::to_string(maps) + " maps)";
+            // (complete maps, and the book's drawings combined into some - Tom, 2026-12-05; a list made before
+            // 0.61.0 has no tally line: the maps alone)
+            if (maps > 0) {
+                clue = "Found, recognised and processed (" + std::to_string(maps) + " complete map" + (maps == 1 ? "" : "s");
+                if (s_into > 0)
+                    clue += ": " + std::to_string(s_found) + " found, " + std::to_string(s_combined) + " combined into " +
+                            std::to_string(s_into);
+                if (s_of > maps) clue += "; " + std::to_string(s_of - maps) + " more not in this copy";
+                clue += ")";
+            }
             else if (why == "unknown edition") clue = "Found, but this edition isn't recognised yet";
             else if (why == "not made") clue = "Found and recognised, but its maps couldn't be made";
             else if (!cluemaps::find(g).empty()) clue = "Found, not processed yet - Rescan Game Files";

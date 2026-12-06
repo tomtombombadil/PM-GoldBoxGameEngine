@@ -3,6 +3,19 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.60.5] - 2026-12-05
+
+Built on the CYD engine 0.266.3. Tom, 2026-12-05: the scan said a cluebook had "48 maps found" and made 15 - say when
+maps are combined.
+
+- **The scan counts complete maps.** Its counter counted the rows of the engine's table - a drawing cut into
+  rectangles is a row each, so PoolRad's 25 maps counted to 36, Champions' 15 to 89. It counts the maps now ("map 3 of
+  15"), and the end says what was made: "Its cluebook's maps are ready: 15 complete maps." and, where some of the
+  book's drawings are pieces of one map, "17 found, 4 combined into 2 complete maps." A copy with pages missing says
+  how many maps it lacks.
+- **Device Info's Cluebook line says the same** ("15 complete maps: 17 found, 4 combined into 2"). A list made
+  before this version shows the complete maps alone until the game's next rescan.
+
 ## [0.60.4] - 2026-12-05
 
 Built on the CYD engine 0.266.3. Tom, 2026-12-05 (his Thor and a second device, reports from app 0.47.0 and 0.48.2):
