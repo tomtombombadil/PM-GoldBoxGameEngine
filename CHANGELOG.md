@@ -3,6 +3,22 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.64.0] - 2026-12-06
+
+Built on the CYD engine 0.271.0 (was 0.270.0). Tom, 2026-12-06: "add the Paladin and Ranger classes to Pool of
+Radiance ... an Enhancement ... a toggle ... off by default", with a message about the saves when it is turned on.
+
+- **Paladins and Rangers in Pool of Radiance** - Game Play > Enhancements > **PoolRad Paladins & Rangers**, off
+  unless you turn it on. Create New Character then offers a human the Paladin and the Ranger and a half-elf the
+  Ranger - classes the game has names and tables for but never offers. They play as in Curse and the 1st edition
+  books: a paladin's better saving throws, Protection from Evil, Heal and Cure on View Character, Turn Undead from
+  3rd level; a ranger's two hit dice at 1st level and its level in extra damage against giant-kind; both train to
+  8th level; a paladin won't join an evil party, three rangers at most.
+- **Turning it on shows a notice**: saved games and characters with a paladin or a ranger will likely NOT work in
+  the original game, and those characters might not import into Curse outside this engine. (Inside the engine,
+  Curse's Add Character takes them as its own paladins and rangers.)
+- Original Games turns it off with the rest and gives it back.
+
 ## [0.63.0] - 2026-12-06
 
 Built on the CYD engine 0.270.0 (was 0.269.1). Tom, 2026-12-06: a Linux player's GOG copy showed no game art.

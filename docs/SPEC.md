@@ -435,7 +435,9 @@ game (menu, Quick Actions, editor, journal list, a notice).
     (v0.62.0, engine 0.269.0: `area_preview` - an area spell's squares shown while aiming),
     Savegame Info, Auto Join Items, Keep Memorizing, Camp Fix, Coin
     Exchange, Flasks of Oil (engine 0.210.0: `coin_exchange`, `oil_burns`), Thrown Strength,
-    Scroll Bundles (v0.54.0: `thrown_str`, `scroll_bundles`; `comforts_off` 32 bits since), Cloud Placement
+    Scroll Bundles (v0.54.0: `thrown_str`, `scroll_bundles`; `comforts_off` 32 bits since), PoolRad Paladins &
+    Rangers (v0.64.0: `pool_classes`, off unless turned on - its own setting, a notice about the saves when it
+    goes on), Cloud Placement
     (v0.62.0: `cloud_near` - a 2 x 2 cloud spreads away from its caster; settings.cfg's `switches=2`: a file
     without it written under Original Games reads both new switches off), Character Info
     (0.211.0: `add_info`), More

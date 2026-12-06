@@ -70,6 +70,8 @@ bool settings_load(const std::string& dir, Settings& s)
         else if (!strcmp(line, "auto_identify")) s.auto_identify = v != 0;
         else if (!strcmp(line, "weak_enemies")) s.weak_enemies = v != 0;
         else if (!strcmp(line, "stacked_ac")) s.stacked_ac = v != 0;
+        else if (!strcmp(line, "pool_classes")) s.pool_classes = v != 0;
+        else if (!strcmp(line, "saved_pool_classes")) s.saved_pool_classes = v != 0;
         else if (!strcmp(line, "clue_maps")) s.clue_maps = v != 0;
         else if (!strcmp(line, "clue_dark")) s.clue_dark = v != 0;
         else if (!strcmp(line, "developer")) s.developer = v != 0;
@@ -123,6 +125,7 @@ bool settings_save(const std::string& dir, const Settings& s)
     fprintf(f, "auto_identify=%d\nsaved_auto_identify=%d\nweak_enemies=%d\nsaved_weak_enemies=%d\n", s.auto_identify ? 1 : 0,
             s.saved_auto_identify ? 1 : 0, s.weak_enemies ? 1 : 0, s.saved_weak_enemies ? 1 : 0);
     fprintf(f, "stacked_ac=%d\nsaved_stacked_ac=%d\n", s.stacked_ac ? 1 : 0, s.saved_stacked_ac ? 1 : 0);
+    fprintf(f, "pool_classes=%d\nsaved_pool_classes=%d\n", s.pool_classes ? 1 : 0, s.saved_pool_classes ? 1 : 0);
     fprintf(f, "clue_maps=%d\nclue_dark=%d\n", s.clue_maps ? 1 : 0, s.clue_dark ? 1 : 0);
     fprintf(f, "developer=%d\ndev_where=%d\ndev_no_fights=%d\ndev_walls=%d\n", s.developer ? 1 : 0, s.dev_where ? 1 : 0,
             s.dev_no_fights ? 1 : 0, s.dev_walls ? 1 : 0);

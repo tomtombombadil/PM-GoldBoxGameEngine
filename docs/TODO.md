@@ -140,6 +140,12 @@ a finished one moves to Done.
       from Tom's fork of PortsMaster/PortMaster-New, branch `goldbox`.
 
 ## Done
+- [x] v0.64.0 (Tom, 2026-12-06: Paladins and Rangers in PoolRad - "an Enhancement ... a toggle ... off by default",
+      a message about the saves when turned on): the pin at engine 0.271.0; Enhancements' **PoolRad Paladins &
+      Rangers** (`cfg.pool_classes`, off; Original Games turns it off and gives it back), its notice on turning on.
+      Checked by the port's buttons in PoolRad (GOG): off - a human's class list Cleric, Fighter, Magic-User, Thief;
+      turned on - the notice shown, the list with Paladin and Ranger. The rules themselves: the engine's checks
+      (CYD TODO v0.271.0).
 - [x] v0.62.0 (Tom, 2026-12-06: "incorporate the recent engine changes ... including the necessary menu items"): the
       pin at engine 0.269.1; Enhancements' **Spell Areas** and **Cloud Placement**. Checked by the port's buttons in
       Curse (GOG; a save with Stinking Cloud memorized, made by the CYD playsim): the preview follows the aim (caster

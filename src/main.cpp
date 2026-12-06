@@ -1002,7 +1002,7 @@ enum MenuItem : uint8_t {
     MSound, MMusic, MVolume, MMusicVol, MGbcCheck,      // Audio
     MNowPg, MMusInfo, MMusPause, MMusNext, MMusPrev,    // Audio - Now Playing (GBC Music in a game)
     MOriginal, MEnhancePg, MRulesPg, MFixGamesPg,       // Game Play
-    MFont, MClueMaps, MRolls, MAreas, MSaveInfo, MAutoJoin, MKeepMem, MCampFix, MCoins, MOil, MThrownStr, MBundles, MCloud, MAddInfo, MMoreGuys, MPortrait, MGallery,    // Enhancements
+    MFont, MClueMaps, MRolls, MAreas, MSaveInfo, MAutoJoin, MKeepMem, MCampFix, MCoins, MOil, MThrownStr, MBundles, MCloud, MPoolCls, MAddInfo, MMoreGuys, MPortrait, MGallery,    // Enhancements
     MRule,                                  // AD&D 1E Rules (arg: rules::adnd_info's row)
     MFixGame,                               // Game Fixes (arg: games::Game; 0 Every Game)
     MFix,                                   // a game's fixes (arg: rules::Fix)
@@ -1220,7 +1220,7 @@ void menu_build()
         add(MFixGamesPg);
         break;
     case Page::Enhance:
-        for (MenuItem m : {MFont, MClueMaps, MRolls, MAreas, MSaveInfo, MAutoJoin, MKeepMem, MCampFix, MCoins, MOil, MThrownStr, MBundles, MCloud, MAddInfo, MMoreGuys, MPortrait, MGallery}) add(m);
+        for (MenuItem m : {MFont, MClueMaps, MRolls, MAreas, MSaveInfo, MAutoJoin, MKeepMem, MCampFix, MCoins, MOil, MThrownStr, MBundles, MCloud, MPoolCls, MAddInfo, MMoreGuys, MPortrait, MGallery}) add(m);
         break;
     case Page::Rules:
         for (int k = 0; k < rules::kAdndCount; ++k) add(MRule, k);
@@ -1408,6 +1408,7 @@ void menu_label(const MItem& it, char* out, size_t cap)
     case MAutoId: snprintf(out, cap, "Auto-Identify: %s", cfg.auto_identify ? "On" : "Off"); break;
     case MWeak: snprintf(out, cap, "Weak Enemies: %s", cfg.weak_enemies ? "On" : "Off"); break;
     case MStackAc: snprintf(out, cap, "Stacked AC Bonuses: %s", cfg.stacked_ac ? "On" : "Off"); break;
+    case MPoolCls: snprintf(out, cap, "PoolRad Paladins & Rangers: %s", cfg.pool_classes ? "On" : "Off"); break;
     case MClueMaps: snprintf(out, cap, "Cluebook Maps: %s", cfg.clue_maps ? "On" : "Off"); break;
     case MClueDark: snprintf(out, cap, "Cluebook Map Colors: %s", cfg.clue_dark ? "Dark" : "As Printed"); break;
     case MRescan: snprintf(out, cap, "Rescan Game Files"); break;
@@ -1604,6 +1605,10 @@ const char* menu_help(const MItem& it)
                "the cloud's square nearest the caster, and it spreads away from them - aim at the front row of foes and it "
                "covers the rows behind, not your own line. Monsters' clouds the same. Off: as the originals - the aimed "
                "square is always the cloud's top-left, spreading east and south.";
+    case MPoolCls:
+        return "Pool of Radiance: Create New Character also offers humans the Paladin and the Ranger (half-elves the "
+               "Ranger), played as in Curse, to 8th level. Saves with them will likely NOT work in the original game, "
+               "and they might not import into Curse outside this engine. Off unless you turn it on.";
     case MAddInfo: return "While Add Character to Party lists your characters, the empty half of the screen shows the highlighted one as View Character does: name, race, class and levels, the abilities, armour class, hit points, THAC0, weapon, armour and icon. Off: as the original.";
     case MKeepMem: return "A rest that is interrupted keeps the spells still to memorize for the next rest. Off: the list is forgotten.";
     case MCampFix: return "Pool of Radiance's camp gets Fix, as the later games have it.";
@@ -2707,6 +2712,7 @@ void apply_options()
     o.auto_identify = cfg.auto_identify;
     o.weak_enemies = cfg.weak_enemies;
     o.stacked_ac = cfg.stacked_ac;
+    o.pool_classes = cfg.pool_classes;
     o.font = cfg.font;
     play::set_options(o);
 }
@@ -3640,6 +3646,7 @@ void toggle_original()
         cfg.saved_auto_identify = cfg.auto_identify;
         cfg.saved_weak_enemies = cfg.weak_enemies;
         cfg.saved_stacked_ac = cfg.stacked_ac;
+        cfg.saved_pool_classes = cfg.pool_classes;
         cfg.saved_font = cfg.font;
         cfg.comforts_off = kOffSwitches;
         cfg.rules_off = rules::kAdndAll;
@@ -3649,6 +3656,7 @@ void toggle_original()
         cfg.auto_identify = false;
         cfg.weak_enemies = false;
         cfg.stacked_ac = false;
+        cfg.pool_classes = false;
         cfg.font = 0;
         cfg.original = true;
     } else {
@@ -3660,6 +3668,7 @@ void toggle_original()
         cfg.auto_identify = cfg.saved_auto_identify;
         cfg.weak_enemies = cfg.saved_weak_enemies;
         cfg.stacked_ac = cfg.saved_stacked_ac;
+        cfg.pool_classes = cfg.saved_pool_classes;
         cfg.font = cfg.saved_font;
         cfg.original = false;
     }
@@ -4278,6 +4287,16 @@ void menu_change(int step)
     case MStackAc:
         cfg.stacked_ac = !cfg.stacked_ac;
         if (playing) apply_options();
+        break;
+    case MPoolCls:
+        cfg.pool_classes = !cfg.pool_classes;
+        if (playing) apply_options();
+        // (Tom, 2026-12-06: turned on, it says what it means for the saves)
+        if (cfg.pool_classes && !menu_dry)
+            show_notice("Paladins & Rangers",
+                        "Paladins and Rangers are now offered in Pool of Radiance.\n\nSaved games and characters with a "
+                        "paladin or a ranger will likely NOT work in the original game, and those characters might not "
+                        "import into Curse of the Azure Bonds outside this engine.");
         break;
     case MClueMaps: cfg.clue_maps = !cfg.clue_maps; break;
     case MClueDark: cfg.clue_dark = !cfg.clue_dark; break;
