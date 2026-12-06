@@ -17,6 +17,7 @@ bool settings_load(const std::string& dir, Settings& s)
     char line[256];
     int menus = 1;              // (a file from before v0.12.0 has no "menus" line)
     bool music_vol_seen = false;   // (a file from before v0.46.0: one volume - the music starts at it)
+    int switches = 1;           // (a file from before v0.62.0 knew no Spell Areas / Cloud Placement)
     while (fgets(line, sizeof line, f)) {
         char* eq = strchr(line, '=');
         if (!eq) continue;
@@ -57,6 +58,7 @@ bool settings_load(const std::string& dir, Settings& s)
         }
         else if (!strcmp(line, "comforts_off")) s.comforts_off = static_cast<uint32_t>(v);
         else if (!strcmp(line, "menus")) menus = v;
+        else if (!strcmp(line, "switches")) switches = v;
         else if (!strcmp(line, "rules_off")) s.rules_off = static_cast<uint16_t>(v);
         else if (!strcmp(line, "original")) s.original = v != 0;
         else if (!strcmp(line, "saved_comforts_off")) s.saved_comforts_off = static_cast<uint32_t>(v);
@@ -87,6 +89,9 @@ bool settings_load(const std::string& dir, Settings& s)
     if (menus < 2 && (s.comforts_off & kOffFixes)) s.fixes_off = ~0ull;
     s.comforts_off &= kOffSwitches;
     s.saved_comforts_off &= kOffSwitches;
+    // Switches newer than the file (on by default): off where Original Games was on when it was written - it means
+    // every Enhancement off; the player's own set (given back when it goes off) keeps them on
+    if (switches < 2 && s.original) s.comforts_off |= kOffAreas | kOffCloud;
     // Coin Exchange was an AD&D 1E Rule (bit 0x20) until engine 0.210.0: an Enhancement since
     if (s.rules_off & 0x20) { s.comforts_off |= kOffCoins; s.rules_off &= ~0x20; }
     if (s.saved_rules_off & 0x20) { s.saved_comforts_off |= kOffCoins; s.saved_rules_off &= ~0x20; }
@@ -110,7 +115,7 @@ bool settings_save(const std::string& dir, const Settings& s)
     fprintf(f, "battle_zoom=%d\n", s.battle_zoom);
     fprintf(f, "music=%d\nmusic_volume=%d\ncomforts_off=%d\nmax_hp=%d\nreply_asked=%d\nab_set=%d\nreply_email=%s\n", s.music, s.music_volume, static_cast<int>(s.comforts_off),
             s.max_hp ? 1 : 0, s.reply_asked ? 1 : 0, s.ab_set ? 1 : 0, s.reply_email.c_str());
-    fprintf(f, "menus=2\nrules_off=%d\nfixes_off=%llu\noriginal=%d\nsaved_comforts_off=%d\nsaved_rules_off=%d\n"
+    fprintf(f, "menus=2\nswitches=2\nrules_off=%d\nfixes_off=%llu\noriginal=%d\nsaved_comforts_off=%d\nsaved_rules_off=%d\n"
                "saved_fixes_off=%llu\nsaved_max_hp=%d\nsaved_font=%d\n",
             s.rules_off, static_cast<unsigned long long>(s.fixes_off), s.original ? 1 : 0, static_cast<int>(s.saved_comforts_off), s.saved_rules_off,
             static_cast<unsigned long long>(s.saved_fixes_off), s.saved_max_hp ? 1 : 0, s.saved_font);

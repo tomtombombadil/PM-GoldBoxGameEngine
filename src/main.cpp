@@ -1002,7 +1002,7 @@ enum MenuItem : uint8_t {
     MSound, MMusic, MVolume, MMusicVol, MGbcCheck,      // Audio
     MNowPg, MMusInfo, MMusPause, MMusNext, MMusPrev,    // Audio - Now Playing (GBC Music in a game)
     MOriginal, MEnhancePg, MRulesPg, MFixGamesPg,       // Game Play
-    MFont, MClueMaps, MRolls, MSaveInfo, MAutoJoin, MKeepMem, MCampFix, MCoins, MOil, MThrownStr, MBundles, MAddInfo, MMoreGuys, MPortrait, MGallery,    // Enhancements
+    MFont, MClueMaps, MRolls, MAreas, MSaveInfo, MAutoJoin, MKeepMem, MCampFix, MCoins, MOil, MThrownStr, MBundles, MCloud, MAddInfo, MMoreGuys, MPortrait, MGallery,    // Enhancements
     MRule,                                  // AD&D 1E Rules (arg: rules::adnd_info's row)
     MFixGame,                               // Game Fixes (arg: games::Game; 0 Every Game)
     MFix,                                   // a game's fixes (arg: rules::Fix)
@@ -1135,6 +1135,8 @@ uint32_t comfort_bit(MenuItem m)
     case MOil: return kOffOil;
     case MThrownStr: return kOffThrownStr;
     case MBundles: return kOffBundles;
+    case MAreas: return kOffAreas;
+    case MCloud: return kOffCloud;
     case MAddInfo: return kOffAddInfo;
     case MCampFix: return kOffCampFix;
     case MGallery: return kOffGallery;
@@ -1218,7 +1220,7 @@ void menu_build()
         add(MFixGamesPg);
         break;
     case Page::Enhance:
-        for (MenuItem m : {MFont, MClueMaps, MRolls, MSaveInfo, MAutoJoin, MKeepMem, MCampFix, MCoins, MOil, MThrownStr, MBundles, MAddInfo, MMoreGuys, MPortrait, MGallery}) add(m);
+        for (MenuItem m : {MFont, MClueMaps, MRolls, MAreas, MSaveInfo, MAutoJoin, MKeepMem, MCampFix, MCoins, MOil, MThrownStr, MBundles, MCloud, MAddInfo, MMoreGuys, MPortrait, MGallery}) add(m);
         break;
     case Page::Rules:
         for (int k = 0; k < rules::kAdndCount; ++k) add(MRule, k);
@@ -1345,6 +1347,8 @@ void menu_label(const MItem& it, char* out, size_t cap)
                          : m == MOil       ? "Flasks of Oil"
                          : m == MThrownStr ? "Thrown Strength"
                          : m == MBundles   ? "Scroll Bundles"
+                         : m == MAreas     ? "Spell Areas"
+                         : m == MCloud     ? "Cloud Placement"
                          : m == MAddInfo   ? "Character Info"
                          : m == MCampFix   ? "Camp Fix"
                          : m == MGallery   ? "Icon Gallery"
@@ -1589,6 +1593,17 @@ const char* menu_help(const MItem& it)
         return "Join on a scroll ties the character's scrolls into one item, a Bundle of Scrolls (up to 10), as Secret "
                "does, in every game: one slot for them all, Use lists every spell in it. Secret always has them. Off: "
                "Join leaves scrolls alone; a bundle made before stays one until it's on again.";
+    case MAreas:
+        return "In a fight, while a caster aims an area spell, the squares it will take are dotted in yellow with the "
+               "shape's edge round them, following the aim - line a Fireball, Ice Storm or Stinking Cloud up on the foes "
+               "and off your own side. Cones show their rays from the caster, a Lightning Bolt its path and bounces. "
+               "Sleep frames each creature: green asleep whatever the dice, yellow on some rolls, red never. Off: as the "
+               "originals - the aim's box alone.";
+    case MCloud:
+        return "Stinking Cloud (and Pools of Darkness's Blade Barrier) fills 2 x 2 squares. The square you aim at becomes "
+               "the cloud's square nearest the caster, and it spreads away from them - aim at the front row of foes and it "
+               "covers the rows behind, not your own line. Monsters' clouds the same. Off: as the originals - the aimed "
+               "square is always the cloud's top-left, spreading east and south.";
     case MAddInfo: return "While Add Character to Party lists your characters, the empty half of the screen shows the highlighted one as View Character does: name, race, class and levels, the abilities, armour class, hit points, THAC0, weapon, armour and icon. Off: as the original.";
     case MKeepMem: return "A rest that is interrupted keeps the spells still to memorize for the next rest. Off: the list is forgotten.";
     case MCampFix: return "Pool of Radiance's camp gets Fix, as the later games have it.";
@@ -2684,6 +2699,8 @@ void apply_options()
     o.oil_burns = !(off & kOffOil);
     o.thrown_str = !(off & kOffThrownStr);
     o.scroll_bundles = !(off & kOffBundles);
+    o.area_preview = !(off & kOffAreas);
+    o.cloud_near = !(off & kOffCloud);
     o.add_info = !(off & kOffAddInfo);
     o.max_hp = cfg.max_hp;
     o.no_race_limits = cfg.no_race_limits;

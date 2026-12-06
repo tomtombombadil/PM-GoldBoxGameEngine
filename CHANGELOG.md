@@ -3,6 +3,24 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.62.0] - 2026-12-06
+
+Built on the CYD engine 0.269.1 (was 0.268.0). Tom, 2026-12-06: "Review the recent engine changes and incorporate them
+into the PortMaster release, including the necessary menu items."
+
+- **Spell Areas** (Start › Game Play › Enhancements, on by default): in a fight, while a caster aims an area spell,
+  the squares it will take are dotted yellow with the shape's edge round them, following the aim - Fireball, Ice
+  Storm, Stinking Cloud, the cones' rays, a Lightning Bolt's path and bounces. Sleep frames each creature: green
+  asleep whatever the dice, yellow on some rolls, red never.
+- **Cloud Placement** (Enhancements, on by default): Stinking Cloud's 2 x 2 (and Pools of Darkness's Blade Barrier)
+  takes the aimed square as its square nearest the caster and spreads away from them - aim at the front row of foes
+  and it covers the rows behind, not your own line. Monsters' clouds the same. Off: the originals' east and south.
+- **A fight's blows and an area's targets each finish before the next** (engine 0.268.1): the swing's 100 ms pause
+  before each blow is back, and every hit, miss and burst is heard out (3 s at most) instead of the next cutting it
+  off; a sweep's message comes before its first swing, as the original's.
+- Original Games turns both new switches off; a settings file saved with Original Games on before this version
+  reads them off too.
+
 ## [0.61.1] - 2026-12-06
 
 Built on the CYD engine 0.268.0. Tom, 2026-12-06: one gold heading line at the beginning of each game's section of

@@ -140,6 +140,13 @@ a finished one moves to Done.
       from Tom's fork of PortsMaster/PortMaster-New, branch `goldbox`.
 
 ## Done
+- [x] v0.62.0 (Tom, 2026-12-06: "incorporate the recent engine changes ... including the necessary menu items"): the
+      pin at engine 0.269.1; Enhancements' **Spell Areas** and **Cloud Placement**. Checked by the port's buttons in
+      Curse (GOG; a save with Stinking Cloud memorized, made by the CYD playsim): the preview follows the aim (caster
+      south: the cloud north and east of the aim; south-east: north and west; a wall square left out), the cast cloud
+      lands on the previewed squares; both off: no preview, the cloud east and south of the aim (the originals'). An
+      old settings file with Original Games on: both read Off; Original turned off: both On. Fights after 0.268.1's
+      timing: Curse, Champions and the Dark Queen played by hand_test - no stall; Champions' run the same as on 0.268.0.
 - [x] v0.60.5 (Tom, 2026-12-05: "48 maps found, and 15 generated"): **the scan counts complete maps** and says how
       many of the book's drawings were combined into how many maps; Device Info the same. The old counter counted the
       engine's table rows (a drawing's rectangles each). Checked: the GOG set's scan by the PC build (below).

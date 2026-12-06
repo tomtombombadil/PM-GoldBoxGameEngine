@@ -31,7 +31,7 @@ def run(exe, games, conf, script, window=None, extra=()):
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 # Every page of the menu (the CYD's tree, v0.12.0): each switch changed and changed back
-ENHANCE = ("Game_Font", "Show_Rolls", "Savegame", "Auto_Join", "Keep_Mem", "Camp_Fix", "Coin_Exch", "Flasks", "Character_Info", "More_Char", "Icon_Portrait", "Icon_Gallery")
+ENHANCE = ("Game_Font", "Show_Rolls", "Spell_Areas", "Savegame", "Auto_Join", "Keep_Mem", "Camp_Fix", "Coin_Exch", "Flasks", "Thrown_Str", "Scroll_Bund", "Cloud_Place", "Character_Info", "More_Char", "Icon_Portrait", "Icon_Gallery")
 MENU_TOUR = ("menu:Display,a,menu:Picture,right,left,b,"
              "menu:Audio,a,menu:Game_Sound,right,left,menu:Sound_Effects_Volume,right,left,menu:Music:,right,left,"
              "menu:Music_Volume,right,left,b,"
