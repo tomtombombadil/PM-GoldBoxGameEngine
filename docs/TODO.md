@@ -505,3 +505,5 @@ a finished one moves to Done.
       (engine 0.271.5). Next under the same rule: any new asset kind.
 
 - [x] v0.64.6 (Tom, 2026-12-07): Clean Up keeps the Companion's per-game pictures and lists (engine 0.271.6).
+- [x] v0.64.7 (Tom, 2026-12-07): the cluebook map's blank right / bottom margins cut, its padding down to a row; the
+      Android app's view 4 draws the cluebook's own pixels over the map picture, sharp (`video::set_clue`).

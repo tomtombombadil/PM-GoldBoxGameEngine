@@ -106,7 +106,10 @@ direction keys (`play::fight_dir`, `fight_select`), typed keys
   no legend words - Tom, 2026-11-27), the party's arrow a pixel clear of each wall - Tom, 2026-11-27, from
   mock-ups; **Cluebook Maps** (Enhancements, on; `src/cluemaps.*`, the engine's `cluebook::make` at the scan,
   `_CYD/<folder>/CM_<GEO>_<block>.IMG` + CLUEMAPS.TXT): the cluebook's own map, straightened, the party's arrow on
-  it, the area's name above (the drawn map gets the name too) - `play::map_source` says which map. **A map
+  it, the area's name above (the drawn map gets the name too) - `play::map_source` says which map. The picture's
+  right and bottom margins (blank - the row and column numbers stand at the top and the left) are cut when it is
+  drawn, and in the Android app's layout (view 4) the cluebook's own pixels go over the 208-wide copy, sharp
+  (`video::set_clue`, v0.64.7). **A map
   the cluebook lays out as the place really is** (0.40.0, engine 0.252.0's `cluebook::layout` - Curse's Teshwave
   ruins, 24 x 15; Tom, 2026-11-30: "lay out the maps the way the cluebook has them"): the picture is the book's grid,
   the party's arrow on its square's place there; the drawn map in the same layout, the squares the book doesn't

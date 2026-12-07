@@ -6931,6 +6931,16 @@ void script_tick(Uint32 now)
         if (sscanf(t.c_str() + 7, "%d:%d:%d:%d:%d:%d:%d:%d:%d", &v[0], &v[1], &v[2], &v[3], &v[4], &v[5], &v[6], &v[7],
                    &v[8]) == 9)
             video::set_shell(SDL_Rect{v[0], v[1], v[2], v[3]}, SDL_Rect{v[4], v[5], v[6], v[7]}, v[8]);
+    } else if (t.compare(0, 5, "pics:") == 0) {
+        // (pics:which:x:y:w:h:top:rows[:...] - the Android app's placing of the Map / Party pictures (view 4), before a
+        // layout: step, to look at off the phone)
+        int v[28] = {}, n = 0;
+        for (const char* q = t.c_str() + 5; *q && n < 28;) {
+            v[n++] = atoi(q);
+            while (*q && *q != ':') ++q;
+            if (*q) ++q;
+        }
+        video::set_shell_pics(v, n / 7);
     } else if (t.compare(0, 7, "resize:") == 0) {
         int w = 0, h = 0;
         if (sscanf(t.c_str() + 7, "%dx%d", &w, &h) == 2) video::set_window(w, h);

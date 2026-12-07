@@ -213,7 +213,12 @@ and maintains it; it is the primary output of the Claude Project
   GOG, some from floppies on one card): the choice is made per game, never once for the whole card. **Clean Up Game Files keeps what the rule may
   use** (10:23, "We may use them later"): a game's own Companion's files for the game (GBC/Games/<game>/ - the named
   characters' icons, its pictures, its lists) stay; before Clean Up's rules change or an asset is added, run it and
-  a Rescan on a card with Steam, GOG and a separate GBC folder and compare. So: a journal's text entries from a Companion's Game.dat wherever
+  a Rescan on a card with Steam, GOG and a separate GBC folder and compare.
+- **The cluebook map as large and as sharp as its room** (Tom, 2026-12-07 13:13: "we're losing usable space to
+  white space surrounding the map"): the picture's blank right / bottom margins cut at the draw (the numbers'
+  margins - top, left - kept: Tom, 2026-11-28), the map to its picture's edges; where the picture is shown enlarged
+  (the Android app's view 4) the cluebook's own pixels are drawn over it (`video::set_clue`). A picture shown larger
+  than it is drawn is drawn again at the size shown, never stretched (v0.64.7). So: a journal's text entries from a Companion's Game.dat wherever
   that Companion is, its map / long entries from the best picture there is (a Companion's JE picture, else the PDF's
   page), the icons, music and art likewise. A new asset kind follows this rule from the start.
 - **The battle map with hit points** (Tom, 2026-12-05 15:52 - 16:07; as the Gold Box Companion's): the Map / Party

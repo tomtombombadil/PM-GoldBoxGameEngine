@@ -23,6 +23,13 @@ SDL_Texture*  side[2] = {nullptr, nullptr};     // the Companion beside the game
 int           side_used[2] = {kSideH, kSideH};   // the two pictures' rows in use from the top (set_side_used)
 int           shell_pics[28] = {};                // view 4: the app's placing (set_shell_pics)
 int           shell_pics_n = 0;
+// The cluebook's map sharp (set_clue): its texture (kept while the picture is the same), the arrow's, where they go
+SDL_Texture*  clue_tex = nullptr;
+SDL_Texture*  clue_arrow = nullptr;
+uint32_t      clue_id = 0;
+int           clue_w = 0, clue_h = 0, clue_aw = 0, clue_ah = 0;
+bool          clue_flip = false, clue_set = false;
+Box           clue_src, clue_at, clue_arrow_at;
 bool          side_on = false;
 SDL_Texture*  below = nullptr;                  // the Companion under the game (square panels)
 bool          below_on = false;
@@ -406,6 +413,20 @@ void draw_side()
                 const SDL_Rect src{0, top, kSideW, rows};
                 const SDL_Rect dst{q[1], q[2], q[3], q[4]};
                 SDL_RenderCopy(ren, t, &src, &dst);
+                // (the map's picture: the cluebook's own pixels over its small copy, then the party's arrow)
+                if (q[0] == 0 && clue_set && clue_tex && top == 0 && clue_at.y + clue_at.h <= rows) {
+                    const double fx = static_cast<double>(q[3]) / kSideW, fy = static_cast<double>(q[4]) / rows;
+                    const SDL_Rect to{q[1] + static_cast<int>(clue_at.x * fx + 0.5), q[2] + static_cast<int>(clue_at.y * fy + 0.5),
+                                      static_cast<int>(clue_at.w * fx + 0.5), static_cast<int>(clue_at.h * fy + 0.5)};
+                    const SDL_Rect from{clue_src.x, clue_src.y, clue_src.w, clue_src.h};
+                    SDL_RenderCopy(ren, clue_tex, &from, &to);
+                    if (clue_arrow) {
+                        const SDL_Rect ar{q[1] + static_cast<int>(clue_arrow_at.x * fx + 0.5),
+                                          q[2] + static_cast<int>(clue_arrow_at.y * fy + 0.5),
+                                          static_cast<int>(clue_arrow_at.w * fx + 0.5), static_cast<int>(clue_arrow_at.h * fy + 0.5)};
+                        SDL_RenderCopy(ren, clue_arrow, nullptr, &ar);
+                    }
+                }
             }
             return;
         }
@@ -832,6 +853,56 @@ void output_size(int& w, int& h)
 }
 
 bool shell_pics_new = false;            // (set_shell_pics changed them: set_shell lays out again)
+
+void set_clue(const Clue* c)
+{
+    clue_set = false;
+    if (!shell_on) return;          // (the app's layout alone shows the picture enlarged: a handheld keeps no copy)
+    if (!c || !ren || !c->rgb || c->w <= 0 || c->h <= 0 || c->w > 4096 || c->h > 4096) return;
+    if (!clue_tex || c->id != clue_id || c->w != clue_w || c->h != clue_h || c->flip != clue_flip) {
+        if (clue_tex) SDL_DestroyTexture(clue_tex);
+        SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "linear");
+        clue_tex = SDL_CreateTexture(ren, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STATIC, c->w, c->h);
+        SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "nearest");
+        if (!clue_tex) return;
+        std::vector<uint32_t> px(static_cast<size_t>(c->w) * c->h);
+        for (size_t i = 0; i < px.size(); ++i) {
+            int r = c->rgb[i * 3], g = c->rgb[i * 3 + 1], b = c->rgb[i * 3 + 2];
+            if (c->flip) {              // (light paper shown dark: each colour's lightness turned over, its hue kept)
+                const int l = (r * 3 + g * 6 + b) / 10, shift = 255 - 2 * l;
+                r = r + shift < 0 ? 0 : r + shift > 255 ? 255 : r + shift;
+                g = g + shift < 0 ? 0 : g + shift > 255 ? 255 : g + shift;
+                b = b + shift < 0 ? 0 : b + shift > 255 ? 255 : b + shift;
+            }
+            px[i] = 0xFF000000u | static_cast<uint32_t>(r) << 16 | static_cast<uint32_t>(g) << 8 | static_cast<uint32_t>(b);
+        }
+        SDL_UpdateTexture(clue_tex, nullptr, px.data(), c->w * 4);
+        clue_id = c->id;
+        clue_w = c->w;
+        clue_h = c->h;
+        clue_flip = c->flip;
+    }
+    // The arrow: its part of the sheet, see-through round it
+    if (c->sheet && c->arrow.w > 0 && c->arrow.h > 0) {
+        if (!clue_arrow || clue_aw != c->arrow.w || clue_ah != c->arrow.h) {
+            if (clue_arrow) SDL_DestroyTexture(clue_arrow);
+            clue_arrow = SDL_CreateTexture(ren, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, c->arrow.w, c->arrow.h);
+            if (clue_arrow) SDL_SetTextureBlendMode(clue_arrow, SDL_BLENDMODE_BLEND);
+            clue_aw = c->arrow.w;
+            clue_ah = c->arrow.h;
+        }
+        if (clue_arrow)
+            SDL_UpdateTexture(clue_arrow, nullptr, c->sheet + static_cast<size_t>(c->arrow.y) * c->stride + c->arrow.x,
+                              c->stride * 4);
+    } else if (clue_arrow) {
+        SDL_DestroyTexture(clue_arrow);
+        clue_arrow = nullptr;
+    }
+    clue_src = c->src;
+    clue_at = c->at;
+    clue_arrow_at = c->arrow;
+    clue_set = true;
+}
 
 void set_shell_pics(const int* v, int n)
 {

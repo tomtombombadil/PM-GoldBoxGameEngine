@@ -3,6 +3,28 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.64.7] - 2026-12-07
+
+Built on the CYD engine 0.271.6 (unchanged). Tom, 2026-12-07 (13:13), from his Pixel 10a's screenshots: "check into
+the cropping of the map images. I feel we're losing usable space to white space surrounding the map in the cropped
+image" - and the map sharper where the Android app shows it enlarged.
+
+- **The cluebook map's blank margins are cut** (`panel.cpp` `draw_clue_map`): the scan's picture keeps a margin of
+  1.1 squares all round for the row and column numbers, which stand at the top and the left only - the right and
+  bottom margins held nothing. They are cut to a quarter of a square past the grid when the map is drawn, so the
+  map's squares come out about 5% larger. Every device; nothing made again by the scan.
+- **The map to its picture's edges**: the padding round it (3 columns each side, 2 rows over and under) down to a
+  row over the area's name and one under the map; the name's row 10 tall, not 11.
+- **The Android app: the cluebook's own pixels, sharp** (`video::set_clue`, view 4): the map picture is 208 across
+  and the app shows it two to three times that size, so the scan's picture was a small copy enlarged - its marker
+  numbers a blur. There the cluebook's picture itself is drawn over the copy at the screen's own sharpness, the
+  party's arrow over it. Handhelds keep no copy (their picture isn't enlarged).
+- Script step `pics:which:x:y:w:h:top:rows` (the app's placing of the pictures, to look at off the phone).
+- Checked on the PC build with Steam Pool of Radiance and its cluebook: at the Pixel 10a's size and the app's
+  placing (2424 x 1080, the map 498 x 532) the Slums' map from its name to the picture's foot, the numbers in its
+  rooms legible, the arrow on the party's square (14,5); the sharp copy set beside the plain one. Beside the game
+  at 1280 x 720 (a handheld): the map the column's width, the party under it. Smoke test.
+
 ## [0.64.6] - 2026-12-07
 
 Built on the CYD engine 0.271.6. Tom, 2026-12-07: "have cleanup keep those three categories of files ... We may use

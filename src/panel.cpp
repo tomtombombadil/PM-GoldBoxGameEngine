@@ -184,18 +184,32 @@ bool draw_clue_map(int zx, int zy, int zw, int zh, bool square)
         pu -= u0 + cluebook::kMargin;           // (the arrow below adds the margin back)
         pv -= v0 + cluebook::kMargin;
     }
+    // The picture's right and bottom margins hold nothing (the row and column numbers stand at the top and the left
+    // - Tom, 2026-12-07: "we're losing usable space to white space surrounding the map"): cut to a quarter of a
+    // square past the grid, the map that much larger
+    if (!big && pic->square > 0) {
+        const int sq = pic->square;
+        const int cols = static_cast<int>(static_cast<double>(pic->w) / sq - 2 * cluebook::kMargin + 0.5),
+                  rows = static_cast<int>(static_cast<double>(pic->h) / sq - 2 * cluebook::kMargin + 0.5);
+        const int cw0 = static_cast<int>((cluebook::kMargin + cols + 0.25) * sq),
+                  ch0 = static_cast<int>((cluebook::kMargin + rows + 0.25) * sq);
+        if (cols > 0 && cw0 < src_w) src_w = cw0;
+        if (rows > 0 && ch0 < src_h) src_h = ch0;
+    }
     const std::string name = cluemaps::name(clue_cache, file, block, play::pos_x(), play::pos_y());
-    const int head = name.empty() ? 0 : 11;
+    const int head = name.empty() ? 0 : 10;
     // (beside the game the buffer's pixels are 1.2 times as tall as wide on the screen - the drawn map's 12 x 10
     // squares: the picture 1.2 times as wide as tall here; under the game the pixels are square)
     // (the Dark Queen's maps aren't square: the picture's own shape)
     const double stretch = (square ? 1.0 : 1.2) * src_w / src_h;
-    int ph = square ? zh - 4 - head : zh - 6 - head;
-    if ((square ? zw - 4 : zw - 6) < ph * stretch) ph = static_cast<int>((square ? zw - 4 : zw - 6) / stretch);
+    // (beside the game the picture to the zone's edges - a row over the name, one under the map: every row and column
+    // the map can have)
+    int ph = square ? zh - 4 - head : zh - 2 - head;
+    if ((square ? zw - 4 : zw) < ph * stretch) ph = static_cast<int>((square ? zw - 4 : zw) / stretch);
     const int pw = static_cast<int>(ph * stretch);
     if (ph < 40) return false;
-    const int mx = square ? zx + 2 : zx + (zw - pw) / 2, my = zy + 2 + head;
-    if (head) letters(square ? zx + 2 : zx + 3, zy + 2, name.substr(0, (square ? pw : zw - 6) / 8).c_str(), video::kGold);
+    const int mx = square ? zx + 2 : zx + (zw - pw) / 2, my = zy + (square ? 2 : 1) + head;
+    if (head) letters(square ? zx + 2 : zx + 1, zy + (square ? 2 : 1), name.substr(0, (square ? pw : zw - 2) / 8).c_str(), video::kGold);
     // (Dark: a book printed on light paper shown light on dark - each colour's lightness turned over, its hue kept;
     // a book printed light on dark - Steam Gateway's - as it is)
     bool flip = false;
@@ -243,7 +257,39 @@ bool draw_clue_map(int zx, int zy, int zw, int zh, bool square)
     party_arrow(ax, ay - 1, cw, ch, 0xFF004000u);
     party_arrow(ax, ay + 1, cw, ch, 0xFF004000u);
     party_arrow(ax, ay, cw, ch, 0xFF28FF28u);
-    map_rows = my + ph + 2;
+    map_rows = my + ph + (square ? 2 : 1);
+    // The app's layout shows this picture two to three times its size: the cluebook's own pixels go over it there,
+    // sharp (video's view 4), the arrow on top - the arrow alone drawn again on a clear sheet for it
+    if (!square && zx == 0 && zy == 0 && pixels == buf[0]) {
+        static uint32_t sheet[kW * kH];
+        int x0 = ax - 2, y0 = ay - 2, x1 = ax + cw + 2, y1 = ay + ch + 2;
+        x0 = x0 < 0 ? 0 : x0;
+        y0 = y0 < 0 ? 0 : y0;
+        x1 = x1 > kW ? kW : x1;
+        y1 = y1 > kH ? kH : y1;
+        for (int y = y0; y < y1; ++y)
+            for (int x = x0; x < x1; ++x) sheet[y * kW + x] = 0;
+        uint32_t* const was = pixels;
+        pixels = sheet;
+        party_arrow(ax - 1, ay, cw, ch, 0xFF004000u);
+        party_arrow(ax + 1, ay, cw, ch, 0xFF004000u);
+        party_arrow(ax, ay - 1, cw, ch, 0xFF004000u);
+        party_arrow(ax, ay + 1, cw, ch, 0xFF004000u);
+        party_arrow(ax, ay, cw, ch, 0xFF28FF28u);
+        pixels = was;
+        video::Clue c;
+        c.rgb = pic->rgb.data();
+        c.w = pic->w;
+        c.h = pic->h;
+        c.flip = flip;
+        c.id = static_cast<uint32_t>(block) * 131u + static_cast<uint32_t>(file[3]) * 7u + static_cast<uint32_t>(pic->rgb.size());
+        c.src = video::Box{src_x, src_y, src_w, src_h};
+        c.at = video::Box{mx, my, pw, ph};
+        c.arrow = video::Box{x0, y0, x1 - x0, y1 - y0};
+        c.sheet = sheet;
+        c.stride = kW;
+        video::set_clue(&c);
+    }
     return true;
 }
 
@@ -730,6 +776,7 @@ void redraw(View v, bool blink_on, bool edge)
 {
     Paint p;
     const companion::Area a{0, 0, kVW, kH};
+    if (pixels == buf[0]) video::set_clue(nullptr);      // (the top picture drawn anew: its sharp copy with it, if any)
     if (v == View::Map) draw_map(0, 0, kW, kH, false);
     else if (v == View::Party) companion::draw_party(p, a, true, true);
     else draw_battle_z(edge ? 1 : 0, 0, edge ? kW - 1 : kW, kH, false, blink_on, !edge);

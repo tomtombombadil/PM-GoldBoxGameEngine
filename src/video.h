@@ -142,6 +142,25 @@ void set_shell(const SDL_Rect& game, const SDL_Rect& comp, int view);
 // The app's own placing of the Companion's pictures (view 4): n groups of (which, x, y, w, h, source top, rows)
 void set_shell_pics(const int* v, int n);
 
+// The cluebook's map sharp in the app's layout (view 4; Tom, 2026-12-07): the map picture (kSideW across) holds a
+// small copy of the cluebook's picture at `at`; the app shows that picture two to three times its size, so the
+// cluebook's own pixels (rgb, w x h RGB888; its part `src`; flip: light paper shown dark) are drawn over the copy
+// there, and the party's arrow over them (sheet: a kSideW-wide ARGB sheet, clear but for the arrow, its part
+// `arrow`). The pixels are copied at the call. nullptr: none.
+struct Box {
+    int x = 0, y = 0, w = 0, h = 0;
+};
+struct Clue {
+    const uint8_t* rgb = nullptr;
+    int w = 0, h = 0;
+    bool flip = false;
+    uint32_t id = 0;                // (which picture: a texture is kept while it stays the same)
+    Box src, at, arrow;
+    const uint32_t* sheet = nullptr;
+    int stride = 0;
+};
+void set_clue(const Clue* c);
+
 // The renderer's size in pixels (the whole panel); the window's in its points
 void output_size(int& w, int& h);
 void window_size(int& w, int& h);
