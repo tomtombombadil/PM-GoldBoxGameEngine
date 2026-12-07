@@ -854,9 +854,10 @@ void output_size(int& w, int& h)
 
 bool shell_pics_new = false;            // (set_shell_pics changed them: set_shell lays out again)
 
-void set_clue(const Clue* c)
+void set_clue(const Clue* c, bool lost)
 {
     clue_set = false;
+    if (lost) clue_id = 0, clue_w = 0;
     if (!shell_on) return;          // (the app's layout alone shows the picture enlarged: a handheld keeps no copy)
     if (!c || !ren || !c->rgb || c->w <= 0 || c->h <= 0 || c->w > 4096 || c->h > 4096) return;
     if (!clue_tex || c->id != clue_id || c->w != clue_w || c->h != clue_h || c->flip != clue_flip) {

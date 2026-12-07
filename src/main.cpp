@@ -6554,6 +6554,10 @@ void handle(const SDL_Event& e)
     }
     switch (e.type) {
     case SDL_QUIT: quit = true; break;
+    // (the renderer's textures lost - the app back from behind another: the sharp map's copy dropped, the plain
+    // one stands until the map is drawn again)
+    case SDL_RENDER_TARGETS_RESET:
+    case SDL_RENDER_DEVICE_RESET: video::set_clue(nullptr, true); break;
     case SDL_WINDOWEVENT:
         if (e.window.event == SDL_WINDOWEVENT_SIZE_CHANGED) video::resized();
         break;

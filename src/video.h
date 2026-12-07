@@ -159,7 +159,8 @@ struct Clue {
     const uint32_t* sheet = nullptr;
     int stride = 0;
 };
-void set_clue(const Clue* c);
+// lost: the renderer lost its textures - the kept one is forgotten too
+void set_clue(const Clue* c, bool lost = false);
 
 // The renderer's size in pixels (the whole panel); the window's in its points
 void output_size(int& w, int& h);

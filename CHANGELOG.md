@@ -18,7 +18,8 @@ image" - and the map sharper where the Android app shows it enlarged.
 - **The Android app: the cluebook's own pixels, sharp** (`video::set_clue`, view 4): the map picture is 208 across
   and the app shows it two to three times that size, so the scan's picture was a small copy enlarged - its marker
   numbers a blur. There the cluebook's picture itself is drawn over the copy at the screen's own sharpness, the
-  party's arrow over it. Handhelds keep no copy (their picture isn't enlarged).
+  party's arrow over it. Handhelds keep no copy (their picture isn't enlarged). When the renderer loses its textures
+  (the app back from behind another) the sharp copy is dropped and made again with the next map drawn.
 - Script step `pics:which:x:y:w:h:top:rows` (the app's placing of the pictures, to look at off the phone).
 - Checked on the PC build with Steam Pool of Radiance and its cluebook: at the Pixel 10a's size and the app's
   placing (2424 x 1080, the map 498 x 532) the Slums' map from its name to the picture's foot, the numbers in its
