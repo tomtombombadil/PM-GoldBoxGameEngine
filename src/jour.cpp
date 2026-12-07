@@ -79,7 +79,7 @@ struct FileOut : journal::Output {
 
 // The Companion's JE_NNN.jpg pictures from a folder
 struct Jpegs : journal::GbcPictures {
-    std::string                        dir;         // a card path
+    std::vector<std::string>           dirs;        // card paths, the best first (a game's own Companion, one beside the games)
     plat::File                         f;
     std::unique_ptr<plat::FileSource>  src;
     ~Jpegs() override { close(); }
@@ -91,15 +91,68 @@ struct Jpegs : journal::GbcPictures {
     dax::ByteSource* open(int number) override
     {
         close();
-        if (dir.empty()) return nullptr;
         char name[24];
         snprintf(name, sizeof name, "/JE_%03d.jpg", number);
-        f = plat::open((dir + name).c_str());
-        if (!f) return nullptr;
-        src.reset(new plat::FileSource(f));
-        return src.get();
+        for (const std::string& dir : dirs) {
+            if (!plat::exists((dir + name).c_str())) continue;
+            f = plat::open((dir + name).c_str());
+            if (!f) continue;
+            src.reset(new plat::FileSource(f));
+            return src.get();
+        }
+        return nullptr;
+    }
+    int count() const              // how many pictures there are (a made journal's id: one added later is seen)
+    {
+        int n = 0;
+        for (int i = 1; i <= 120; ++i) {
+            char name[24];
+            snprintf(name, sizeof name, "/JE_%03d.jpg", i);
+            for (const std::string& dir : dirs)
+                if (plat::exists((dir + name).c_str())) {
+                    ++n;
+                    break;
+                }
+        }
+        return n;
     }
 };
+
+// Every Gold Box Companion there is for the game (Tom, 2026-12-07: "the scan should choose the best resource depending
+// on what is available, including all resources available" - Steam, GOG or floppy copies, mixed on one card; a
+// Companion in the game's own folder, a separate GBC* folder beside the games, or both): the folders (games-relative,
+// the game's own first), and the one whose Game.dat has the most journal entries (the text's source; "": none)
+struct Companions {
+    std::vector<std::string> dirs;
+    std::string              text;
+    int                      entries = 0;
+};
+Companions companions(const library::GameDir& g)
+{
+    Companions c;
+    const std::string own = find_gbc(g.folder);
+    if (!own.empty()) c.dirs.push_back(own);
+    char top[64], sub[160];
+    if (game_find::gbc_top(top, sizeof top)) {
+        snprintf(sub, sizeof sub, "%s/Games/%02d. %s", top, games::list_order(g.game), games::title(g.game));
+        plat::File d = plat::open(card(sub).c_str());
+        if (d && d.isDirectory() && own != sub) c.dirs.push_back(sub);
+        if (d) d.close();
+    }
+    std::unique_ptr<journal::GbcEntry[]> es(new journal::GbcEntry[journal::kMaxGbcEntries]);
+    for (const std::string& dir : c.dirs) {
+        plat::File f = plat::open(card(dir + "/Game.dat").c_str());
+        if (!f) continue;
+        plat::FileSource src(f);
+        const int n = journal::gbc_entries(src, es.get(), journal::kMaxGbcEntries);
+        f.close();
+        if (n > c.entries) {
+            c.entries = n;
+            c.text = dir;
+        }
+    }
+    return c;
+}
 
 struct SectText : journal::ExtraText {
     std::string                        path;
@@ -313,13 +366,16 @@ uint32_t book_size(const Book& bk)
 
 // Steam / SNEG with the Gold Box Companion: its entries' text and pictures,
 // plus the PDF's own sections (tavern tales and the like)
-void make_from_gbc(const library::GameDir& g, const std::string& cache, const std::string& gbc, const Book* bk,
+void make_from_gbc(const library::GameDir& g, const std::string& cache, const Companions& cs, const Book* bk,
                    Say say)
 {
+    const std::string& gbc = cs.text;
+    Jpegs pics;
+    for (const std::string& d : cs.dirs) pics.dirs.push_back(card(d));
     const char* title = games::title(g.game);
     const std::string dat = card(gbc + "/Game.dat"), out_path = cache + "/JOURNAL.DAT";
     char id[48];
-    snprintf(id, sizeof id, "gbc8:%u:%u", file_size(dat), bk ? book_size(*bk) : 0u);
+    snprintf(id, sizeof id, "gbc9:%u:%u:%d", file_size(dat), bk ? book_size(*bk) : 0u, pics.count());
     if (made_id(out_path) == id && (!bk || book_ready(cache))) return;
     Prog pr{say, title, "Processing"};
     std::vector<journal::Section> secs(bk ? journal::kMaxSections : 0);
@@ -336,8 +392,6 @@ void make_from_gbc(const library::GameDir& g, const std::string& cache, const st
     plat::File f = plat::open(dat.c_str());
     FileOut out;
     out.f = plat::open(out_path.c_str(), "w");
-    Jpegs pics;
-    pics.dir = card(gbc);
     bool ok = f && out.f;
     if (ok) {
         plat::FileSource src(f);
@@ -349,8 +403,9 @@ void make_from_gbc(const library::GameDir& g, const std::string& cache, const st
     if (f) f.close();
     plat::remove((cache + "/SECT.TMP").c_str());
     if (!ok) plat::remove(out_path.c_str());
-    plat::log("[journal] %s: from the Gold Box Companion%s - %s\n", title, have_book ? " and the PDF's text" : "",
-              ok ? "made" : "FAILED");
+    plat::log("[journal] %s: the text from the Gold Box Companion in games/%s (%d entries; %d Companion folder(s), %d "
+              "map picture(s))%s - %s\n", title, gbc.c_str(), cs.entries, static_cast<int>(cs.dirs.size()), pics.count(),
+              have_book ? ", the rest from the PDF's text" : "", ok ? "made" : "FAILED");
 }
 
 // A typeset PDF alone: its numbered sections as text entries
@@ -729,13 +784,15 @@ void prepare(const library::GameDir& g, const std::string& cache, Say say)
     // The journal among every PDF of the game's folders (its folder, its files' folder, a level down - Steam's
     // Documentation, GOG Galaxy's !Downloads): the best first (books - Tom, 2026-12-05)
     const std::vector<Book> bs = books(g, 'J');
-    const std::string gbc = find_gbc(g.folder);
-    if (bs.empty() && gbc.empty()) {
+    const Companions cs = companions(g);
+    const bool own = !cs.dirs.empty() && cs.dirs[0] == find_gbc(g.folder);
+    if (bs.empty() && cs.text.empty()) {
         plat::log("[journal] %s: no journal PDF in games/%s\n", title, g.folder.c_str());
         return;
     }
-    if (!gbc.empty()) {
-        make_from_gbc(g, cache, gbc, bs.empty() ? nullptr : &bs[0], say);
+    // The game's own Companion (Steam / SNEG: a typeset PDF beside it), or no PDF at all: the Companion's entries
+    if (!cs.text.empty() && (own || bs.empty())) {
+        make_from_gbc(g, cache, cs, bs.empty() ? nullptr : &bs[0], say);
         return;
     }
     // A scan the tables know: by its size and /ID, else (a copy saved again, pages added or taken out) by its pages'
@@ -778,45 +835,50 @@ void prepare(const library::GameDir& g, const std::string& cache, Say say)
         }
     }
     if (!t) {
-        make_from_text(g, cache, bs[0], say);
+        // Not a scan the tables know: a Companion beside the games has the entries, else the PDF's own text
+        if (!cs.text.empty()) make_from_gbc(g, cache, cs, &bs[0], say);
+        else make_from_text(g, cache, bs[0], say);
         return;
     }
     plat::File f = plat::open(card(pdf).c_str());
     if (!f) return;
     plat::FileSource src(f);
-    // A scanned edition the engine's tables know: the entries cut from its
-    // pages; maps from the Companion's sharper pictures when the player
-    // has it in games/GBC (or GBC* - "GBC v2.65")
-    char gbc_dir[200], gbc_top[64];
-    if (!game_find::gbc_top(gbc_top, sizeof gbc_top)) snprintf(gbc_top, sizeof gbc_top, "GBC");   // (GBC* - Tom, 2026-12-07)
-    snprintf(gbc_dir, sizeof gbc_dir, "%s/%s/Games/%02d. %s", games::kRootDir, gbc_top, games::list_order(g.game), title);
-    int maps = 0;
-    for (int i = 0; i < t->n_entries; ++i) {
-        if (!(t->entries[i].flags & journal::kMap)) continue;
-        char je[240];
-        snprintf(je, sizeof je, "%s/JE_%03d.jpg", gbc_dir, t->entries[i].number);
-        maps += plat::exists(je) ? 1 : 0;
-    }
+    // A scanned edition the engine's tables know, with whatever Companion there is (one beside the games - GBC* -
+    // here: a game's own went the Companion's way above): each entry from the best there is - the Companion's text
+    // where Game.dat has it as text, its picture for a map it has one of, the scan's pages for the rest (maps without
+    // one, the long first entry, the tales)
+    Jpegs pics;
+    for (const std::string& d : cs.dirs) pics.dirs.push_back(card(d));
+    plat::File df = cs.text.empty() ? plat::File() : plat::open(card(cs.text + "/Game.dat").c_str());
+    std::unique_ptr<plat::FileSource> dat(df ? new plat::FileSource(df) : nullptr);
+    const int subs = journal::subs(*t, pics.dirs.empty() ? nullptr : &pics, dat.get());
     const std::string out_path = cache + "/JOURNAL.DAT";
     journal::Info info;
     if (made_id(out_path, &info) == t->pdf_id && info.entries == t->n_entries && info.revision >= journal::kRevision &&
-        info.maps == maps) {
+        info.maps == subs) {
+        if (df) df.close();
         f.close();
         return;
     }
     Prog pr{say, title, "Processing"};
     FileOut out;
     out.f = plat::open(out_path.c_str(), "w");
-    Jpegs pics;
-    pics.dir = gbc_dir;
     const uint32_t t0 = plat::now_ms();
-    const bool ok = out.f && journal::make(src, *t, out, progress, &pr, maps ? &pics : nullptr, moved ? at : nullptr);
+    const bool ok = out.f && journal::make(src, *t, out, progress, &pr, pics.dirs.empty() ? nullptr : &pics,
+                                           moved ? at : nullptr, dat.get());
     pics.close();
     if (out.f) out.f.close();
+    if (df) df.close();
     f.close();
     if (!ok) plat::remove(out_path.c_str());
-    plat::log("[journal] %s: %s, %d entries from the PDF's pages - %s (%u s)\n", title, t->name, t->n_entries,
-              ok ? "made" : "FAILED", static_cast<unsigned>((plat::now_ms() - t0) / 1000));
+    if (cs.dirs.empty())
+        plat::log("[journal] %s: %s, %d entries from the PDF's pages (no Gold Box Companion found) - %s (%u s)\n", title,
+                  t->name, t->n_entries, ok ? "made" : "FAILED", static_cast<unsigned>((plat::now_ms() - t0) / 1000));
+    else
+        plat::log("[journal] %s: %s, %d entries - %d from the Gold Box Companion (its text in games/%s, %d map "
+                  "picture(s)), the rest from the PDF's pages - %s (%u s)\n", title, t->name, t->n_entries, subs,
+                  cs.text.empty() ? "-" : cs.text.c_str(), pics.count(), ok ? "made" : "FAILED",
+                  static_cast<unsigned>((plat::now_ms() - t0) / 1000));
 }
 
 // ---------------------------------------------------------------------------

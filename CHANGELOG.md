@@ -3,6 +3,26 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.64.5] - 2026-12-07
+
+Built on the CYD engine 0.271.5. Tom, 2026-12-07: "the scan should choose the best resource depending on what is
+available, including all resources available" - whatever the games are (Steam, GOG, old floppies, mixed on one card)
+and wherever a Gold Box Companion is (inside a game's folder, a separate GBC* folder beside the games, or both).
+
+- **A journal takes each entry from the best source there is** (`jour.cpp` `companions`): every Companion folder for
+  the game is found; the text comes from the one whose Game.dat has the most entries, the map pictures from any of
+  them. A scanned (GOG) journal with a Companion beside the games: the Companion's text for the plain entries, a
+  Companion picture for a map it has one of, the scan's pages for the rest - maps without one, the long first entry,
+  the tales (the engine's `journal::make(..., gbc_dat)`). A game with no journal PDF and a Companion beside the
+  games: the Companion's text journal (it had none). A Steam game with a second Companion beside the games: both
+  used. The Companion's own download (gbc.zorbus.net) gets the same text corrections as Steam's copy.
+- **The log says where each journal came from**: the Companion folder its text is from, how many Companion folders
+  and map pictures, how many entries from the Companion and that the rest are the PDF's.
+- Checked by a scan of each: GOG Curse alone (121 entries from the PDF); with the downloaded Companion beside it (50
+  entries its text); with Steam's Companion beside it (54: the 4 maps its pictures too); Steam Curse and Pools with
+  the downloaded Companion beside them (their own text - Pools' own has 100 entries, the download's 95); a GOG Curse
+  with no PDF and "GBC v2.65" (the text journal). Smoke test.
+
 ## [0.64.4] - 2026-12-07
 
 Built on the CYD engine 0.271.4. Tom, 2026-12-07: the Gold Box Companion beside the games found by "a wildcard in

@@ -518,6 +518,15 @@ game (menu, Quick Actions, editor, journal list, a notice).
     `<folder>/Documentation`) -> `make_gbc` + `make_book`; a typeset PDF
     alone -> its sections' text. Result: `_CYD/<folder>/JOURNAL.DAT`
     (+ `BOOK.TXT`), made again only when its source changed.
+    **The best source for each entry, from all there are** (Tom, 2026-12-07,
+    v0.64.5; `companions`): every Gold Box Companion folder for the game
+    counts - its own, a GBC* folder beside the games, both. The text from
+    the Game.dat with the most entries, map pictures from any of them. A
+    scan the tables know with a Companion beside the games: the plain
+    entries the Companion's text, the maps a Companion picture or the
+    scan's page, the long entry and the tales the scan's pages. No PDF
+    and a Companion beside the games: its text journal. The log names
+    the sources.
   - *Shown* when the game mentions an entry: its screen stays up; the next
     A opens the entry (several: one after the other); closing returns to
     the game, still waiting. Text entries in the game's look - its text

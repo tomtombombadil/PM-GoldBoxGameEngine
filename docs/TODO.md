@@ -500,3 +500,6 @@ a finished one moves to Done.
 - [x] v0.64.2 (Tom, 2026-12-06): Curse's travel map names missing in play - engine 0.271.2 (shown whenever the map is
       uncovered, not by the party square's rule).
 - [x] v0.64.4 (Tom, 2026-12-07): the Companion's folder beside the games found as GBC* (engine 0.271.4).
+- [x] v0.64.5 (Tom, 2026-12-07): the scan takes the best source for each journal entry from every Companion there
+      is - a game's own, a GBC* folder beside the games, both; a GOG scan's plain entries the Companion's text
+      (engine 0.271.5). Next under the same rule: any new asset kind.
