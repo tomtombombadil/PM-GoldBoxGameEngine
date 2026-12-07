@@ -3,6 +3,19 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.64.6] - 2026-12-07
+
+Built on the CYD engine 0.271.6. Tom, 2026-12-07: "have cleanup keep those three categories of files ... We may use
+them later."
+
+- **Clean Up Game Files keeps a game's own Gold Box Companion files for that game** (GBC/Games/<game>/): the named
+  characters' icons, the Companion's Head / Body / World and font pictures, its Icons / Levels / XP / Effects lists
+  - beside the journal's text and map pictures, the music and the combat icons it kept already. A separate GBC*
+  folder beside the games is never touched. The Companion's program files still go.
+- Checked: Clean Up on fresh Steam copies of Curse and Pools of Darkness - 73 files removed, none from
+  GBC/Games; Clean Up then Rescan on a card with Steam games, a GOG game and a separate Companion: every journal the
+  same as before. Smoke test.
+
 ## [0.64.5] - 2026-12-07
 
 Built on the CYD engine 0.271.5. Tom, 2026-12-07: "the scan should choose the best resource depending on what is

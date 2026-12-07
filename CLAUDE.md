@@ -210,7 +210,10 @@ and maintains it; it is the primary output of the Claude Project
   inside a game or a separate GBC* one beside the games) and takes **the best source for each thing, using all of
   them together** - never one edition's fixed path. **Two Companions at once count too** (09:43: Steam game folders, each with its
   own Companion, plus the downloaded one in a GBC folder): each thing from whichever has it / has the better one. **The games may be of mixed kinds** (09:43: some Steam, some
-  GOG, some from floppies on one card): the choice is made per game, never once for the whole card. So: a journal's text entries from a Companion's Game.dat wherever
+  GOG, some from floppies on one card): the choice is made per game, never once for the whole card. **Clean Up Game Files keeps what the rule may
+  use** (10:23, "We may use them later"): a game's own Companion's files for the game (GBC/Games/<game>/ - the named
+  characters' icons, its pictures, its lists) stay; before Clean Up's rules change or an asset is added, run it and
+  a Rescan on a card with Steam, GOG and a separate GBC folder and compare. So: a journal's text entries from a Companion's Game.dat wherever
   that Companion is, its map / long entries from the best picture there is (a Companion's JE picture, else the PDF's
   page), the icons, music and art likewise. A new asset kind follows this rule from the start.
 - **The battle map with hit points** (Tom, 2026-12-05 15:52 - 16:07; as the Gold Box Companion's): the Map / Party

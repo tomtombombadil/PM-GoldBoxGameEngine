@@ -492,7 +492,8 @@ game (menu, Quick Actions, editor, journal list, a notice).
     (DOSBox, installer / Galaxy and Steam launcher files, the Gold Box Companion's
     program and pictures, DOS drivers / tools, the Dark Queen's non-AdLib
     music, the Launcher but its box art); game files, saves, SAVE* folders,
-    icons, the Companion's journal files, every PDF and unknown files stay.
+    icons, the Companion's journal files and (v0.64.6) its other files for the game - GBC/Games/<game>/*.bmp,
+    *.txt -, every PDF and unknown files stay.
     Its lines on the scan's page ("Cleaning Up Game Files"), every file in
     games/_CYD/CLEANUP.TXT (Send Logs takes it). A folder holding hidden
     ".name" files (the listing skips them) is left. A link to a folder elsewhere is left too (v0.44.1, `plat::is_link`). Checked: smoke test

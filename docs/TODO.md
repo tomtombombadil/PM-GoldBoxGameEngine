@@ -503,3 +503,5 @@ a finished one moves to Done.
 - [x] v0.64.5 (Tom, 2026-12-07): the scan takes the best source for each journal entry from every Companion there
       is - a game's own, a GBC* folder beside the games, both; a GOG scan's plain entries the Companion's text
       (engine 0.271.5). Next under the same rule: any new asset kind.
+
+- [x] v0.64.6 (Tom, 2026-12-07): Clean Up keeps the Companion's per-game pictures and lists (engine 0.271.6).
