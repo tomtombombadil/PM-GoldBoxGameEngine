@@ -205,6 +205,12 @@ and maintains it; it is the primary output of the Claude Project
   one; the scan log names each PDF weighed and why one won; (2) a known book recognised by its contents (pages
   added, missing, re-saved) - only when it checks out, never guessed (the engine); (3) an unknown one: each attempt
   and its reason in the scan log; (4) no maps: the star opens the player's own cluebook.
+- **The scan is smart about every asset** (Tom, 2026-12-07 09:40): whatever the games are - Steam, GOG, copied from
+  old floppies - the scan finds every asset there is (each game's own folders, its PDFs, a Gold Box Companion folder
+  inside a game or a separate GBC* one beside the games) and takes **the best source for each thing, using all of
+  them together** - never one edition's fixed path. So: a journal's text entries from a Companion's Game.dat wherever
+  that Companion is, its map / long entries from the best picture there is (a Companion's JE picture, else the PDF's
+  page), the icons, music and art likewise. A new asset kind follows this rule from the start.
 - **The battle map with hit points** (Tom, 2026-12-05 15:52 - 16:07; as the Gold Box Companion's): the Map / Party
   battle view shows every fighter's **hit points in its box**, each box **its real footprint** (1 x 1, 1 x 2 tall -
   a troll -, 2 x 1, 2 x 2: the engine's `combat::squares` sizes 1 - 4; `play::PanelDot` had cut them to 1 / 2), the
