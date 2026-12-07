@@ -218,7 +218,16 @@ and maintains it; it is the primary output of the Claude Project
   white space surrounding the map"): the picture's blank right / bottom margins cut at the draw (the numbers'
   margins - top, left - kept: Tom, 2026-11-28), the map to its picture's edges; where the picture is shown enlarged
   (the Android app's view 4) the cluebook's own pixels are drawn over it (`video::set_clue`). A picture shown larger
-  than it is drawn is drawn again at the size shown, never stretched (v0.64.7). So: a journal's text entries from a Companion's Game.dat wherever
+  than it is drawn is drawn again at the size shown, never stretched (v0.64.7).
+- **The Map Markers view** (Tom, 2026-12-07 14:37 - 17:57; the APK repo's CLAUDE.md has every answer; mock-up
+  https://claude.ai/artifact/GdgC3etQmzTu5DUxRpjM9z): the star / Y's key shows **the map as large as it goes at the
+  left (at most two thirds of the width), the key scrolling at the right**; upright the map on top; it covers the
+  game. A tap on a marker scrolls the key to it, a tap on an entry lights its square yellow - **needs the
+  marker-to-square table, which was never built** (Claude told Tom wrongly that it existed: check a thing is there
+  before saying so). A book with no text: its key's page beside the map, **opened one column wide at the key's
+  start** ("for known cluebooks, you should be able to create a matrix"). **Handhelds get it too** (wide screens;
+  4:3 - 60 / 40 suggested): Up / Down marker to marker, L2 / R2 a page, B back. Staged: the app's view (v0.65.0's
+  "M" line), then the table and linking, then the handhelds - docs/TODO.md. So: a journal's text entries from a Companion's Game.dat wherever
   that Companion is, its map / long entries from the best picture there is (a Companion's JE picture, else the PDF's
   page), the icons, music and art likewise. A new asset kind follows this rule from the start.
 - **The battle map with hit points** (Tom, 2026-12-05 15:52 - 16:07; as the Gold Box Companion's): the Map / Party
