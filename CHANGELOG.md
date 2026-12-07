@@ -3,6 +3,20 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.65.0] - 2026-12-07
+
+Built on the CYD engine 0.271.6 (unchanged). Tom, 2026-12-07 (14:37 - 17:57): the Map Markers view - "the markers
+are pretty illegible ... there's no substitute for size"; "show the map as large as possible on the left half of the
+screen and the legend in a scrolling text window on the right". The Android app's side of it first.
+
+- **The app's Map Markers view gets the map** (`key_open`, Android): the key's text for the app carries an "M" line -
+  the cluebook picture's own file, the part of it the map picture shows, light paper turned dark or not, a square's
+  size, the middle of the party's square and the party's step - from `panel::clue_info()` (what `draw_clue_map` last
+  drew as the top picture) and `cluemaps::picture_file`. The app reads the picture itself, at its full size. No
+  cluebook picture as the top picture (Cluebook Maps off, a map the book doesn't draw): no "M" line, the key alone as
+  before. Handhelds: nothing changed yet (their split view follows).
+- Smoke test.
+
 ## [0.64.8] - 2026-12-07
 
 Built on the CYD engine 0.271.6 (unchanged). Tom, 2026-12-07 (14:37): "There's still some padding between the top of

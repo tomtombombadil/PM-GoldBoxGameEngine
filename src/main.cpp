@@ -3413,7 +3413,22 @@ bool key_open()
 #endif
     key_by_y = false;
     if (!jour::open_text(head, body, cv)) return false;
-    if (shell::on()) shell::text(shell::ChJournal, jour::app_entry(cfg.journal_font));
+    if (shell::on()) {
+        std::string t = jour::app_entry(cfg.journal_font);
+#ifdef __ANDROID__
+        // The app's Map Markers view (Tom, 2026-12-07): the map large beside the key - an "M" line says which picture
+        // (the cluebook's own file), the part of it shown, light paper turned dark or not, a square's size, the middle
+        // of the party's square and the way it faces
+        if (const panel::ClueInfo* ci = panel::clue_info()) {
+            char b[160];
+            snprintf(b, sizeof b, "\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\n", ci->x, ci->y, ci->w, ci->h, ci->flip ? 1 : 0,
+                     ci->square, ci->px, ci->py, ci->dir);
+            if (!t.empty() && t.back() != '\n') t += "\n";
+            t += "M\t" + pm::host_path(ci->file.c_str()) + b;
+        }
+#endif
+        shell::text(shell::ChJournal, t);
+    }
     journal_detach();
     return true;
 }

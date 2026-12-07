@@ -500,4 +500,7 @@ std::string name(const std::string& cache, const char* file, int block, int x, i
     return plain.empty() ? first : plain;
 }
 
+// The picture's own file (the Android app's Map Markers view reads it itself, at its full size)
+std::string picture_file(const std::string& cache, const char* file, int block) { return pic_path(cache, file, block); }
+
 } // namespace cluemaps

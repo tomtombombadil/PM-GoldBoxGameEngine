@@ -89,6 +89,8 @@ View first() { return play::fighting() ? View::Battle : View::Map; }
 // (under the game; the legend to the map's right) - else squares 12 x 10,
 // about square once a 4:3 screen has stretched the rows, the legend under.
 std::string clue_cache;
+ClueInfo    clue_now;            // (clue_info)
+bool        clue_has = false;
 bool clue_on = false;
 bool clue_dark = true;
 games::Game clue_game = games::Game::Unknown;
@@ -298,6 +300,17 @@ bool draw_clue_map(int zx, int zy, int zw, int zh, bool square)
         c.sheet = sheet;
         c.stride = kW;
         video::set_clue(&c);
+        clue_now.file = cluemaps::picture_file(clue_cache, file, block);
+        clue_now.x = src_x;
+        clue_now.y = src_y;
+        clue_now.w = src_w;
+        clue_now.h = src_h;
+        clue_now.flip = flip;
+        clue_now.square = pic->square;
+        clue_now.px = static_cast<int>((cluebook::kMargin - trim + pu + 0.5) * pic->square);
+        clue_now.py = static_cast<int>((cluebook::kMargin - trim + pv + 0.5) * pic->square);
+        clue_now.dir = (geo::dx(play::dir()) + 1) * 3 + geo::dy(play::dir()) + 1;      // (dx, dy as 0 - 2 each)
+        clue_has = true;
     }
     return true;
 }
@@ -785,7 +798,7 @@ void redraw(View v, bool blink_on, bool edge)
 {
     Paint p;
     const companion::Area a{0, 0, kVW, kH};
-    if (pixels == buf[0]) video::set_clue(nullptr);      // (the top picture drawn anew: its sharp copy with it, if any)
+    if (pixels == buf[0]) video::set_clue(nullptr), clue_has = false;      // (the top picture drawn anew: its sharp copy with it, if any)
     if (v == View::Map) draw_map(0, 0, kW, kH, false);
     else if (v == View::Party) companion::draw_party(p, a, true, true);
     else draw_battle_z(edge ? 1 : 0, 0, edge ? kW - 1 : kW, kH, false, blink_on, !edge);
@@ -1040,5 +1053,7 @@ void draw(uint32_t now_ms)
     // From the right: the 3D view and the fight's field stay in sight
     video::blit(video::kW - static_cast<int>(kW * shown), 0, kW, kH, pixels);
 }
+
+const ClueInfo* clue_info() { return clue_has ? &clue_now : nullptr; }
 
 } // namespace panel

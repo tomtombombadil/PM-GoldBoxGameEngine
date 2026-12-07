@@ -51,6 +51,17 @@ void hold(bool on);
 void clue(const std::string& cache, bool on, bool dark, games::Game game);
 // The map shown has a key (main.cpp says, each frame) - for the Android app's legend button
 void has_key(bool on);
+// The cluebook map as the top picture last drew it (the Android app's Map Markers view shows the same picture large -
+// Tom, 2026-12-07): its file (a card path), the part shown, whether light paper is turned dark, a square's size and
+// the middle of the party's square - all in the picture's own pixels, the last two from the part's corner - and the
+// way the party faces (dir: (dx + 1) * 3 + dy + 1, the step's dx, dy -1 / 0 / 1). nullptr: the top picture isn't a cluebook's map.
+struct ClueInfo {
+    std::string file;
+    int x = 0, y = 0, w = 0, h = 0;
+    bool flip = false;
+    int square = 0, px = 0, py = 0, dir = 0;
+};
+const ClueInfo* clue_info();
 
 // The battle map (Tom, 2026-12-05): hit points in the boxes, zoom levels, the view following the action
 // zoom: 0 most of the field (no numbers), 1 numbers, 2 close
