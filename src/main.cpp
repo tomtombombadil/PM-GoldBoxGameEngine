@@ -28,6 +28,7 @@
 #include "engine/journal.h"
 #include "engine/places.h"
 #include "engine/cluebook.h"
+#include "game/game_find.h"
 #include "game/music_make.h"
 #include "engine/profile.h"
 #include "engine/quickacts.h"
@@ -1733,7 +1734,11 @@ bool music_pack(std::string& where, int& tracks)
     where.clear();
     if (r.empty()) return false;
     static const char kTail[] = "/GBC/Music";
-    if (r != "/GOLDBOX/GBC/Music" && r.size() > 9 + sizeof kTail - 1)
+    // (beside the games: /GOLDBOX/<GBC*>/Music - "GBC v2.65" too, Tom 2026-12-07)
+    const size_t sl = r.find('/', 9);
+    const bool beside = r.compare(0, 9, "/GOLDBOX/") == 0 && sl != std::string::npos &&
+                        r.compare(sl, std::string::npos, "/Music") == 0 && game_find::gbc_name(r.c_str() + 9);
+    if (!beside && r.size() > 9 + sizeof kTail - 1)
         where = r.substr(9, r.size() - 9 - (sizeof kTail - 1));
     return true;
 }

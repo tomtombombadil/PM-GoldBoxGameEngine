@@ -9,6 +9,7 @@
 
 #include "musicpack.h"
 #include "platform/file.h"
+#include "game/game_find.h"
 
 #include <algorithm>
 #include <atomic>
@@ -195,11 +196,27 @@ void read_config(const std::string& text, int game, std::string& out)
     }
 }
 
+// The Music folder is the one beside the games: /GOLDBOX/<GBC*>/Music (not a game folder's own GBC/Music)
+bool beside_games(const std::string& root)
+{
+    if (root.compare(0, 9, "/GOLDBOX/") != 0) return false;
+    const size_t sl = root.find('/', 9);
+    return sl != std::string::npos && root.compare(sl, std::string::npos, "/Music") == 0 &&
+           game_find::gbc_name(root.c_str() + 9);
+}
+
 // The Music folder: the GOG Companion's copied beside the games (/GOLDBOX/GBC/Music), else one inside a game's
 // folder (Steam's games each have a GBC folder)
 std::string find_root()
 {
     if (plat::exists("/GOLDBOX/GBC/Music")) return "/GOLDBOX/GBC/Music";
+    // (beside the games under another name starting GBC - "GBC v2.65": the engine's game_find::gbc_top, Tom
+    // 2026-12-07)
+    char gbc[64];
+    if (game_find::gbc_top(gbc, sizeof gbc)) {
+        const std::string beside = std::string("/GOLDBOX/") + gbc + "/Music";
+        if (plat::exists(beside.c_str())) return beside;
+    }
     plat::File top = plat::open("/GOLDBOX", "r");
     if (!top || !top.isDirectory()) return "";
     for (plat::File e = top.openNextFile(); e; e = top.openNextFile()) {
@@ -606,10 +623,12 @@ bool scan(bool all, Say say, void* ctx)
         char line[96];
         say("Found the Gold Box Companion's music", false, ctx);
         // (where: beside the games, or inside a game's own folder - Tom, 2026-12-05)
-        const std::string in = root == "/GOLDBOX/GBC/Music" ? std::string()
-                                                             : root.substr(9, root.size() - 9 - strlen("/GBC/Music"));
-        snprintf(line, sizeof line, in.empty() ? "  Beside your games (GBC/Music)." : "  Inside a game's folder: %s/GBC/Music.",
-                 in.c_str());
+        const std::string in = beside_games(root) ? std::string()
+                                                  : root.substr(9, root.size() - 9 - strlen("/GBC/Music"));
+        if (in.empty())
+            snprintf(line, sizeof line, "  Beside your games (%s).", root.c_str() + 9);
+        else
+            snprintf(line, sizeof line, "  Inside a game's folder: %s/GBC/Music.", in.c_str());
         say(line, false, ctx);
         // (its folders: the distinct keys)
         std::vector<std::string> folders;

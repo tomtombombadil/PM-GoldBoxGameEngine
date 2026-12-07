@@ -499,3 +499,4 @@ a finished one moves to Done.
 - [x] v0.63.1: the Android chooser's logo for GOG Linux / Mac copies (`art::find_logo` shared with the handhelds' list).
 - [x] v0.64.2 (Tom, 2026-12-06): Curse's travel map names missing in play - engine 0.271.2 (shown whenever the map is
       uncovered, not by the party square's rule).
+- [x] v0.64.3 (Tom, 2026-12-07): the Companion's folder beside the games found as GBC* (engine 0.271.4).

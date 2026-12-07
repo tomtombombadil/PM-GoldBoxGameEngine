@@ -1,4 +1,5 @@
 #include "jour.h"
+#include "game/game_find.h"
 
 #include <new>
 
@@ -785,9 +786,10 @@ void prepare(const library::GameDir& g, const std::string& cache, Say say)
     plat::FileSource src(f);
     // A scanned edition the engine's tables know: the entries cut from its
     // pages; maps from the Companion's sharper pictures when the player
-    // has it in games/GBC
-    char gbc_dir[200];
-    snprintf(gbc_dir, sizeof gbc_dir, "%s/GBC/Games/%02d. %s", games::kRootDir, games::list_order(g.game), title);
+    // has it in games/GBC (or GBC* - "GBC v2.65")
+    char gbc_dir[200], gbc_top[64];
+    if (!game_find::gbc_top(gbc_top, sizeof gbc_top)) snprintf(gbc_top, sizeof gbc_top, "GBC");   // (GBC* - Tom, 2026-12-07)
+    snprintf(gbc_dir, sizeof gbc_dir, "%s/%s/Games/%02d. %s", games::kRootDir, gbc_top, games::list_order(g.game), title);
     int maps = 0;
     for (int i = 0; i < t->n_entries; ++i) {
         if (!(t->entries[i].flags & journal::kMap)) continue;
