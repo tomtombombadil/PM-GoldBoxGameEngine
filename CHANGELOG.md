@@ -13,7 +13,7 @@ Built on the CYD engine 0.271.3 (was 0.271.2). Tom, 2026-12-07: the Gold Box Com
   a game's own folder (`<game>/GBC/DAX-Icons-EGA`).
 - **Clean Up Game Files keeps those icons** - it removed the pictures of a game's own `GBC` folder.
 
-## [0.64.3] - 2026-12-07
+## [0.64.4] - 2026-12-07
 
 Built on the CYD engine 0.271.4. Tom, 2026-12-07: the Gold Box Companion beside the games found by "a wildcard in
 your search, such as GBC*".

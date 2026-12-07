@@ -381,7 +381,7 @@ game (menu, Quick Actions, editor, journal list, a notice).
   Effects Volume** and **Music Volume** apart. AdLib (the engine's, v0.197): a later game's songs are made into
   files in `_CYD/<folder>/` by that scan, then played by the engine. GBC Music: the player's own Gold Box
   Companion music pack (`src/musicpack.*`, the PortMaster and Android builds only - never the CYD boards): its
-  `GBC/Music` folder (games/GBC/Music - the GOG Companion copied beside the games, its folder any name starting GBC since v0.64.3 - else one inside a game's own
+  `GBC/Music` folder (games/GBC/Music - the GOG Companion copied beside the games, its folder any name starting GBC since v0.64.4 - else one inside a game's own
   GBC folder, Steam's) with the Companion's text file a game ("02. Curse of the Azure Bonds.txt": world /
   combat / victory folders, `area_NNN` = the script block). The scan reads it into `_CYD/GBCMUSIC.TXT` ("Found
   the Gold Box Companion's music" / "  17 tracks in 5 folders, 9 games' settings."; none found: noted, Rescan
