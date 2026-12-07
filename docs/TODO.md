@@ -140,6 +140,9 @@ a finished one moves to Done.
       from Tom's fork of PortsMaster/PortMaster-New, branch `goldbox`.
 
 ## Done
+- [x] v0.64.3 (Tom, 2026-12-07: the Gold Box Companion's alternate icons): the pin at engine 0.271.3. Checked by the
+      port's buttons in PoolRad (Create New Character to the icon gallery): with `games/GBC/DAX-Icons-EGA` and with
+      `games/POOLRAD/GBC/DAX-Icons-EGA` the gallery has 6 pages, the fourth titled "Gold Box Companion Icons".
 - [x] v0.64.0 (Tom, 2026-12-06: Paladins and Rangers in PoolRad - "an Enhancement ... a toggle ... off by default",
       a message about the saves when turned on): the pin at engine 0.271.0; Enhancements' **PoolRad Paladins &
       Rangers** (`cfg.pool_classes`, off; Original Games turns it off and gives it back), its notice on turning on.
