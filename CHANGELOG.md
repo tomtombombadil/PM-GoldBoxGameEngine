@@ -3,16 +3,6 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
-## [0.64.3] - 2026-12-07
-
-Built on the CYD engine 0.271.3 (was 0.271.2). Tom, 2026-12-07: the Gold Box Companion's alternate character icons.
-
-- **The Gold Box Companion's combat icons in the icon gallery** - they have been there since the start for a `GBC`
-  folder copied beside the game folders (the GOG Companion's `GBC/DAX-Icons-EGA`: 33 icons, ready and action
-  poses, as extra pages "Gold Box Companion Icons" after the ready-made ones); now also when the folder is inside
-  a game's own folder (`<game>/GBC/DAX-Icons-EGA`).
-- **Clean Up Game Files keeps those icons** - it removed the pictures of a game's own `GBC` folder.
-
 ## [0.64.4] - 2026-12-07
 
 Built on the CYD engine 0.271.4. Tom, 2026-12-07: the Gold Box Companion beside the games found by "a wildcard in
@@ -23,6 +13,16 @@ your search, such as GBC*".
   sharper map pictures (`jour.cpp`) and the icon gallery's icons (the engine) all look there; the engine's
   `game_find::gbc_top`. Checked: `musicpack_test` with a made-up pack in "GBC v2.65" (found, every check passed);
   smoke test.
+
+## [0.64.3] - 2026-12-07
+
+Built on the CYD engine 0.271.3 (was 0.271.2). Tom, 2026-12-07: the Gold Box Companion's alternate character icons.
+
+- **The Gold Box Companion's combat icons in the icon gallery** - they have been there since the start for a `GBC`
+  folder copied beside the game folders (the GOG Companion's `GBC/DAX-Icons-EGA`: 33 icons, ready and action
+  poses, as extra pages "Gold Box Companion Icons" after the ready-made ones); now also when the folder is inside
+  a game's own folder (`<game>/GBC/DAX-Icons-EGA`).
+- **Clean Up Game Files keeps those icons** - it removed the pictures of a game's own `GBC` folder.
 
 ## [0.64.2] - 2026-12-06
 
