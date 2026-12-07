@@ -18,6 +18,8 @@ and wherever a Gold Box Companion is (inside a game's folder, a separate GBC* fo
   used. The Companion's own download (gbc.zorbus.net) gets the same text corrections as Steam's copy.
 - **The log says where each journal came from**: the Companion folder its text is from, how many Companion folders
   and map pictures, how many entries from the Companion and that the rest are the PDF's.
+- **Games found before are looked at again once** at the next start (the scan's tag 11): a journal whose sources
+  changed is made again, the others left.
 - Checked by a scan of each: GOG Curse alone (121 entries from the PDF); with the downloaded Companion beside it (50
   entries its text); with Steam's Companion beside it (54: the 4 maps its pictures too); Steam Curse and Pools with
   the downloaded Companion beside them (their own text - Pools' own has 100 entries, the download's 95); a GOG Curse

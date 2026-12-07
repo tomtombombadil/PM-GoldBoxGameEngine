@@ -2744,7 +2744,7 @@ bool prepare_game_files(const library::GameDir& g, const std::string& cache)
     }
     return play::game_prepared(cache.c_str());
 }
-constexpr char kScanTag[] = "scan 10";      // (10: 0.264.6 - a Game.dat journal entry cut short finished from the book; 2: engine 0.198.1 - journals read anew, music 16-bit; 3: 0.199 - Queen's and Champions' music; 4: 0.200.4 - journal sections read anew; 5: 0.200.6 / 0.201.0 - the Steam Treasures journal, GOG Secret entry 45: journals made anew; 6: 0.221.3 - the Steam journals' text: standard fonts' widths, word gaps; 7: 0.221.6 - the Steam journals' text corrected; 8: 0.221.7 - the Dark Queen's letter a picture; 9: 0.235.0 - Treasures' first journal map cleaned up, made anew where older)
+constexpr char kScanTag[] = "scan 11";      // (11: 0.271.5 - journals from every Companion there is, made anew where their sources changed; 10: 0.264.6 - a Game.dat journal entry cut short finished from the book; 2: engine 0.198.1 - journals read anew, music 16-bit; 3: 0.199 - Queen's and Champions' music; 4: 0.200.4 - journal sections read anew; 5: 0.200.6 / 0.201.0 - the Steam Treasures journal, GOG Secret entry 45: journals made anew; 6: 0.221.3 - the Steam journals' text: standard fonts' widths, word gaps; 7: 0.221.6 - the Steam journals' text corrected; 8: 0.221.7 - the Dark Queen's letter a picture; 9: 0.235.0 - Treasures' first journal map cleaned up, made anew where older)
 std::vector<std::string> scan_log;
 bool                     scan_done = false, scan_progress = false;
 bool                     scan_from_menu = false;  // (the Android app: Rescan / Clean Up - Continue back to the menu)
