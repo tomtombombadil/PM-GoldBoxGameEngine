@@ -3,6 +3,17 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.64.8] - 2026-12-07
+
+Built on the CYD engine 0.271.6 (unchanged). Tom, 2026-12-07 (14:37): "There's still some padding between the top of
+the map and the text name of the map which can be narrowed - probably partly with better/more-accurate cropping and
+partly whatever buffer is in the design layout".
+
+- **The cluebook map closer under its name**: the blank strip outside the row and column numbers (a third of a
+  square, top and left) cut by a quarter of a square (`draw_clue_map`'s `trim`; the party's arrow placed by it), and
+  one row, not two, between the name and the picture. Checked at the Pixel 10a's size on the PC build (Pool of
+  Radiance's Slums: the numbers right under the name, the arrow on the party's square). Smoke test.
+
 ## [0.64.7] - 2026-12-07
 
 Built on the CYD engine 0.271.6 (unchanged). Tom, 2026-12-07 (13:13), from his Pixel 10a's screenshots: "check into

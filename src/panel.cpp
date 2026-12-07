@@ -139,6 +139,7 @@ bool draw_clue_map(int zx, int zy, int zw, int zh, bool square)
     // (Secret's big areas - the Crevasses, the Ruins, the Mines: the book's drawing by the game's own counters; the
     // party's place from them - big_pos - and the part of the drawing round it shown, its corridors legible)
     int src_x = 0, src_y = 0, src_w = pic->w, src_h = pic->h;
+    double trim = 0;                // (squares cut from the picture's top and left)
     int big_wrap = 0;
     bool big_known = true;
     const bool big = play::big_pos(&pu, &pv, &big_wrap, &big_known);
@@ -195,9 +196,17 @@ bool draw_clue_map(int zx, int zy, int zw, int zh, bool square)
                   ch0 = static_cast<int>((cluebook::kMargin + rows + 0.25) * sq);
         if (cols > 0 && cw0 < src_w) src_w = cw0;
         if (rows > 0 && ch0 < src_h) src_h = ch0;
+        // (and the blank strip outside the numbers, top and left: the numbers stand in the middle of their 1.1
+        // squares, a third of a square clear each side - a quarter of a square cut: Tom, 2026-12-07 14:37)
+        trim = 0.25;
+        const int t = static_cast<int>(trim * sq);
+        src_x += t;
+        src_y += t;
+        src_w -= t;
+        src_h -= t;
     }
     const std::string name = cluemaps::name(clue_cache, file, block, play::pos_x(), play::pos_y());
-    const int head = name.empty() ? 0 : 10;
+    const int head = name.empty() ? 0 : 9;      // (the name's 8 rows and one between it and the map)
     // (beside the game the buffer's pixels are 1.2 times as tall as wide on the screen - the drawn map's 12 x 10
     // squares: the picture 1.2 times as wide as tall here; under the game the pixels are square)
     // (the Dark Queen's maps aren't square: the picture's own shape)
@@ -248,8 +257,8 @@ bool draw_clue_map(int zx, int zy, int zw, int zh, bool square)
     }
     // The party: its square on the straightened grid (half a square round it)
     const double sqx = pic->square / kx, sqy = pic->square / ky;
-    const int ax = mx + static_cast<int>(cluebook::kMargin * sqx + pu * sqx),
-              ay = my + static_cast<int>(cluebook::kMargin * sqy + pv * sqy);
+    const int ax = mx + static_cast<int>((cluebook::kMargin - trim) * sqx + pu * sqx),
+              ay = my + static_cast<int>((cluebook::kMargin - trim) * sqy + pv * sqy);
     const int cw = static_cast<int>(sqx + 0.5) + 1, ch = static_cast<int>(sqy + 0.5) + 1;
     // (dark under the green so it shows on the paper)
     party_arrow(ax - 1, ay, cw, ch, 0xFF004000u);
