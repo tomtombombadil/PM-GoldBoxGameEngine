@@ -515,3 +515,7 @@ a finished one moves to Done.
       with no text (GOG Secret / Gateway): the key's page beside the map, opened one column wide at the key's start;
       (3) the handhelds' split view (wide: the same; 4:3: 60 / 40; Up / Down marker to marker, L2 / R2 a page, B
       back); (4) two screens: the map on the screen that shows it larger.
+      Tom, 2026-12-07 18:07, for the table: read the numbers off the maps **at the highest resolution there is, and
+      sharpened**; **check the result against GameBanshee's maps and other walkthroughs** (they note most of what the
+      cluebooks mark); "you might even want to include extra marks from gamebanshee and other walkthroughs" - places
+      the cluebook doesn't number (positions and our own short words: nothing copied).
