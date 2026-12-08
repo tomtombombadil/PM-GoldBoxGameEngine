@@ -48,7 +48,9 @@ constexpr char kList[] = "CLUEMAPS.TXT";
 // their own map in Secret and Gateway, missing ones in Champions and Pools; the lists hold the keys' words, so made again.
 // "24" (0.70.0, engine 0.273.0): every book's keys checked - Secret's mines, Crevasses and Ruins, Champions' Gargath Keep
 // and Kernen Base, Pools' Upper Tower and Ruined City, Pool of Radiance's levels each their own.
-constexpr char kStamp[] = "24";
+// "25" (0.71.0, engine 0.274.0): Vingaard Keep's inn in its picture, Manshoon's Tower's upper rooms no longer under
+// blank paper - the pictures made again.
+constexpr char kStamp[] = "25";
 std::string names_key, names_text;      // (CLUEMAPS.TXT as last read: name())
 
 // A PDF on the device's own disc (jour::documents gives the host's paths)

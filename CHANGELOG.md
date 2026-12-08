@@ -3,6 +3,24 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.71.0] - 2026-12-08
+
+Built on the CYD engine 0.274.0 (was 0.273.2; 0.273.3 is the armour class review's, another session's). Tom,
+2026-12-08 (17:37): "Continue" - the map pieces.
+
+- **Markers on the map pieces** (the engine's table and pictures; nothing of the port's own code): Champions' Temple
+  of Huerzyd 14 - 18 (the Shadowpeople's Tunnel, drawn from the game's walls under the temple) and Duerghast's three
+  17s (its 2nd Floor, the game's west column - the book draws that floor turned); Death Knights' Vingaard Keep 6 / 7
+  with the inn now in the map's picture; Pools of Darkness's Manshoon's Tower 11 - 16 on the upper levels' rooms
+  (their walls no longer hidden under blank paper). `kStamp` "25": the cluebook pictures are made again at the next
+  start.
+- **Not placed**: Manshoon's 17 - 20, the Flying Citadel's tower levels, Secret's mines, most of its Ruins, the
+  Dark Queen (Tom's matrix).
+- **The Character Editor's item list is made again once** (engine 0.273.3 reads it anew - "ICT3"; the port's
+  PMPREP.TXT mark had said "never again", so an updated install would have had an empty Add Item list):
+  `prep_marked` - the mark carries its version ("prepared 2"). Seen on a folder scanned by 0.70: ICT2 -> ICT3 at the
+  start.
+
 ## [0.70.2] - 2026-12-08
 
 Built on the CYD engine 0.273.2 (was 0.273.1). Tom, 2026-12-08 (17:37): "You should be able to add magical plusses

@@ -2741,6 +2741,7 @@ void apply_options()
 // lists what it does and stays until Continue.
 unsigned shape_seen = ~0u;      // (the picture shape the game list's pictures were last checked for: pictures_follow)
 constexpr char kScanMark[] = "PMSCAN.TXT";      // in the game's _CYD folder: found and its files made
+constexpr char kPrepWord[] = "prepared 2\n";   // (2: engine 0.273.3 - the item list made anew)
 constexpr char kPrepMark[] = "PMPREP.TXT";      // ... and the engine's prepare_game run (made or not: never again at a start)
 
 // The engine's own made files for a game (play::prepare_game: the Character Editor's item list, GOG Secret's
@@ -2750,10 +2751,22 @@ bool prepare_game_files(const library::GameDir& g, const std::string& cache)
     play::prepare_game(g.data_dir.c_str(), g.game, cache.c_str());
     plat::File f = plat::open((cache + "/" + kPrepMark).c_str(), "w");
     if (f) {
-        f.write(reinterpret_cast<const uint8_t*>("prepared\n"), 9);
+        f.write(reinterpret_cast<const uint8_t*>(kPrepWord), sizeof kPrepWord - 1);
         f.close();
     }
     return play::game_prepared(cache.c_str());
+}
+// The mark is this version's (an older one's: the engine's made files are tried again, once - engine 0.273.3's item
+// list "ICT3" replaced the one read wrongly in Darkness, Treasures and Death Knights; the old mark kept it from being
+// made again and the editor's Add Item list would have been empty)
+bool prep_marked(const std::string& cache)
+{
+    plat::File f = plat::open((cache + "/" + kPrepMark).c_str());
+    if (!f) return false;
+    char head[sizeof kPrepWord] = {};
+    f.read(reinterpret_cast<uint8_t*>(head), sizeof kPrepWord - 1);
+    f.close();
+    return !memcmp(head, kPrepWord, sizeof kPrepWord - 1);
 }
 constexpr char kScanTag[] = "scan 11";      // (11: 0.271.5 - journals from every Companion there is, made anew where their sources changed; 10: 0.264.6 - a Game.dat journal entry cut short finished from the book; 2: engine 0.198.1 - journals read anew, music 16-bit; 3: 0.199 - Queen's and Champions' music; 4: 0.200.4 - journal sections read anew; 5: 0.200.6 / 0.201.0 - the Steam Treasures journal, GOG Secret entry 45: journals made anew; 6: 0.221.3 - the Steam journals' text: standard fonts' widths, word gaps; 7: 0.221.6 - the Steam journals' text corrected; 8: 0.221.7 - the Dark Queen's letter a picture; 9: 0.235.0 - Treasures' first journal map cleaned up, made anew where older)
 std::vector<std::string> scan_log;
@@ -3088,7 +3101,7 @@ bool discover(bool all, bool pictures = true)
 #endif
             // (found by a version before the Character Editor: the game's own files the engine makes - its item
             // list, GOG Secret's save folder - made now, quietly, once: PMPREP.TXT marks it done, made or not)
-            if (!play::game_prepared(cache.c_str()) && !plat::exists((cache + "/" + kPrepMark).c_str()))
+            if (!play::game_prepared(cache.c_str()) && !prep_marked(cache))
                 prepare_game_files(g, cache);
             // (found by a version before the cluebook maps: made now, once)
             if (!cluemaps::ready(cache) && cluemaps::find(g).empty()) cluemaps::none(cache);

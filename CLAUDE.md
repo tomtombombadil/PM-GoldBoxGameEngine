@@ -238,6 +238,10 @@ and maintains it; it is the primary output of the Claude Project
   lit yellow; Up / Down an entry (a long one scrolled first), the shoulders / Left / Right a page, A / B back to the
   map, Y on - everything away (Party > Map > Key > away kept). The drawn map (no cluebook picture): the key in the
   text viewer as before.
+- **A mark that says "made, never again" carries a version** (v0.71.0: the engine's item list changed its format
+  in 0.273.3 and PMPREP.TXT would have kept every updated install on the old, unreadable one): when the engine's
+  made files change (`play::game_prepared` false after an engine move), bump `kPrepWord` in the version that moves
+  the pin - and read the other session's engine commits for such changes before moving it.
 - **The battle map with hit points** (Tom, 2026-12-05 15:52 - 16:07; as the Gold Box Companion's): the Map / Party
   battle view shows every fighter's **hit points in its box**, each box **its real footprint** (1 x 1, 1 x 2 tall -
   a troll -, 2 x 1, 2 x 2: the engine's `combat::squares` sizes 1 - 4; `play::PanelDot` had cut them to 1 / 2), the
