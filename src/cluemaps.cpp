@@ -43,8 +43,10 @@ constexpr char kList[] = "CLUEMAPS.TXT";
 // as one, a known book whose pages moved recognised by its maps (Tom, 2026-12-05) - its files on "F\t<pages>\t<path>"
 // lines, the star opening the player's own book where its maps couldn't be made. "22" (0.60.4, engine 0.266.3): the real
 // Steam Secret cluebook recognised (Tom's devices said "unknown edition" - its 300 dpi pages; the table came from a
-// shrunk copy) - made again on every device that wrote "none 21".
-constexpr char kStamp[] = "22";
+// shrunk copy) - made again on every device that wrote "none 21". "23" (0.69.0, engine 0.272.0; Tom, 2026-12-08): the
+// keys put right - Curse's made anew (columns lost, entries run together, stray numbers as entries), entries moved to
+// their own map in Secret and Gateway, missing ones in Champions and Pools; the lists hold the keys' words, so made again.
+constexpr char kStamp[] = "23";
 std::string names_key, names_text;      // (CLUEMAPS.TXT as last read: name())
 
 // A PDF on the device's own disc (jour::documents gives the host's paths)

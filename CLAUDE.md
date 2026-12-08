@@ -229,7 +229,10 @@ and maintains it; it is the primary output of the Claude Project
   before saying so). A book with no text: its key's page beside the map, **opened one column wide at the key's
   start** ("for known cluebooks, you should be able to create a matrix"). **Handhelds get it too** (wide screens;
   4:3 - 60 / 40 suggested): Up / Down marker to marker, L2 / R2 a page, B back. Staged: the app's view (v0.65.0's
-  "M" line; v0.66.0's "B" line - a no-text book's page and key column); v0.67.0's "N" lines - the markers, engine 0.271.9's table: precision first, about one key number in nine not placed yet, then the table and linking, then the handhelds - docs/TODO.md. **The handhelds' view built** (v0.68.0, `markview.*`): Y from the map with the cluebook's
+  "M" line; v0.66.0's "B" line - a no-text book's page and key column); v0.67.0's "N" lines - the markers, engine 0.271.9's table: precision first, about one key number in nine not placed yet, then the table and linking, then the handhelds - docs/TODO.md. **Tom, 2026-12-08 (14:58)**: a key that shows a wrong or missing entry is a
+  fault of its own - "Note where the headings are in the text. That's where each map's marker text starts" (v0.69.0,
+  engine 0.272.0: Curse's keys made anew, others patched; `kStamp` "23" makes the lists again); a number printed
+  mid-room lights every square it touches; the Dark Queen's markers wait for Tom's own matrix. **The handhelds' view built** (v0.68.0, `markview.*`): Y from the map with the cluebook's
   picture of it - the whole panel (the wide layout), the map at the left (the room's height; three fifths of a 4:3
   panel's width at most, two thirds of a wider one's), the key at the right, the picked entry gold with its squares
   lit yellow; Up / Down an entry (a long one scrolled first), the shoulders / Left / Right a page, A / B back to the

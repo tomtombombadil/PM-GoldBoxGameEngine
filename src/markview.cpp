@@ -249,20 +249,29 @@ void draw(const char* hint)
     // The picked entry's squares, yellow (Tom, 2026-12-07: "highlighting that square in yellow would be easiest"):
     // a thin wash - the number still read - and an edge
     const double gx = cluebook::kMargin * part.square - part.x, gy = cluebook::kMargin * part.square - part.y;
-    if (sel >= 0 && sel < static_cast<int>(items.size()))
+    if (sel >= 0 && sel < static_cast<int>(items.size())) {
+        // (squares side by side - a number printed mid-room lights all it touches - are one shape: the edge round
+        // the whole, none between them, so the number in their middle stays clear)
+        auto lit = [&](int x, int y) {
+            for (const cluemaps::Mark& k : spots)
+                if (k.x == x && k.y == y && label_has(items[sel].first, k.number)) return true;
+            return false;
+        };
         for (const cluemaps::Mark& k : spots) {
             if (!label_has(items[sel].first, k.number)) continue;
             const int x0 = mx + static_cast<int>((gx + k.x * part.square) / kx), y0 = my + static_cast<int>((gy + k.y * part.square) / ky),
                       x1 = mx + static_cast<int>((gx + (k.x + 1) * part.square) / kx), y1 = my + static_cast<int>((gy + (k.y + 1) * part.square) / ky);
-            for (int y = y0 - 2; y <= y1 + 2; ++y)
-                for (int x = x0 - 2; x <= x1 + 2; ++x) {
+            const bool l = lit(k.x - 1, k.y), r = lit(k.x + 1, k.y), u = lit(k.x, k.y - 1), d = lit(k.x, k.y + 1);
+            for (int y = y0 - (u ? 0 : 2); y < y1 + (d ? 0 : 2); ++y)
+                for (int x = x0 - (l ? 0 : 2); x < x1 + (r ? 0 : 2); ++x) {
                     if (x < mx || y < my || x >= mx + pw || y >= my + ph) continue;
                     uint32_t* p = at(x, y);
                     if (!p) continue;
-                    const bool edge = x < x0 || y < y0 || x > x1 || y > y1;
+                    const bool edge = x < x0 || y < y0 || x >= x1 || y >= y1;
                     blend(p, 0xFFFFE000u, edge ? 255 : 56);
                 }
         }
+    }
     // The party: an arrowhead on its square, dark round the green so it shows on the paper
     {
         const int dx = part.dir / 3 - 1, dy = part.dir % 3 - 1;

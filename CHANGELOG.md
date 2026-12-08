@@ -3,6 +3,24 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.69.0] - 2026-12-08
+
+Built on the CYD engine 0.272.0 (was 0.271.10). Tom, 2026-12-08 (14:58), from his own cluebooks: markers Claude
+"couldn't find" were often the keys' own faults - "Note where the headings are in the text. That's where each map's
+marker text starts."
+
+- **The map keys put right** (the engine's): Curse's read anew from the book - every numbered entry its own (Fire
+  Knife Hideout 12 - 15, the Dracolich's cave 6 - 11, the Wizard's Tower 3 - 5, the Grand Ruined Temple 13 / 17 / 18
+  were lost or run into their neighbours; the Temple's "19" / "23" and the Caverns' "13" / "14" never existed);
+  Gateway's Kraken Headquarters 19 / 20, Ascore without the Final Combat's 19 - 26; Secret's 45 / 46 on Levels 6 - 3;
+  Champions' Jelek 1, Neraka 7 - 9, Huerzyd 15 - 17, Kernen 11; Pools' Phlan 13, Kalistes' Temple 3 / 4. An entry
+  starts with a capital.
+- **The lists are made again at the next start** (`kStamp` "23" - the keys' words are kept in CLUEMAPS.TXT): each
+  game with a cluebook is headed "Updating <game>" once.
+- **Markers**: the squares Tom gave; **a number printed between squares lights every square it touches** (a 2 x 2
+  room's number: all four) - the Android app's taps and the handhelds' Map Markers view alike, nothing changed here.
+- Checked on the PC build: Pool of Radiance's Slums remade by the stamp at the start; entry 5 lights its four squares.
+
 ## [0.68.0] - 2026-12-08
 
 Built on the CYD engine 0.271.10 (as 0.67.1). Tom, 2026-12-07 (17:47): "The handhelds get the same view on wide
