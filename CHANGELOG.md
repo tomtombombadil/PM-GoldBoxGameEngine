@@ -3,6 +3,15 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.66.1] - 2026-12-07
+
+Built on the CYD engine 0.271.8 (was 0.271.7). Tom, 2026-12-07 (21:44), on his tablet: "city names on my
+battlefield".
+
+- **Curse's travel map: the place names no longer stay on screen in a fight** - a random encounter on the road
+  cut to the battlefield with the map's names still drawn over it. They now show only while the map itself is the
+  screen: not in a fight, at its treasure, in camp or on View Character.
+
 ## [0.66.0] - 2026-12-07
 
 Built on the CYD engine 0.271.7 (was 0.271.6). Tom, 2026-12-07 (17:47 / 17:57): a cluebook with no words in the Map
