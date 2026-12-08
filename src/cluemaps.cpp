@@ -46,7 +46,9 @@ constexpr char kList[] = "CLUEMAPS.TXT";
 // shrunk copy) - made again on every device that wrote "none 21". "23" (0.69.0, engine 0.272.0; Tom, 2026-12-08): the
 // keys put right - Curse's made anew (columns lost, entries run together, stray numbers as entries), entries moved to
 // their own map in Secret and Gateway, missing ones in Champions and Pools; the lists hold the keys' words, so made again.
-constexpr char kStamp[] = "23";
+// "24" (0.70.0, engine 0.273.0): every book's keys checked - Secret's mines, Crevasses and Ruins, Champions' Gargath Keep
+// and Kernen Base, Pools' Upper Tower and Ruined City, Pool of Radiance's levels each their own.
+constexpr char kStamp[] = "24";
 std::string names_key, names_text;      // (CLUEMAPS.TXT as last read: name())
 
 // A PDF on the device's own disc (jour::documents gives the host's paths)

@@ -73,10 +73,12 @@ a finished one moves to Done.
       download links; keep the Buck Rogers name out of the port's title.
 
 ## Claude
-- [ ] v0.69.0 (engine 0.272.0) **The keys and markers after Tom's answers** - open, the engine's TODO has each: the
-      other books' keys looked over page by page as Curse's were (Champions first - its red numbers), the map pieces
-      still to draw (Huerzyd's tunnel, Duerghast's 2nd Floor, Manshoon's upper levels), the Flying Citadel's tower
-      levels, Vingaard Keep's inn; the Dark Queen's markers from Tom's matrix when it comes.
+- [ ] v0.70.0 (engine 0.273.0) **The keys and markers** - done: every book's keys checked (Secret's mines, Ruins and
+      Crevasses, Champions' Gargath Keep and Kernen Base, Pools' Upper Tower and Ruined City, Pool of Radiance's
+      levels). Open, the engine's TODO has each with what was found: the map pieces the books draw apart (Champions'
+      Shadowpeople's Tunnel and Duerghast 2nd Floor, Pools' Manshoon's upper levels, Death Knights' Vingaard inn), the
+      Flying Citadel's tower levels; the Dark Queen's markers from Tom's matrix when it comes. Not seen in play: the
+      key of a big area (Secret's mines / Crevasses) opened from the map - only that the scan's list holds it.
 - [x] v0.58.0 (engine 0.265.0; Tom, 2026-12-05): the best PDF chosen, books in parts, known books found by their
       contents, every attempt in the scan log; Steam Gateway's maps black on white. (Tom's halves of the Steam
       Treasures journal were his own copying mistake.) Checked on the PC: every Steam / GOG cluebook the same maps as

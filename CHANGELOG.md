@@ -3,6 +3,20 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.70.0] - 2026-12-08
+
+Built on the CYD engine 0.273.0 (was 0.272.0). Tom, 2026-12-08 (15:56): "wrap up those outstanding items."
+
+- **Every cluebook's keys checked** (the engine's; its docs/TODO.md has each): keys that were never shown now are -
+  Secret's ten mine levels (with their lettered Common Events), the Ruins of Old Verdigris and both Crevasses;
+  Champions' Gargath Keep and Kernen Base; Pools of Darkness's Upper Tower of Marcus (it had been swallowed by one
+  entry of the lower tower) and the Ruined City; Pool of Radiance's Sorcerer's Island and Valjevo Inner Tower, each
+  level its own list. Markers for the maps that gained a key.
+- **The lists are made again at the next start** (`kStamp` "24").
+- Not in this version (the engine's TODO): the map pieces the books draw apart - Champions' Shadowpeople's Tunnel
+  and Duerghast 2nd Floor, Pools' Manshoon's Tower upper levels, Death Knights' Vingaard Keep inn.
+- Checked on the PC build: a start remakes the lists; Pool of Radiance and Secret scanned - CLUEMAPS.TXT's K lines.
+
 ## [0.69.0] - 2026-12-08
 
 Built on the CYD engine 0.272.0 (was 0.271.10). Tom, 2026-12-08 (14:58), from his own cluebooks: markers Claude
