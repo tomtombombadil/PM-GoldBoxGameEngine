@@ -3,6 +3,19 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.70.1] - 2026-12-08
+
+Built on the CYD engine 0.273.1 (was 0.273.0). Tom, 2026-12-08: in Treasures, the fight with the Driders at Llorkh's
+marker 19 - "when a creature or party member dies, the grey floor square they were on turns into a wall square.
+Specifically a corner wall."
+
+- **A fallen party member's body is a body again, not a wall** (the engine's): Pools of Darkness, Treasures, Death
+  Knights and the Dark Queen draw a body, a stoned body, Stinking Cloud, Cloudkill and Blade Barrier as a picture over
+  the floor under it, as the originals do; they had been drawn as pieces of wall (the corner Tom saw). Secret of the
+  Silver Blades now shows its bodies and its clouds at all (they had been plain floor), and Death Knights' Stinking
+  Cloud lies as its own ground. Monsters and allies leave no body - as in the originals.
+- Checked on the PC build: the smoke test; the engine's fights in all five games looked at.
+
 ## [0.70.0] - 2026-12-08
 
 Built on the CYD engine 0.273.0 (was 0.272.0). Tom, 2026-12-08 (15:56): "wrap up those outstanding items."
