@@ -468,6 +468,21 @@ int key_page(const std::string& cache, const char* file, int block, int x, int y
     return 0;
 }
 
+bool key_col(games::Game game, const char* file, int block, int x, int y, int* dpage, int* x0, int* x1, int* top)
+{
+    int geo = 0;
+    if (!strcmp(file, "GEO.GLB")) geo = cluebook::kGlb;
+    else if (sscanf(file, "GEO%d", &geo) != 1) geo = 0;
+    cluebook::KeyCol c;
+    if (block < 0 || block > 255 || !cluebook::key_col(game, static_cast<uint8_t>(geo), static_cast<uint8_t>(block), x, y, &c))
+        return false;
+    *dpage = c.dpage;
+    *x0 = c.x0;
+    *x1 = c.x1;
+    *top = c.y;
+    return true;
+}
+
 std::string name(const std::string& cache, const char* file, int block, int x, int y)
 {
     const std::string& text = list_text(cache);

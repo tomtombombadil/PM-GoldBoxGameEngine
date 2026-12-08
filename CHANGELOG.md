@@ -3,6 +3,18 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.66.0] - 2026-12-07
+
+Built on the CYD engine 0.271.7 (was 0.271.6). Tom, 2026-12-07 (17:47 / 17:57): a cluebook with no words in the Map
+Markers view - "the cluebook's key page at the right ... start the zoom at 1 column width at the beginning of where
+it starts the marker descriptions".
+
+- **The app's Map Markers view for GOG Secret's and GOG Gateway's books** (`key_open`, Android): with the cluebook's
+  map on screen, the star no longer opens the PDF viewer but sends the view a "B" line - the player's PDF, the key's
+  page, the key column's left and right edges and its first entry's top in thousandths of the page (the engine's
+  `cluebook::key_col` through `cluemaps::key_col`) - with the map's "M" line. Cluebook Maps off, or a book the engine
+  doesn't know: the PDF viewer as before.
+
 ## [0.65.0] - 2026-12-07
 
 Built on the CYD engine 0.271.6 (unchanged). Tom, 2026-12-07 (14:37 - 17:57): the Map Markers view - "the markers

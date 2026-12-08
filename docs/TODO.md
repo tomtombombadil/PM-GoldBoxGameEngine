@@ -509,7 +509,8 @@ a finished one moves to Done.
       Android app's view 4 draws the cluebook's own pixels over the map picture, sharp (`video::set_clue`).
 - [x] v0.64.8 (Tom, 2026-12-07): the cluebook map closer under its name (the strip outside the numbers cut, one row between).
 - [ ] **The Map Markers view** (Tom, 2026-12-07; mock-up https://claude.ai/artifact/GdgC3etQmzTu5DUxRpjM9z): the map
-      large beside the key. v0.65.0: the app's "M" line (the map's picture for its split view). To do: (1) the
+      large beside the key. v0.65.0: the app's "M" line (the map's picture for its split view). v0.66.0: (2) done - the
+      "B" line (engine 0.271.7's key columns). To do: (1) the
       marker-to-square table (the engine's - never built; tools/cluebook/markers.py's digits were 4 in 5 right) and
       with it the linking - a tap on a marker scrolls the key, a tap on an entry lights its square yellow; (2) a book
       with no text (GOG Secret / Gateway): the key's page beside the map, opened one column wide at the key's start;

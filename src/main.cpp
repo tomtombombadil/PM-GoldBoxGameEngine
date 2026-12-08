@@ -3394,7 +3394,36 @@ bool key_open()
         int page = key_book_page();
         if (page > 0) {
             // (the file the scan read - a book in parts: the part that page is in, and its page there)
+            // (the Map Markers view for a book with no words - Tom, 2026-12-07: the map large, beside it the book's own
+            // page opened a column wide where this map's entries start: a "B" line - the PDF, its page, the column's
+            // left / right and the entries' top in thousandths of the page - with the map's "M" line)
+            char file[16] = "";
+            const int block = play::map_source(file, sizeof file);
+            int dpage = 0, cx0 = 0, cx1 = 0, ctop = 0;
+            const panel::ClueInfo* ci = shell::on() ? panel::clue_info() : nullptr;
+            const bool col = ci && block >= 0 &&
+                             cluemaps::key_col(cur_game, file, block, play::pos_x(), play::pos_y(), &dpage, &cx0, &cx1, &ctop);
+            if (col) page += dpage;
             const std::string pdf = cluemaps::book_file(cur_cache, &page);
+            if (!pdf.empty() && col) {
+                std::string where = cluemaps::name(cur_cache, file, block, play::pos_x(), play::pos_y());
+                const size_t colon = where.find(':');
+                if (colon != std::string::npos) where.resize(colon);
+                const std::string head = where.empty() ? std::string("Map Markers") : "Map Markers: " + where;
+                key_by_y = false;
+                if (jour::open_text(head, " ", cv)) {
+                    char b[200];
+                    std::string t = "journal\t" + head + "\t" + std::to_string(cfg.journal_font) + "\n";
+                    snprintf(b, sizeof b, "\t%d\t%d\t%d\t%d\n", page, cx0, cx1, ctop);
+                    t += "B\t" + pdf + b;
+                    snprintf(b, sizeof b, "\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\n", ci->x, ci->y, ci->w, ci->h,
+                             ci->flip ? 1 : 0, ci->square, ci->px, ci->py, ci->dir);
+                    t += "M\t" + pm::host_path(ci->file.c_str()) + b;
+                    shell::text(shell::ChJournal, t);
+                    journal_detach();
+                    return true;
+                }
+            }
             if (!pdf.empty()) {
                 android_open_pdf(pdf, "Cluebook", page);
                 return true;

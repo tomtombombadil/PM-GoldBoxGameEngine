@@ -46,6 +46,10 @@ std::vector<std::pair<std::string, std::string>> keys(const std::string& cache, 
 // A book with no text layer (GOG Secret / Gateway): the PDF page its key for that square of the map starts on; 0 none
 // (a book in parts: counted across them - book_file gives the file and its page there)
 int key_page(const std::string& cache, const char* file, int block, int x, int y);
+// A book with no text: where that square's key starts on its page - the column's left, right and the entry's top in
+// thousandths of the PDF page, and how many pages on from key_page's (the engine's cluebook::key_col; file as
+// play::map_source names it). False: none known
+bool key_col(games::Game game, const char* file, int block, int x, int y, int* dpage, int* x0, int* x1, int* top);
 // The cluebook's file the scan read (host path) - for a page counted across its parts (*page in), the part it is in
 // and the page there (*page out); "" when none noted
 std::string book_file(const std::string& cache, int* page);
