@@ -508,6 +508,7 @@ a finished one moves to Done.
 - [x] v0.64.7 (Tom, 2026-12-07): the cluebook map's blank right / bottom margins cut, its padding down to a row; the
       Android app's view 4 draws the cluebook's own pixels over the map picture, sharp (`video::set_clue`).
 - [x] v0.64.8 (Tom, 2026-12-07): the cluebook map closer under its name (the strip outside the numbers cut, one row between).
+- [x] v0.67.1: the pin at engine 0.271.10 (the marker table filled in by eye; the Dark Queen's partly).
 - [ ] **The Map Markers view** (Tom, 2026-12-07; mock-up https://claude.ai/artifact/GdgC3etQmzTu5DUxRpjM9z): the map
       large beside the key. v0.65.0: the app's "M" line (the map's picture for its split view). v0.66.0: (2) done - the
       "B" line (engine 0.271.7's key columns). v0.67.0: (1) begun - the "N" lines (engine 0.271.9's table, its gaps in

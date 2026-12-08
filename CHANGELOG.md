@@ -3,6 +3,14 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.67.1] - 2026-12-08
+
+Built on the CYD engine 0.271.10 (was 0.271.9). Nothing of the front end's own changed.
+
+- **More of the cluebook maps' markers placed** (the engine's table: 3,760, was 3,503): every map of the eight DAX
+  games that had a key number missing looked over by eye and filled in, five wrong ones taken out. The Dark Queen's
+  maps are only partly done.
+
 ## [0.67.0] - 2026-12-07
 
 Built on the CYD engine 0.271.9 (was 0.271.8). Tom, 2026-12-07 (17:47): "Tapping a square would scroll to it in the
