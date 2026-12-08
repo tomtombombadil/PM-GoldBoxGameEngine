@@ -3,6 +3,16 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.70.2] - 2026-12-08
+
+Built on the CYD engine 0.273.2 (was 0.273.1). Tom, 2026-12-08 (17:37): "You should be able to add magical plusses
+to arrows in the items tab, but you can't. The magical enhancement buttons are missing."
+
+- **The Character Editor: arrows and quarrels take a magic bonus** (the engine's `ed_bonus_ok` - they aren't in the
+  weapon's slot and had been left out): the Android page's bonus buttons show for them (its "i" line's bonus flag).
+  A pile's name keeps its plural off the bonus ("12 Blessed Quarrels +2").
+- Checked in the engine's test program (Curse, Secret); the port's smoke test.
+
 ## [0.70.1] - 2026-12-08
 
 Built on the CYD engine 0.273.1 (was 0.273.0). Tom, 2026-12-08: in Treasures, the fight with the Driders at Llorkh's
