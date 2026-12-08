@@ -41,6 +41,7 @@
 
 #include "host.h"
 #include "jour.h"
+#include "markview.h"
 #include "musicpack.h"
 #include "cluemaps.h"
 #include "art.h"
@@ -2493,7 +2494,7 @@ void keys_move(int dx, int dy)
 void draw_frame()
 {
     // The port's own pages fill the panel; a game is 320 across
-    video::set_wide(!playing);
+    video::set_wide(!playing || markview::active());         // (the handhelds' Map Markers view: the whole panel)
     // (the Android app shows the port's own screens in its own views: nothing of them drawn here - shell.h)
     const bool app = shell::on();
     if (app && (screen == Screen::Games || screen == Screen::Scan || screen == Screen::Message)) {
@@ -2524,6 +2525,16 @@ void draw_frame()
         if (!app) draw_dev_badge();
         if (dev_pick && !app && !menu_open) draw_dev_pick();
         dev_shell_tick();
+    }
+    if (markview::active() && !menu_open) {
+        // (the handhelds' Map Markers view - Tom, 2026-12-07: the map large, its key beside it)
+        char hint[41];
+        snprintf(hint, sizeof hint, "Up/Down: Marker   %s: Back", back_name());
+        markview::draw(hint);
+        if (notice.open) draw_notice();
+        video::set_labels(nullptr, 0);
+        video::present(nullptr);
+        return;
     }
     if (jour::active() && !menu_open) {
         // (an entry: the viewer's own frame - the game's text screen or a page; the Android app's viewer is over the
@@ -3213,6 +3224,7 @@ void leave_game()
         jour::close(cv);
         shell::text(shell::ChJournal, "");
     }
+    markview::close();
     key_by_y = false;
     journal_queue.clear();
     jlist_open = false;
@@ -3441,6 +3453,24 @@ bool key_open()
     const std::string head = area.empty() ? std::string("Map Key") : "Key: " + area;
 #endif
     key_by_y = false;
+    // (a handheld with the cluebook's picture of this map: the Map Markers view - the map large, the key beside it,
+    // an entry's squares lit; no picture - the drawn map - the key in the text viewer as before)
+    if (!shell::on()) {
+        char mfile[16] = "";
+        const int mblock = play::map_source(mfile, sizeof mfile);
+        const panel::ClueInfo* ci = panel::clue_info();
+        if (ci && mblock >= 0) {
+            std::vector<cluemaps::Mark> mine;
+            for (const cluemaps::Mark& mk : cluemaps::marks(cur_game, mfile, mblock)) {
+                // (only the markers this key is for: a map of several places has a key for each)
+                const auto there = cluemaps::keys(cur_cache, mfile, mblock, mk.x, mk.y);
+                if (there.size() != ks.size() || there.empty() || there.front() != ks.front()) continue;
+                mine.push_back(mk);
+            }
+            const std::string title = area.empty() ? std::string("Map Markers") : "Map Markers: " + area;
+            if (markview::open(title, ks, mine, cluemaps::picture(cur_cache, mfile, mblock), *ci)) return true;
+        }
+    }
     if (!jour::open_text(head, body, cv)) return false;
     if (shell::on()) {
         std::string t = jour::app_entry(cfg.journal_font);
@@ -3547,6 +3577,33 @@ void jlist_press(int b)
             journal_queue.push_back(JRef{kind, number});
             journal_next();
         }
+    }
+}
+
+// The handhelds' Map Markers view: Up / Down an entry, the shoulders a page; Y (it was opened by Y from the map) puts
+// it and the Enhanced Map/Party Display away - Party > Map > Key > away, as before; A / B back to the map
+void markview_press(int b)
+{
+    switch (b) {
+    case BUp: markview::step(-1); break;
+    case BDown: markview::step(1); break;
+    case BL1:
+    case BL2:
+    case BLeft: markview::page(-1); break;
+    case BR1:
+    case BR2:
+    case BRight: markview::page(1); break;
+    case BY:
+        markview::close();
+        if (key_by_y) panel::hide();
+        key_by_y = false;
+        break;
+    case BA:
+    case BB:
+        markview::close();
+        key_by_y = false;
+        break;
+    default: break;
     }
 }
 
@@ -6008,6 +6065,10 @@ void press(int b)
         menu_press(b);
         return;
     }
+    if (markview::active() && b != BStart) {
+        markview_press(b);
+        return;
+    }
     if (jour::active() && b != BStart) {
         journal_press(b);
         return;
@@ -6417,6 +6478,11 @@ void touch_tap(int cx, int cy)
         }
         return;
     }
+    if (markview::active()) {
+        // (a touch screen: the map's half closes it, the key's upper half a page back, its lower half a page on)
+        press(cx < video::kW / 2 ? BB : cy < video::kH / 2 ? BL1 : BR1);
+        return;
+    }
     if (jour::active()) {
         press(cx < video::kW / 3 ? BL1 : BA);       // (the left third: a page back; else on, or closed at its end)
         return;
@@ -6465,6 +6531,10 @@ void touch_swipe(int dx, int dy)
         if (help_open || device_open) return;
         if (across) press(dx > 0 ? BRight : BLeft);
         else presses(dy < 0 ? BDown : BUp, ady / kMenuPitch > 0 ? ady / kMenuPitch : 1);
+        return;
+    }
+    if (markview::active()) {
+        if (!across) presses(dy < 0 ? BDown : BUp, ady / 24 > 0 ? ady / 24 : 1);
         return;
     }
     if (jour::active()) {
@@ -6862,11 +6932,11 @@ void drive_answer()
     char l1[64] = "", l2[64] = "";
     if (playing) play::describe(l1, l2, sizeof l1);
     printf("[state] screen=%s playing=%d walking=%d fighting=%d pad=%d input=%d journal=%d jlist=%d menu=%d quick=%d notice=%d "
-           "panel=%d dock=%d title=%d canvas=%08x pos=%d,%d,%d desc=%s|%s\n",
+           "panel=%d dock=%d title=%d markers=%d canvas=%08x pos=%d,%d,%d desc=%s|%s\n",
            screen == Screen::Games ? "games" : screen == Screen::Play ? "play" : screen == Screen::Scan ? "scan" : "message",
            playing ? 1 : 0, playing && play::walking() ? 1 : 0, playing && play::fighting() ? 1 : 0,
            playing && play::fight_pad() ? 1 : 0, playing ? static_cast<int>(play::input()) : 0, jour::active() ? 1 : 0,
-           jlist_open ? 1 : 0, menu_open ? 1 : 0, quick_open ? 1 : 0, notice.open ? 1 : 0, panel::open() ? 1 : 0, panel::docked_on() ? 1 : 0, in_title() ? 1 : 0, canvas_sum(),
+           jlist_open ? 1 : 0, menu_open ? 1 : 0, quick_open ? 1 : 0, notice.open ? 1 : 0, panel::open() ? 1 : 0, panel::docked_on() ? 1 : 0, in_title() ? 1 : 0, markview::selected(), canvas_sum(),
            playing ? play::pos_x() : 0, playing ? play::pos_y() : 0, playing ? play::dir() : 0, l1, l2);
     {
         // (what the ENGINE has switched on now - asked of the engine, not of the port's settings:
@@ -7271,7 +7341,7 @@ int main(int argc, char** argv)
         job_tick();
         pictures_follow();
         if (restart_wanted) quit = true;
-        if (playing && screen == Screen::Play && !menu_open && !jour::active()) {
+        if (playing && screen == Screen::Play && !menu_open && !jour::active() && !markview::active()) {
             play::tick(plat::now_ms(), cv);
             after_input();
         }

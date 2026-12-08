@@ -3,6 +3,22 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.68.0] - 2026-12-08
+
+Built on the CYD engine 0.271.10 (as 0.67.1). Tom, 2026-12-07 (17:47): "The handhelds get the same view on wide
+screens"; 2026-12-08 (07:50): "Finish the two screen devices first, then the handhelds' version."
+
+- **The Map Markers view on a handheld** (`markview.*`; `key_open`, `markview_press`): Y from the map - where the scan
+  made the cluebook's picture of it - opens the whole panel: the map at the left as tall as the room (three fifths of
+  a 4:3 panel's width at most, two thirds of a wider one's), the party's arrow on it, the key in a column at the
+  right. One entry is picked (gold, a bar beside it) and **its squares are lit yellow on the map**; Up / Down step
+  entry to entry (an entry longer than the page scrolls first), L1 / L2 / Left and R1 / R2 / Right a page, A / B back
+  to the map, Y on to everything away - Party > Map > Key > away as before. A touch: the map's half closes it, the
+  key's upper / lower half a page back / on, a swipe up / down steps. The game waits while it is up. A map with no
+  cluebook picture (the drawn map, Cluebook Maps off): the key in the text viewer, as it was.
+- The test script's state line says `markers=<the picked entry, -1 closed>`.
+- Seen on the PC build at 640 x 480 and 1280 x 720 (Pool of Radiance's Slums); not yet on a handheld.
+
 ## [0.67.1] - 2026-12-08
 
 Built on the CYD engine 0.271.10 (was 0.271.9). Nothing of the front end's own changed.

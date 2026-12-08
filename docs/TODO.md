@@ -4,6 +4,9 @@ Tick off with the version that did it. Never ask Tom the same thing twice. Tom's
 a finished one moves to Done.
 
 ## Tom
+- [ ] v0.68.0 **The Map Markers view** on a handheld (a game with its cluebook scanned, Cluebook Maps on): Y to the
+      Party, Y to the Map, Y again - the map large at the left, its key at the right. Up / Down: the picked entry
+      and its yellow square; R1 / L1 a page; B back to the map; Y puts it all away. Both a 4:3 and a wide handheld.
 - [ ] v0.46.0 **GBC Music** on a handheld (and the app once its pin moves): copy the Gold Box Companion's `GBC` folder
       (with music in its Music folders - the Companion's own pack from gbc.zorbus.net works as it is) beside your
       games, Rescan Game Files (the scan says "Found the Gold Box Companion's music"), then Audio - Music: GBC Music.

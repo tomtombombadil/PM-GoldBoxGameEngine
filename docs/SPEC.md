@@ -247,7 +247,12 @@ controller". All three, any mix; nothing is touch's alone (the rule above stands
 - **The Android app's journal, Enhanced Map/Party Display and About** (Tom, 2026-11-25 afternoon; v0.19.0): a journal entry is
   shown by the app (channel 5, `jour::app_entry`: "journal\t<title>\t<font>" then a line a piece - "T\t<text>"
   with line breaks as 0x1F, or "P\t<path>\t<w>\t<h>", the scan's picture saved once in `_CYD/<folder>` as
-  `JE_<kind><nnn>_<ii>.IMG`, at most 2400 across; "" closes it). **The Map Markers view** (Tom, 2026-12-07; v0.65.0 / v0.66.0): the star's key
+  `JE_<kind><nnn>_<ii>.IMG`, at most 2400 across; "" closes it). **The Map Markers view on a handheld** (v0.68.0, `markview.*`): Y from the
+  map with a cluebook picture - the wide layout, the map at the left (the room's height; at most three fifths of a 4:3
+  panel's width, two thirds of a wider one's), the key at the right in the backdrop's small letters, the picked
+  entry gold and its markers' squares washed yellow (`cluemaps::marks`, an entry's label matched as the app's -
+  "7", "14,15", "1-6", "49a"); Up / Down an entry, the shoulders / Left / Right a page, A / B back, Y away. No
+  picture: the text viewer. **The Map Markers view** (Tom, 2026-12-07; v0.65.0 / v0.66.0): the star's key
   carries two more lines for the app's split view - "M\t<the cluebook picture's file>\t<x>\t<y>\t<w>\t<h>\t<turned
   dark 0 / 1>\t<a square's size>\t<the party's square's middle x>\t<y>\t<its step (dx + 1) * 3 + dy + 1>\t<the grid's corner x>\t<y>" (the part
   of the picture the map shows; `panel::clue_info`; the corner: where square 0, 0 begins in that part - v0.67.0),

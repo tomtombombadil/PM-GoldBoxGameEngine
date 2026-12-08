@@ -213,7 +213,9 @@ and maintains it; it is the primary output of the Claude Project
   GOG, some from floppies on one card): the choice is made per game, never once for the whole card. **Clean Up Game Files keeps what the rule may
   use** (10:23, "We may use them later"): a game's own Companion's files for the game (GBC/Games/<game>/ - the named
   characters' icons, its pictures, its lists) stay; before Clean Up's rules change or an asset is added, run it and
-  a Rescan on a card with Steam, GOG and a separate GBC folder and compare.
+  a Rescan on a card with Steam, GOG and a separate GBC folder and compare. So: a journal's text entries from a Companion's Game.dat wherever
+  that Companion is, its map / long entries from the best picture there is (a Companion's JE picture, else the PDF's
+  page), the icons, music and art likewise. A new asset kind follows this rule from the start.
 - **The cluebook map as large and as sharp as its room** (Tom, 2026-12-07 13:13: "we're losing usable space to
   white space surrounding the map"): the picture's blank right / bottom margins cut at the draw (the numbers'
   margins - top, left - kept: Tom, 2026-11-28), the map to its picture's edges; where the picture is shown enlarged
@@ -227,9 +229,12 @@ and maintains it; it is the primary output of the Claude Project
   before saying so). A book with no text: its key's page beside the map, **opened one column wide at the key's
   start** ("for known cluebooks, you should be able to create a matrix"). **Handhelds get it too** (wide screens;
   4:3 - 60 / 40 suggested): Up / Down marker to marker, L2 / R2 a page, B back. Staged: the app's view (v0.65.0's
-  "M" line; v0.66.0's "B" line - a no-text book's page and key column); v0.67.0's "N" lines - the markers, engine 0.271.9's table: precision first, about one key number in nine not placed yet, then the table and linking, then the handhelds - docs/TODO.md. So: a journal's text entries from a Companion's Game.dat wherever
-  that Companion is, its map / long entries from the best picture there is (a Companion's JE picture, else the PDF's
-  page), the icons, music and art likewise. A new asset kind follows this rule from the start.
+  "M" line; v0.66.0's "B" line - a no-text book's page and key column); v0.67.0's "N" lines - the markers, engine 0.271.9's table: precision first, about one key number in nine not placed yet, then the table and linking, then the handhelds - docs/TODO.md. **The handhelds' view built** (v0.68.0, `markview.*`): Y from the map with the cluebook's
+  picture of it - the whole panel (the wide layout), the map at the left (the room's height; three fifths of a 4:3
+  panel's width at most, two thirds of a wider one's), the key at the right, the picked entry gold with its squares
+  lit yellow; Up / Down an entry (a long one scrolled first), the shoulders / Left / Right a page, A / B back to the
+  map, Y on - everything away (Party > Map > Key > away kept). The drawn map (no cluebook picture): the key in the
+  text viewer as before.
 - **The battle map with hit points** (Tom, 2026-12-05 15:52 - 16:07; as the Gold Box Companion's): the Map / Party
   battle view shows every fighter's **hit points in its box**, each box **its real footprint** (1 x 1, 1 x 2 tall -
   a troll -, 2 x 1, 2 x 2: the engine's `combat::squares` sizes 1 - 4; `play::PanelDot` had cut them to 1 / 2), the
