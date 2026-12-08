@@ -3,6 +3,17 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.67.0] - 2026-12-07
+
+Built on the CYD engine 0.271.9 (was 0.271.8). Tom, 2026-12-07 (17:47): "Tapping a square would scroll to it in the
+legend. And tapping a legend entry would ... highlight ... the square the marker is in"; (18:07) the marker table.
+
+- **The app's Map Markers view gets the markers** (`key_open`, Android): the "M" line ends with the grid's corner in
+  the part of the picture shown (where square 0, 0 begins), and an "N" line follows for each numbered marker of the
+  key's own part of the map - its square on the book's grid and its number (`cluemaps::marks`, the engine's new
+  `cluebook::markers`: 3,503 markers on 183 maps, each kept only where its map's key has the number; about one key
+  number in nine is not placed yet).
+
 ## [0.66.1] - 2026-12-07
 
 Built on the CYD engine 0.271.8 (was 0.271.7). Tom, 2026-12-07 (21:44), on his tablet: "city names on my

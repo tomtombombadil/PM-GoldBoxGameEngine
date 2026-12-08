@@ -3450,10 +3450,25 @@ bool key_open()
         // of the party's square and the way it faces
         if (const panel::ClueInfo* ci = panel::clue_info()) {
             char b[160];
-            snprintf(b, sizeof b, "\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\n", ci->x, ci->y, ci->w, ci->h, ci->flip ? 1 : 0,
-                     ci->square, ci->px, ci->py, ci->dir);
+            // (v0.67.0: then the grid's corner in that part - where square 0, 0 begins - and an "N" line a numbered
+            // marker of this key's part of the map: its square and number, for the app's taps - Tom, 2026-12-07:
+            // "tapping a square would scroll to it in the legend ... tapping a legend entry would ... highlight")
+            const int gx = static_cast<int>(cluebook::kMargin * ci->square) - ci->x,
+                      gy = static_cast<int>(cluebook::kMargin * ci->square) - ci->y;
+            snprintf(b, sizeof b, "\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\n", ci->x, ci->y, ci->w, ci->h,
+                     ci->flip ? 1 : 0, ci->square, ci->px, ci->py, ci->dir, gx, gy);
             if (!t.empty() && t.back() != '\n') t += "\n";
             t += "M\t" + pm::host_path(ci->file.c_str()) + b;
+            char mfile[16] = "";
+            const int mblock = play::map_source(mfile, sizeof mfile);
+            if (mblock >= 0)
+                for (const cluemaps::Mark& mk : cluemaps::marks(cur_game, mfile, mblock)) {
+                    // (only the markers this key is for: a map of several places has a key for each)
+                    const auto there = cluemaps::keys(cur_cache, mfile, mblock, mk.x, mk.y);
+                    if (there.size() != ks.size() || there.empty() || there.front() != ks.front()) continue;
+                    snprintf(b, sizeof b, "N\t%d\t%d\t%d\n", mk.x, mk.y, mk.number);
+                    t += b;
+                }
         }
 #endif
         shell::text(shell::ChJournal, t);

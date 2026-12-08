@@ -227,7 +227,7 @@ and maintains it; it is the primary output of the Claude Project
   before saying so). A book with no text: its key's page beside the map, **opened one column wide at the key's
   start** ("for known cluebooks, you should be able to create a matrix"). **Handhelds get it too** (wide screens;
   4:3 - 60 / 40 suggested): Up / Down marker to marker, L2 / R2 a page, B back. Staged: the app's view (v0.65.0's
-  "M" line; v0.66.0's "B" line - a no-text book's page and key column), then the table and linking, then the handhelds - docs/TODO.md. So: a journal's text entries from a Companion's Game.dat wherever
+  "M" line; v0.66.0's "B" line - a no-text book's page and key column); v0.67.0's "N" lines - the markers, engine 0.271.9's table: precision first, about one key number in nine not placed yet, then the table and linking, then the handhelds - docs/TODO.md. So: a journal's text entries from a Companion's Game.dat wherever
   that Companion is, its map / long entries from the best picture there is (a Companion's JE picture, else the PDF's
   page), the icons, music and art likewise. A new asset kind follows this rule from the start.
 - **The battle map with hit points** (Tom, 2026-12-05 15:52 - 16:07; as the Gold Box Companion's): the Map / Party

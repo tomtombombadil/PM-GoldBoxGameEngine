@@ -468,6 +468,19 @@ int key_page(const std::string& cache, const char* file, int block, int x, int y
     return 0;
 }
 
+std::vector<Mark> marks(games::Game game, const char* file, int block)
+{
+    std::vector<Mark> out;
+    int geo = 0;
+    if (!strcmp(file, "GEO.GLB")) geo = cluebook::kGlb;
+    else if (sscanf(file, "GEO%d", &geo) != 1) geo = 0;
+    if (block < 0 || block > 255) return out;
+    const cluebook::Marker* m = nullptr;
+    const int n = cluebook::markers(game, static_cast<uint8_t>(geo), static_cast<uint8_t>(block), &m);
+    for (int i = 0; i < n; ++i) out.push_back(Mark{m[i].x, m[i].y, m[i].number});
+    return out;
+}
+
 bool key_col(games::Game game, const char* file, int block, int x, int y, int* dpage, int* x0, int* x1, int* top)
 {
     int geo = 0;

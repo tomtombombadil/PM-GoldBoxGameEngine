@@ -249,8 +249,10 @@ controller". All three, any mix; nothing is touch's alone (the rule above stands
   with line breaks as 0x1F, or "P\t<path>\t<w>\t<h>", the scan's picture saved once in `_CYD/<folder>` as
   `JE_<kind><nnn>_<ii>.IMG`, at most 2400 across; "" closes it). **The Map Markers view** (Tom, 2026-12-07; v0.65.0 / v0.66.0): the star's key
   carries two more lines for the app's split view - "M\t<the cluebook picture's file>\t<x>\t<y>\t<w>\t<h>\t<turned
-  dark 0 / 1>\t<a square's size>\t<the party's square's middle x>\t<y>\t<its step (dx + 1) * 3 + dy + 1>" (the part
-  of the picture the map shows; `panel::clue_info`), and for a cluebook with no words (GOG Secret / Gateway), in
+  dark 0 / 1>\t<a square's size>\t<the party's square's middle x>\t<y>\t<its step (dx + 1) * 3 + dy + 1>\t<the grid's corner x>\t<y>" (the part
+  of the picture the map shows; `panel::clue_info`; the corner: where square 0, 0 begins in that part - v0.67.0),
+  then "N\t<x>\t<y>\t<number>" a numbered marker of the key's part of the map (its square on the book's grid;
+  `cluemaps::marks`, the engine's `cluebook::markers`), and for a cluebook with no words (GOG Secret / Gateway), in
   place of the "T" line, "B\t<the PDF>\t<page>\t<x0>\t<x1>\t<top>" - the key column's edges and its first entry's
   top in thousandths of the PDF page (`cluemaps::key_col`, the engine's `cluebook::key_col`). None of the game's journal screen is drawn there
   (no "X Width  B Back", no entry number / %). The app's close is op 15 (as B: the next entry mentioned follows).
