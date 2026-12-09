@@ -3,6 +3,23 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.71.1] - 2026-12-09
+
+Built on the CYD engine 0.274.1 (was 0.274.0). Tom, 2026-12-08: in Treasures, the scene where Siulajia fights the
+dark-haired sorceress and the two end up looking the same - what the party does next did not work properly, casting
+Dispel Magic above all. Played every way in the original (DOSBox) and the engine side by side; three things now as
+the original:
+
+- **Casting from the camp** (Encamp - Magic - Cast): leaving the spell list had run the scene over the list's screen
+  (its heading left, no frame or party). Now the camp breaks to the ordinary exploring screen, as the original does,
+  and the scene comes with the next Look or step.
+- **"Guards! Guards!"** shows the sorceress again (the 3D view had replaced her picture) - the same rule for every
+  such moment in Pools of Darkness, Treasures and Death Knights.
+- **"Cast Spell on whom"** from the exploring menu shows the 3D view, not an empty box.
+- Already as the original: Attack, Leave, a step away ("You can't seem to get by."), Detect Magic, Dispel Magic from
+  the exploring menu, the last spell cast, Exit at "on whom", a spell the scene doesn't want.
+- Checked on the PC build: the smoke test.
+
 ## [0.71.0] - 2026-12-08
 
 Built on the CYD engine 0.274.0 (was 0.273.2; 0.273.3 is the armour class review's, another session's). Tom,
