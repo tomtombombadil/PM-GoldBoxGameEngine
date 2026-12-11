@@ -80,6 +80,9 @@ a finished one moves to Done.
       Secret's mines' and Ruins' markers, the Dark Queen's from Tom's matrix when it comes. Not seen in play: the
       key of a big area (Secret's mines / Crevasses) opened from the map - only that the scan's list holds it.
       Also 0.71.0: the item list made again once after engine 0.273.3 (`kPrepWord`).
+- [x] v0.71.2 (engine 0.274.2; Tom, 2026-12-08): Treasures' magic-user training offered no spell - a new magic-user
+      had been given every spell of levels 1 - 3 (Darkness's rule); now it chooses them as the original (four for every
+      three slots, at the save and at Modify's Keep). By buttons here: the choosing, the save, the Trainer's Modify.
 - [x] v0.58.0 (engine 0.265.0; Tom, 2026-12-05): the best PDF chosen, books in parts, known books found by their
       contents, every attempt in the scan log; Steam Gateway's maps black on white. (Tom's halves of the Steam
       Treasures journal were his own copying mistake.) Checked on the PC: every Steam / GOG cluebook the same maps as

@@ -3,6 +3,19 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.71.2] - 2026-12-10
+
+Built on the CYD engine 0.274.2 (was 0.274.1). Tom, 2026-12-08: "In Treasures, my magic-user is not getting new
+spells when I level up with the cheat trainer."
+
+- **Treasures: a new magic-user chooses its spells, as the original** (the engine's): it was given every magic-user
+  spell of levels 1 - 3 (Darkness's rule, wrongly shared), so training - which offers a spell not yet known - had
+  nothing to offer until the 4th-level slots. Now, at the new character's save, "Spells to Choose" with "5 level 1
+  spells remain" over it: four picks for every three slots of the 1st, 2nd and 3rd levels; the same again at
+  Modify's Keep (the Trainer's too). Training then offers a spell at every magic-user level. Seen by the port's
+  buttons (a new magic-user, the Trainer's Modify) and set against the original in DOSBox. A character made before
+  this keeps its full book.
+
 ## [0.71.1] - 2026-12-09
 
 Built on the CYD engine 0.274.1 (was 0.274.0). Tom, 2026-12-08: in Treasures, the scene where Siulajia fights the
