@@ -38,8 +38,6 @@ a finished one moves to Done.
 - [ ] v0.12.1 on the RG40XX V (Knulli): does Quit come back to EmulationStation now? If it hangs again, Send Logs
       after the next start (the log's last lines say what the launch script did). Also the new menus: anything hard to
       find or read?
-- [ ] **Your call** (asked once - the v0.38.0 note): the handhelds' Character Editor has no "magic bonus" action (an
-      item's +1 / +2 ...); Android's page has it. Add it to the handhelds' page too, or leave it?
 - [ ] v0.10.0, if you know someone with a 1:1 handheld (RG CubeXX,
       RGB30): the Enhanced Map/Party Display under the game - readable? (Checked here in a
       720 x 720 window: PoolRad's play test with a fight, Curse walking.
@@ -92,9 +90,6 @@ a finished one moves to Done.
 - [x] v0.60.0 (engine 0.266.0; Tom, 2026-12-05): **the battle map with hit points** - footprints, allies, marks, three
       zooms, Select + Up / Down, the app's touches. Checked here: Death Knights' demo fight beside the game (1280 x 720)
       and under it (720 x 720), the figures read at the middle zoom. Not yet seen: a 1 x 2 troll, an ally, a mark.
-- [ ] **Steam Treasures' Quick Reference Card** (640,638 bytes): PDFS.TXT says "-1 pages /ID -" - the engine's
-      `pdf::open_large` can't open it (qpdf: 4 pages, no errors, an /ID in the trailer; its xref has many free
-      entries at offset 0). Only the note is hurt (the app's viewer is Android's own); the engine's reader to look at.
 - [x] v0.58.0 (engine 0.264.4, the other session's, with the pin): **Restoration and No Race Limits** - the cheat
       takes Restoration's own race limits away too.
 - [ ] **Developer Mode**: the Dark Queen lists no maps (the engine's `dev_maps` has no HLIB yet - the CYD's TODO "Open:
@@ -124,11 +119,6 @@ a finished one moves to Done.
       in every game; outdoor in PoolRad, Curse, Champions, Knights, the Dark Queen's overland (green grass) and
       Gateway's block 21 - its wilderness script (area word 0): shrubs and trees. Through the port by buttons
       (`hand_test fight`): PoolRad, Curse, the Dark Queen indoor; Champions, Knights, Gateway (a town fight) outdoor.
-- [ ] **GOG's Dark Queen journal** is its PDF's OCR text (no picture table): its maps 12 / 25 / 64 are their headings
-      alone, 52 / 68 OCR slips - the engine's (CYD TODO, 2026-12-05). Known gaps of the books themselves: Darkness 13
-      is a lone "-" in the Gold Box Companion's file; Death Knights has no entry 13 in any source.
-      With it (Tom, 2026-12-05): Steam Treasures' entry 42 gets its title "The Guard's Note" (the CYD TODO's item -
-      the engine's journal fixes); the pin move that brings it bumps `kScanTag` so journals are made again.
 - [ ] **GOG Secret's cluebook table** came from Tom's split upload (the parts rewritten 4:3 by the splitting site):
       a player's one-file GOG book may be refused by its page shape - the engine's TODO; the real GOG file (a chat
       attachment, over the Project's size) settles it.
@@ -153,6 +143,17 @@ a finished one moves to Done.
       from Tom's fork of PortsMaster/PortMaster-New, branch `goldbox`.
 
 ## Done
+- [x] v0.72.0 (engine 0.275.1; Tom, 2026-12-11: "take care of those as well as the ones you listed as yours"):
+      Steam / GOG Treasures' Quick Reference Card opens (the engine's PDF reader); Treasures' pictures cycle their
+      colours (PIC 130's crown); AD&D 1E Rules' Faerie Fire (its line comes from the engine's table - nothing here;
+      Original Games keeps it off, an older settings.cfg too - `settings_load`; smoke test's rules_off 2015); the gods'
+      Bless (105) in Champions / Knights; Developer Mode's Jump to Map names the Dark Queen's maps (GEO.GLB - the
+      engine's list seen in its playsim, this list not driven by buttons). GOG's Dark Queen journal: done long since
+      (engine 0.265.1, journals made again by kScanTag 11). Known gaps of the books themselves, kept: Darkness 13 is a
+      lone "-" in the Gold Box Companion's file; Death Knights has no entry 13 in any source.
+- [x] v0.72.0 (Tom, 2026-12-11: "yes! It should get the magic-bonus buttons"): the handhelds' Character Editor has
+      Bonus -1 / Bonus +1 among an item's actions (only where the engine lets the bonus change; the quantity's -1 / +1
+      only for a pile; the row wraps). Seen by buttons in Treasures: the Composite Long Bow -> "Composite Long Bow -1".
 - [x] v0.64.3 (Tom, 2026-12-07: the Gold Box Companion's alternate icons): the pin at engine 0.271.3. Checked by the
       port's buttons in PoolRad (Create New Character to the icon gallery): with `games/GBC/DAX-Icons-EGA` and with
       `games/POOLRAD/GBC/DAX-Icons-EGA` the gallery has 6 pages, the fourth titled "Gold Box Companion Icons".

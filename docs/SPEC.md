@@ -473,7 +473,7 @@ game (menu, Quick Actions, editor, journal list, a notice).
     where the other cheats open (`play::edit_ready`, else a notice). One page over the game (`draw_editor`,
     `editor_press`): the member's name at the top (< >), a row with Limits (Game's / None) and Undo All, five tabs -
     Stats (the name, the six stats, 18/xx with no limits, hit points, the most, experience, each class's level,
-    the game's coins, age, condition), Items (the member's; an action row Ready / Remove / Id / Uncurse / -1 / +1),
+    the game's coins, age, condition), Items (the member's; an action row Ready / Remove / Id / Uncurse, -1 / +1 for a pile, Bonus -1 / Bonus +1 where the magic bonus can change - v0.72.0; the row wraps),
     Add Item (the game's items, magic ones or all), Spells (learn into the book), Effects (take off). Buttons:
     L1 / R1 the member, L2 / R2 the tab, Up / Down a row (above the first: the Limits / Undo All row, Left / Right
     between them), Left / Right the row's - / + (Stats), the action (Items), the next / last letter (Add Item), a

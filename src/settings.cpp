@@ -1,4 +1,5 @@
 #include "settings.h"
+#include "engine/rules.h"
 
 #include <cstdio>
 #include <cstdlib>
@@ -97,6 +98,8 @@ bool settings_load(const std::string& dir, Settings& s)
     // Coin Exchange was an AD&D 1E Rule (bit 0x20) until engine 0.210.0: an Enhancement since
     if (s.rules_off & 0x20) { s.comforts_off |= kOffCoins; s.rules_off &= ~0x20; }
     if (s.saved_rules_off & 0x20) { s.saved_comforts_off |= kOffCoins; s.saved_rules_off &= ~0x20; }
+    // An AD&D 1E Rule newer than the file (Faerie Fire, engine 0.275.0) is off under Original Games - every rule is
+    if (s.original) s.rules_off |= rules::kAdndAll;
     return true;
 }
 

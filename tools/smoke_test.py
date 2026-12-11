@@ -241,10 +241,10 @@ def main():
         assert "comforts_off=0" in cfg and "max_hp=0" in cfg and "swap_ab=1" in cfg, cfg
         assert "rules_off=0" in cfg and "\nfixes_off=0" in cfg and "original=0" in cfg and "menus=2" in cfg, cfg
         (conf / "settings.cfg").unlink()
-        # (Original Games: everything off - every AD&D 1E rule, 991 since engine 0.215.0 - the player's set kept; off again: given back)
+        # (Original Games: everything off - every AD&D 1E rule, 2015 since engine 0.275.0 - the player's set kept; off again: given back)
         out = run(exe, t / "nothing", conf, "wait:100,start,menu:Game_Play,a,menu:AD&D,a,menu:Thrown,a,b,menu:Original,a,quit")
         cfg = (conf / "settings.cfg").read_text()
-        assert "original=1" in cfg and "rules_off=991" in cfg and "saved_rules_off=1" in cfg and "fixes_off=18446744073709551615" in cfg, cfg
+        assert "original=1" in cfg and "rules_off=2015" in cfg and "saved_rules_off=1" in cfg and "fixes_off=18446744073709551615" in cfg, cfg
         out = run(exe, t / "nothing", conf, "wait:100,start,menu:Game_Play,a,menu:Original,a,quit")
         cfg = (conf / "settings.cfg").read_text()
         assert "original=0" in cfg and "\nrules_off=1" in cfg and "\nfixes_off=0" in cfg, cfg

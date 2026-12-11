@@ -3,6 +3,26 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.72.0] - 2026-12-11
+
+Built on the CYD engine 0.275.1 (was 0.274.3). Tom, 2026-12-11: "Handheld's Character Editor: yes! It should get
+the magic-bonus buttons ... Go ahead and take care of those as well as the ones you listed as yours."
+
+- **The Character Editor's Items: "Bonus -1" / "Bonus +1"** among the picked item's actions - a weapon's or armour's
+  magic bonus up or down ("Composite Long Bow" -> "Composite Long Bow -1"), arrows and quarrels too, as the Android
+  app has had. The quantity's -1 / +1 show only for an item that piles; the row wraps to a second line when it needs
+  to. Seen by buttons in Treasures.
+- **Treasures' pictures cycle their colours as the original's** (the engine's): each picture names its own range -
+  PIC 130's crown sparkles, 15 event pictures and five big ones in all.
+- **AD&D 1E Rules: Faerie Fire** (a new switch, on as every rule): an invisible creature outlined by Faerie Fire is
+  attacked without the -4 (Secret, Darkness, Treasures). Original Games keeps it off - a settings file from before
+  it too.
+- **Champions' and Death Knights' gods' Bless** skips anyone an enemy stands next to, as Bless itself does (read in
+  their programs).
+- **Developer Mode's Jump to Map lists the Dark Queen's maps** (seen in the engine's playsim - the jump, the fence,
+  put back; the port's list not driven by buttons: the Queen's party menu is off the driver's grid).
+- **Steam's and GOG's Treasures Quick Reference Card** opens - the engine's PDF reader had refused it.
+
 ## [0.71.3] - 2026-12-10
 
 Built on the CYD engine 0.274.3 (a name in its code changed - its tests had not built). 0.71.2 was not released;

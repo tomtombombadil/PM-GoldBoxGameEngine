@@ -104,7 +104,9 @@ and maintains it; it is the primary output of the Claude Project
   `cyd/docs/character_editor.md` - read it when the engine's calls change) as the port's own page on the Cheats page
   (`draw_editor` / `editor_press` in main.cpp, SPEC 6) - a controller's page: L1 / R1 member, L2 / R2 tab, Left /
   Right the row's - / + or action, A does it. The handhelds' only: **the Android app's page is the Android chat's**
-  (Tom: "step 4"), so its menu line is `#ifndef __ANDROID__` until that chat builds its own. Its item list is made
+  (Tom: "step 4"), so its menu line is `#ifndef __ANDROID__` until that chat builds its own. **Tom, 2026-12-11: the
+  handhelds' page gets the magic bonus too** ("Bonus -1" / "Bonus +1" among the item's actions where the engine's
+  `EditItem::bonus` allows; the quantity's only for a pile; the row wraps to a second line - v0.72.0). Its item list is made
   by the scan (`prepare_game_files`: `play::prepare_game`, then the PMPREP.TXT mark - never on demand, never twice).
 - **Clean Up Game Files** (Tom, 2026-11-24: "a function ... to cleanup the files copied to the device ...
   except I want to leave all the PDFs"): the engine's `game/tidy.*` (its rules in tidy.h), on the Start menu
@@ -232,7 +234,9 @@ and maintains it; it is the primary output of the Claude Project
   "M" line; v0.66.0's "B" line - a no-text book's page and key column); v0.67.0's "N" lines - the markers, engine 0.271.9's table: precision first, about one key number in nine not placed yet, then the table and linking, then the handhelds - docs/TODO.md. **Tom, 2026-12-08 (14:58)**: a key that shows a wrong or missing entry is a
   fault of its own - "Note where the headings are in the text. That's where each map's marker text starts" (v0.69.0,
   engine 0.272.0: Curse's keys made anew, others patched; `kStamp` "23" makes the lists again); a number printed
-  mid-room lights every square it touches; the Dark Queen's markers wait for Tom's own matrix. **The handhelds' view built** (v0.68.0, `markview.*`): Y from the map with the cluebook's
+  mid-room lights every square it touches; the Dark Queen's markers wait for Tom's own matrix. **GameBanshee's and the
+  walkthroughs' maps: left alone** (Tom, 2026-12-11: "no, let's leave them alone" - nothing from them goes into the
+  table, not even as flags). **The handhelds' view built** (v0.68.0, `markview.*`): Y from the map with the cluebook's
   picture of it - the whole panel (the wide layout), the map at the left (the room's height; three fifths of a 4:3
   panel's width at most, two thirds of a wider one's), the key at the right, the picked entry gold with its squares
   lit yellow; Up / Down an entry (a long one scrolled first), the shoulders / Left / Right a page, A / B back to the

@@ -2258,10 +2258,13 @@ void draw_prompt()
 // Back keeps the changes and returns to the menu. A typed value or the name: the page's keyboard.
 enum EdTab : uint8_t { ETStats, ETItems, ETAdd, ETSpells, ETEffects, kEdTabs };
 const char* const kEdTab[kEdTabs] = {"Stats", "Items", "Add Item", "Spells", "Effects"};
-constexpr int kEdActs = 6;
-const char* const kEdActName[kEdActs] = {"Ready", "Remove", "Id", "Uncurse", "-1", "+1"};
-const play::ItemAct kEdAct[kEdActs] = {play::ItemAct::Ready, play::ItemAct::Remove, play::ItemAct::Identify,
-                                       play::ItemAct::Uncurse, play::ItemAct::Less, play::ItemAct::More};
+// (the chosen item's actions: the quantity's only for a pile, the magic bonus only where the engine lets it change -
+// Tom, 2026-12-11: the handhelds get the bonus too; the row wraps to a second line when they don't fit one)
+constexpr int kEdActs = 8;
+const char* const kEdActName[kEdActs] = {"Ready", "Remove", "Id", "Uncurse", "-1", "+1", "Bonus -1", "Bonus +1"};
+const play::ItemAct kEdAct[kEdActs] = {play::ItemAct::Ready,   play::ItemAct::Remove, play::ItemAct::Identify,
+                                       play::ItemAct::Uncurse, play::ItemAct::Less,   play::ItemAct::More,
+                                       play::ItemAct::PlusDown, play::ItemAct::PlusUp};
 constexpr int kEdRows = 8;          // (rows on the page at once)
 bool  ed_open = false;
 int   ed_m = 0, ed_tab = ETStats;
@@ -2284,6 +2287,38 @@ int ed_count()
     case ETSpells: return play::edit_spells(ed_m, false);
     default: return play::edit_effects(ed_m);
     }
+}
+
+// Whether the chosen item has action i (the quantity: a pile; the magic bonus: the engine's flag)
+bool ed_act_shown(int i)
+{
+    if (i < 4) return true;
+    play::EditItem it{};
+    if (ed_row < 0 || !play::edit_item(ed_m, ed_row, it)) return false;
+    return i < 6 ? it.pile : it.bonus;
+}
+// The actions' places: line 0 / 1 (the row wraps), x; returns how many lines
+int ed_act_place(int at_x[kEdActs], int at_line[kEdActs])
+{
+    int ax = 16, line = 0;
+    for (int i = 0; i < kEdActs; ++i) {
+        at_x[i] = -1;
+        if (!ed_act_shown(i)) continue;
+        const int w = static_cast<int>(strlen(kEdActName[i])) * 8;
+        if (ax + w > 304) {
+            ++line;
+            ax = 16;
+        }
+        at_x[i] = ax;
+        at_line[i] = line;
+        ax += w + 16;
+    }
+    return line + 1;
+}
+// The action kept on one the chosen item has
+void ed_act_fix()
+{
+    if (!ed_act_shown(ed_act)) ed_act = 0;
 }
 
 void ed_say(const char* m, bool bad = false)
@@ -2359,7 +2394,9 @@ void draw_editor()
         video::text_at(16, y0, ed_magic ? "Magic items (X: all)" : "All items (X: magic only)", video::kMuted);
     }
     const int r0 = ed_tab == ETAdd ? 1 : 0;           // (Add Item: its first line says which list)
-    const int rows = kEdRows - r0 - (ed_tab == ETItems ? 1 : 0);
+    int act_x[kEdActs], act_line[kEdActs];
+    const int act_lines = ed_tab == ETItems ? ed_act_place(act_x, act_line) : 0;
+    const int rows = kEdRows - r0 - act_lines;
     if (ed_top > n - rows && n > rows) ed_top = n - rows;
     if (ed_row >= ed_top + rows) ed_top = ed_row - rows + 1;
     for (int i = ed_top; i < n && i < ed_top + rows; ++i) {
@@ -2421,14 +2458,14 @@ void draw_editor()
     }
     if (ed_tab == ETItems) {
         // (the chosen item's actions: Left / Right)
-        const int y = y0 + (kEdRows - 1) * pitch;
-        int ax = 16;
+        ed_act_fix();
         for (int i = 0; i < kEdActs; ++i) {
+            if (act_x[i] < 0) continue;
+            const int y = y0 + (kEdRows - act_lines + act_line[i]) * pitch, ax = act_x[i];
             const int w = static_cast<int>(strlen(kEdActName[i])) * 8;
             const bool lit = i == ed_act && ed_row >= 0 && n > 0;
             if (lit) video::fill(ax - 3, y - 2, w + 6, 11, video::kKey);
             video::text_at(ax, y, kEdActName[i], n == 0 ? video::kEdge : lit ? video::kGold : video::kMuted);
-            ax += w + 16;
         }
     }
     video::fill(12, 140, 296, 1, video::kEdge);
@@ -3844,15 +3881,18 @@ void dev_apply_options() { play::dev_options(cfg.dev_no_fights, cfg.dev_walls); 
 std::string dev_map_name(int geo_file, int geo_block, int area, int script, int x = 0, int y = 0)
 {
     char file[16];
-    if (geo_file) snprintf(file, sizeof file, "GEO%d.DAX", geo_file);
+    const bool glb = geo_file == cluebook::kGlb;        // (the Dark Queen's GEO.GLB - engine 0.275.0)
+    if (glb) snprintf(file, sizeof file, "GEO.GLB");
+    else if (geo_file) snprintf(file, sizeof file, "GEO%d.DAX", geo_file);
     else snprintf(file, sizeof file, "GEO.DAX");
     std::string n = cluemaps::name(cur_cache, file, geo_block, x, y);
-    if (n.empty()) {
+    if (n.empty() && !glb) {
         const char* p = places::name(cur_game, area, script);
         if (p && *p) n = p;
     }
     char tail[48];
-    snprintf(tail, sizeof tail, "%sGEO%d map %d", n.empty() ? "" : " (", geo_file, geo_block);
+    if (glb) snprintf(tail, sizeof tail, "%sGEO map %d", n.empty() ? "" : " (", geo_block);
+    else snprintf(tail, sizeof tail, "%sGEO%d map %d", n.empty() ? "" : " (", geo_file, geo_block);
     return n + tail + (n.empty() ? "" : ")");
 }
 
@@ -4784,7 +4824,10 @@ void editor_press(int b)
                 }
             } else ed_msg[0] = 0;
         } else if (ed_tab == ETItems) {
-            ed_act = (ed_act + dir + kEdActs) % kEdActs;
+            for (int k = 0; k < kEdActs; ++k) {        // (the next one the chosen item has)
+                ed_act = (ed_act + dir + kEdActs) % kEdActs;
+                if (ed_act_shown(ed_act)) break;
+            }
         } else if (ed_tab == ETAdd && n > 0) {
             // (the next / last letter that has items)
             char nm[64] = "";
@@ -4852,6 +4895,7 @@ void editor_press(int b)
             break;
         }
         case ETItems: {
+            ed_act_fix();
             play::EditItem it{};
             const bool had = play::edit_item(ed_m, ed_row, it);
             if (play::edit_item_act(ed_m, ed_row, kEdAct[ed_act], why, sizeof why)) {
@@ -4862,6 +4906,12 @@ void editor_press(int b)
                 case play::ItemAct::Remove: snprintf(line, sizeof line, "%s taken away.", it.name); break;
                 case play::ItemAct::Identify: snprintf(line, sizeof line, "Identified: %s.", still ? now.name : it.name); break;
                 case play::ItemAct::Uncurse: snprintf(line, sizeof line, "%s: no longer cursed.", it.name); break;
+                case play::ItemAct::PlusUp:
+                case play::ItemAct::PlusDown:
+                    // (its name changes with the plus: read again by its place)
+                    if (play::edit_item(ed_m, ed_row, now)) snprintf(line, sizeof line, "%s: magic bonus %+d.", now.name, now.plus);
+                    else snprintf(line, sizeof line, "Magic bonus changed.");
+                    break;
                 default: snprintf(line, sizeof line, "Quantity: %d.", still ? now.count : 0); break;
                 }
                 ed_say(line);
@@ -5054,7 +5104,7 @@ void android_editor_op(int op, int arg, const char* text)
         // up / down, 10 Duplicate: the app's alone)
         const int k = arg >> 4, a = arg & 15;
         if (ed_tab != ETItems || arg < 0) break;
-        if (a < kEdActs) {
+        if (a < 6) {                // (the app's 0 - 5: the handhelds' first six - its 6 / 7 are its own, below)
             ed_row = k;
             ed_act = a;
             editor_press(BA);
@@ -6426,17 +6476,18 @@ void touch_tap(int cx, int cy)
         }
         if (cy >= 140) return;
         const int line = (cy - 46) / 11;
-        if (ed_tab == ETItems && line == kEdRows - 1) {
-            int ax = 16;
+        int act_x[kEdActs], act_line[kEdActs];
+        const int act_lines = ed_tab == ETItems ? ed_act_place(act_x, act_line) : 0;
+        if (ed_tab == ETItems && line >= kEdRows - act_lines && line < kEdRows) {
             for (int i = 0; i < kEdActs; ++i) {
-                const int w = static_cast<int>(strlen(kEdActName[i])) * 8;
+                if (act_x[i] < 0 || act_line[i] != line - (kEdRows - act_lines)) continue;
+                const int w = static_cast<int>(strlen(kEdActName[i])) * 8, ax = act_x[i];
                 if (cx >= ax - 6 && cx < ax + w + 6 && ed_count() > 0) {
                     ed_act = i;
                     if (ed_row < 0) ed_row = 0;
                     press(BA);
                     return;
                 }
-                ax += w + 16;
             }
             return;
         }
