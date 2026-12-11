@@ -3,6 +3,11 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.71.3] - 2026-12-10
+
+Built on the CYD engine 0.274.3 (a name in its code changed - its tests had not built). 0.71.2 was not released;
+its notes:
+
 ## [0.71.2] - 2026-12-10
 
 Built on the CYD engine 0.274.2 (was 0.274.1). Tom, 2026-12-08: "In Treasures, my magic-user is not getting new
