@@ -3461,7 +3461,7 @@ bool key_open()
             char file[16] = "";
             const int block = play::map_source(file, sizeof file);
             int dpage = 0, cx0 = 0, cx1 = 0, ctop = 0;
-            const panel::ClueInfo* ci = shell::on() ? panel::clue_info() : nullptr;
+            const panel::ClueInfo* ci = shell::on() ? panel::clue_whole() : nullptr;
             const bool col = ci && block >= 0 &&
                              cluemaps::key_col(cur_game, file, block, play::pos_x(), play::pos_y(), &dpage, &cx0, &cx1, &ctop);
             if (col) page += dpage;
@@ -3507,7 +3507,7 @@ bool key_open()
     if (!shell::on()) {
         char mfile[16] = "";
         const int mblock = play::map_source(mfile, sizeof mfile);
-        const panel::ClueInfo* ci = panel::clue_info();
+        const panel::ClueInfo* ci = panel::clue_whole();
         if (ci && mblock >= 0) {
             std::vector<cluemaps::Mark> mine;
             for (const cluemaps::Mark& mk : cluemaps::marks(cur_game, mfile, mblock)) {
@@ -3527,7 +3527,7 @@ bool key_open()
         // The app's Map Markers view (Tom, 2026-12-07): the map large beside the key - an "M" line says which picture
         // (the cluebook's own file), the part of it shown, light paper turned dark or not, a square's size, the middle
         // of the party's square and the way it faces
-        if (const panel::ClueInfo* ci = panel::clue_info()) {
+        if (const panel::ClueInfo* ci = panel::clue_whole()) {
             char b[160];
             // (v0.67.0: then the grid's corner in that part - where square 0, 0 begins - and an "N" line a numbered
             // marker of this key's part of the map: its square and number, for the app's taps - Tom, 2026-12-07:

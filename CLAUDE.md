@@ -241,7 +241,9 @@ and maintains it; it is the primary output of the Claude Project
   panel's width at most, two thirds of a wider one's), the key at the right, the picked entry gold with its squares
   lit yellow; Up / Down an entry (a long one scrolled first), the shoulders / Left / Right a page, A / B back to the
   map, Y on - everything away (Party > Map > Key > away kept). The drawn map (no cluebook picture): the key in the
-  text viewer as before.
+  text viewer as before. **The view always shows the whole map** (Tom, 2026-12-12: "the map does not zoom out"):
+  Secret's big areas show only a window round the party beside the game, the Map Markers view the whole picture
+  (`panel::clue_whole`, v0.72.4).
 - **A mark that says "made, never again" carries a version** (v0.71.0: the engine's item list changed its format
   in 0.273.3 and PMPREP.TXT would have kept every updated install on the old, unreadable one): when the engine's
   made files change (`play::game_prepared` false after an engine move), bump `kPrepWord` in the version that moves

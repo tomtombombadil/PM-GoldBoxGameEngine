@@ -3,6 +3,21 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.72.4] - 2026-12-12
+
+Built on the CYD engine 0.275.4 (was 0.275.3). Tom, 2026-12-12: "In Secret, in the Ruins of Old Verdigris, the map
+shows the party's green arrow +1 north and +1 west of where it actually is ... in the legend map display the
+markers are all messed up ... And the map does not zoom out to see the whole map display."
+
+- **The party's arrow on Secret's big areas' cluebook maps** (the Ruins of Old Verdigris, the Crevasses, the Mines) is
+  on the party's square: it was drawn 0.9 of a square north-west (the picture's 1.1-square margin taken off as a whole
+  number, added back as 1.1). Arriving from New Verdigris the arrow is on marker 1, as the book says.
+- **The Map Markers view shows the whole map** in those areas - it had only the part round the party that the Map /
+  Party display shows (the app's view couldn't zoom out past it).
+- **The Ruins' markers** (engine 0.275.4): all 17 of the key's numbers placed by eye - the reading had placed only a
+  2 and a 4, both on wrong squares. **The Crevasses' markers** from their keys' printed coordinates (they had none).
+  The Mines' markers are not placed yet.
+
 ## [0.72.3] - 2026-12-12
 
 Built on the CYD engine 0.275.3 (was 0.275.2). Tom, 2026-12-12: "the save slot and load slot preview does not show

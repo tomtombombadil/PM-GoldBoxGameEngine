@@ -62,8 +62,13 @@ struct ClueInfo {
     int square = 0, px = 0, py = 0, dir = 0;
     // (where that part goes in the 208 x 200 picture, and the arrow's box there - the app's second screen draws it sharp)
     int at_x = 0, at_y = 0, at_w = 0, at_h = 0, ar_x = 0, ar_y = 0, ar_w = 0, ar_h = 0;
+    // (the whole picture and the party's middle in it: Secret's big areas show only a window round the party beside
+    // the game, the Map Markers view the whole map - Tom, 2026-12-12: "the map does not zoom out")
+    int wx = 0, wy = 0, ww = 0, wh = 0, wpx = 0, wpy = 0;
 };
 const ClueInfo* clue_info();
+// The same with x, y, w, h, px, py the whole picture's (the Map Markers view)
+const ClueInfo* clue_whole();
 
 // The battle map (Tom, 2026-12-05): hit points in the boxes, zoom levels, the view following the action
 // zoom: 0 most of the field (no numbers), 1 numbers, 2 close

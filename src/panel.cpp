@@ -144,6 +144,8 @@ bool draw_clue_map(int zx, int zy, int zw, int zh, bool square)
     double trim = 0;                // (squares cut from the picture's top and left)
     int big_wrap = 0;
     bool big_known = true;
+    // (the whole picture and the party's place in it - the Map Markers view shows the whole map, a big area's too)
+    int whole_px = 0, whole_py = 0;
     const bool big = play::big_pos(&pu, &pv, &big_wrap, &big_known);
     if (big && pic->square > 0) {
         const int sq = pic->square, cols = pic->w / sq - 2 * cluebook::kMargin, rows = pic->h / sq - 2 * cluebook::kMargin;
@@ -170,6 +172,8 @@ bool draw_clue_map(int zx, int zy, int zw, int zh, bool square)
             if (mine < best * 6 / 10) pu = bu;
         }
         if (pu < 0 || pv < 0 || pu >= cols || pv >= rows) return false;     // (somewhere the book doesn't draw)
+        whole_px = static_cast<int>((cluebook::kMargin + pu + 0.5) * sq);
+        whole_py = static_cast<int>((cluebook::kMargin + pv + 0.5) * sq);
         // (the window: 32 squares tall, as wide as the room's shape lets it - the whole drawing when it is smaller)
         const double room = static_cast<double>(square ? zw - 4 : zw - 6) / (zh - 6) / (square ? 1.0 : 1.2);
         int wh = 32 < rows ? 32 : rows, ww = static_cast<int>(wh * room + 0.5);
@@ -184,8 +188,11 @@ bool draw_clue_map(int zx, int zy, int zw, int zh, bool square)
         src_y = (cluebook::kMargin + v0) * sq;
         src_w = ww * sq;
         src_h = wh * sq;
-        pu -= u0 + cluebook::kMargin;           // (the arrow below adds the margin back)
-        pv -= v0 + cluebook::kMargin;
+        // (the window starts at square u0, v0's corner - no margin in it: the party's square counted from there.
+        // Before v0.72.4 the margin, 1.1 squares, was taken off here as a whole number and added back below as 1.1:
+        // the arrow 0.9 of a square north-west of the party - Tom, 2026-12-12, the Ruins of Old Verdigris)
+        pu -= u0;
+        pv -= v0;
     }
     // The picture's right and bottom margins hold nothing (the row and column numbers stand at the top and the left
     // - Tom, 2026-12-07: "we're losing usable space to white space surrounding the map"): cut to a quarter of a
@@ -257,10 +264,10 @@ bool draw_clue_map(int zx, int zy, int zw, int zh, bool square)
             put(mx + x, my + y, 1, 1, 0xFF000000u | static_cast<uint32_t>(cr) << 16 | static_cast<uint32_t>(cg) << 8 | static_cast<uint32_t>(cb));
         }
     }
-    // The party: its square on the straightened grid (half a square round it)
-    const double sqx = pic->square / kx, sqy = pic->square / ky;
-    const int ax = mx + static_cast<int>((cluebook::kMargin - trim) * sqx + pu * sqx),
-              ay = my + static_cast<int>((cluebook::kMargin - trim) * sqy + pv * sqy);
+    // The party: its square on the straightened grid (half a square round it) - the grid's corner kMargin squares in
+    // from the picture's (less what was trimmed), a big area's window starting at a square's corner
+    const double sqx = pic->square / kx, sqy = pic->square / ky, off = big ? 0.0 : cluebook::kMargin - trim;
+    const int ax = mx + static_cast<int>(off * sqx + pu * sqx), ay = my + static_cast<int>(off * sqy + pv * sqy);
     const int cw = static_cast<int>(sqx + 0.5) + 1, ch = static_cast<int>(sqy + 0.5) + 1;
     // (dark under the green so it shows on the paper)
     party_arrow(ax - 1, ay, cw, ch, 0xFF004000u);
@@ -307,8 +314,15 @@ bool draw_clue_map(int zx, int zy, int zw, int zh, bool square)
         clue_now.h = src_h;
         clue_now.flip = flip;
         clue_now.square = pic->square;
-        clue_now.px = static_cast<int>((cluebook::kMargin - trim + pu + 0.5) * pic->square);
-        clue_now.py = static_cast<int>((cluebook::kMargin - trim + pv + 0.5) * pic->square);
+        clue_now.px = static_cast<int>((off + pu + 0.5) * pic->square);
+        clue_now.py = static_cast<int>((off + pv + 0.5) * pic->square);
+        // (the Map Markers view's: the whole picture - a big area's window is only the part round the party)
+        clue_now.wx = big ? 0 : src_x;
+        clue_now.wy = big ? 0 : src_y;
+        clue_now.ww = big ? pic->w : src_w;
+        clue_now.wh = big ? pic->h : src_h;
+        clue_now.wpx = big ? whole_px : clue_now.px;
+        clue_now.wpy = big ? whole_py : clue_now.py;
         clue_now.dir = (geo::dx(play::dir()) + 1) * 3 + geo::dy(play::dir()) + 1;      // (dx, dy as 0 - 2 each)
         clue_now.at_x = mx;
         clue_now.at_y = my;
@@ -1070,5 +1084,19 @@ void draw(uint32_t now_ms)
 }
 
 const ClueInfo* clue_info() { return clue_has ? &clue_now : nullptr; }
+
+const ClueInfo* clue_whole()
+{
+    static ClueInfo whole;
+    if (!clue_has) return nullptr;
+    whole = clue_now;
+    whole.x = clue_now.wx;
+    whole.y = clue_now.wy;
+    whole.w = clue_now.ww;
+    whole.h = clue_now.wh;
+    whole.px = clue_now.wpx;
+    whole.py = clue_now.wpy;
+    return &whole;
+}
 
 } // namespace panel

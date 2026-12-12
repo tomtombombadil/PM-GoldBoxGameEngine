@@ -162,6 +162,12 @@ a finished one moves to Done.
       from Tom's fork of PortsMaster/PortMaster-New, branch `goldbox`.
 
 ## Done
+- [x] v0.72.4 (engine 0.275.4; Tom, 2026-12-12, Secret's Ruins of Old Verdigris: the arrow +1 north +1 west, the markers
+      wrong or lighting nothing, the Map Markers map not zooming out): the big areas' arrow on the party's square (seen
+      by buttons on a save at the Ruins' way in - the arrow on marker 1, 1280 x 720); the Map Markers view the whole
+      map (seen on the handhelds' view: the whole Ruins, entry 9 lighting the Well's eight entrances); the Ruins'
+      17 markers and the Crevasses' 39 (engine). Not seen: the app's view on a device or the emulator (built only).
+      Open: the Mines' markers (engine's TODO).
 - [x] v0.72.3 (engine 0.275.3; Tom, 2026-12-12: the slot preview "replaces the current party's display, which is not
       intended"): Save Slot Info's party always in the game screen's right half, its place at the left; the Map /
       Party display keeps the party in play and the current map. Seen by buttons in PoolRad (Encamp - Save, slots A
