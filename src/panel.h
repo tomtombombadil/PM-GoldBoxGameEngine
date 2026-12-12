@@ -60,6 +60,8 @@ struct ClueInfo {
     int x = 0, y = 0, w = 0, h = 0;
     bool flip = false;
     int square = 0, px = 0, py = 0, dir = 0;
+    // (where that part goes in the 208 x 200 picture, and the arrow's box there - the app's second screen draws it sharp)
+    int at_x = 0, at_y = 0, at_w = 0, at_h = 0, ar_x = 0, ar_y = 0, ar_w = 0, ar_h = 0;
 };
 const ClueInfo* clue_info();
 

@@ -143,6 +143,8 @@ a finished one moves to Done.
       from Tom's fork of PortsMaster/PortMaster-New, branch `goldbox`.
 
 ## Done
+- [x] v0.72.1: the Android app's second screen draws a cluebook map sharp - the comp line carries the cluebook
+      picture's part, where it goes in the Map / Party picture and the arrow's box (`panel::ClueInfo` at / ar).
 - [x] v0.72.0 (engine 0.275.1; Tom, 2026-12-11: "take care of those as well as the ones you listed as yours"):
       Steam / GOG Treasures' Quick Reference Card opens (the engine's PDF reader); Treasures' pictures cycle their
       colours (PIC 130's crown); AD&D 1E Rules' Faerie Fire (its line comes from the engine's table - nothing here;

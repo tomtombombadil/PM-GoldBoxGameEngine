@@ -310,6 +310,14 @@ bool draw_clue_map(int zx, int zy, int zw, int zh, bool square)
         clue_now.px = static_cast<int>((cluebook::kMargin - trim + pu + 0.5) * pic->square);
         clue_now.py = static_cast<int>((cluebook::kMargin - trim + pv + 0.5) * pic->square);
         clue_now.dir = (geo::dx(play::dir()) + 1) * 3 + geo::dy(play::dir()) + 1;      // (dx, dy as 0 - 2 each)
+        clue_now.at_x = mx;
+        clue_now.at_y = my;
+        clue_now.at_w = pw;
+        clue_now.at_h = ph;
+        clue_now.ar_x = x0;
+        clue_now.ar_y = y0;
+        clue_now.ar_w = x1 - x0;
+        clue_now.ar_h = y1 - y0;
         clue_has = true;
     }
     return true;
@@ -871,9 +879,16 @@ void draw_side(uint32_t now_ms)
     video::set_side_used(top == View::Map ? map_rows : kH, n ? 1 + n * pitch : 12);
     // (the app lays the pictures out itself: what they hold - the map's rows, the party's members and their pitch,
     // a fight's field - Tom, 2026-11-25 evening)
-    char comp[64];
-    snprintf(comp, sizeof comp, "comp\t%d\t%d\t%d\t%d\t%d", top == View::Map ? map_rows : kH, n, pitch,
-             top == View::Map ? 0 : 1, top == View::Map && key_on ? 1 : 0);
+    // (then, a cluebook map, its sharp copy for the app's second screen - Claude's list, 2026-12-11: there the map was
+    // the 208-wide picture enlarged, soft: "\t<the cluebook picture's file>\t<its part: x y w h>\t<turned dark>\t<where in
+    // the picture: x y w h>\t<the arrow's box: x y w h>")
+    char comp[640];
+    int cn = snprintf(comp, sizeof comp, "comp\t%d\t%d\t%d\t%d\t%d", top == View::Map ? map_rows : kH, n, pitch,
+                      top == View::Map ? 0 : 1, top == View::Map && key_on ? 1 : 0);
+    if (top == View::Map && clue_has && !clue_now.file.empty() && cn > 0 && cn < static_cast<int>(sizeof comp))
+        snprintf(comp + cn, sizeof comp - cn, "\t%s\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d\t%d",
+                 clue_now.file.c_str(), clue_now.x, clue_now.y, clue_now.w, clue_now.h, clue_now.flip ? 1 : 0, clue_now.at_x,
+                 clue_now.at_y, clue_now.at_w, clue_now.at_h, clue_now.ar_x, clue_now.ar_y, clue_now.ar_w, clue_now.ar_h);
     shell::text(shell::ChCompanion, comp);
     // (the battle map's boxes and the cards they open - the app's taps; "" no fight)
     shell::text(shell::ChBattle, top == View::Battle ? btext : std::string());

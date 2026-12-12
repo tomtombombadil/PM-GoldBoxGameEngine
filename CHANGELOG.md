@@ -3,6 +3,13 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.72.1] - 2026-12-11
+
+Built on the CYD engine 0.275.1. The Android app only: **the cluebook map sharp on a second screen** - the app is told
+where the cluebook's own picture goes in the Map / Party picture (the "comp" line's new fields), so a two-screen
+device draws the book's pixels there as the game's screen does (it showed the small picture enlarged, soft). The
+handhelds unchanged.
+
 ## [0.72.0] - 2026-12-11
 
 Built on the CYD engine 0.275.1 (was 0.274.3). Tom, 2026-12-11: "Handheld's Character Editor: yes! It should get

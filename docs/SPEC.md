@@ -265,7 +265,9 @@ controller". All three, any mix; nothing is touch's alone (the rule above stands
   **System › About** (Android): the app's (`--app-version`), the front end's and the engine's versions and repos,
   the licence, credits. **The Enhanced Map/Party Display's layout is the app's** (view 4): it sends each picture's place and the
   rows of it shown (`nativePictures`: groups of which, x, y, w, h, top row, rows); the front end tells it what
-  the pictures hold (channel 4: "comp\t<map rows>\t<members>\t<pitch>\t<fight>").
+  the pictures hold (channel 4: "comp\t<map rows>\t<members>\t<pitch>\t<fight>\t<key>", and for a cluebook map
+  shown sharp - v0.72.1, the app's second screen - "\t<the cluebook picture's file>\t<its part x y w h>\t<turned dark>\t
+  <where in the 208-wide picture x y w h>\t<the arrow's box x y w h>").
 - **Touching the port's own screens** (`touch_tap` / `touch_swipe` in main.cpp - each the buttons a player
   would press there): a list's line tapped = picked and chosen at once (A) - one tap (Tom, 2026-11-23: "be
   more Android-friendly"); outside a page's box or its title = B;
