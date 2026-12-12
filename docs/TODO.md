@@ -163,6 +163,9 @@ a finished one moves to Done.
       from Tom's fork of PortsMaster/PortMaster-New, branch `goldbox`.
 
 ## Done
+- [x] v0.72.2 (engine 0.275.2; a player's report via Tom, 2026-12-11, Secret on a Batlexp G350): B on View's Spells
+  list opened the camp - from a treasure the party then couldn't move (reproduced by buttons on a Secret save one step
+  before a fight, Detect Magic memorized: View - Spells - B); Secret's treasure Detect added. Both seen by buttons.
 - [x] 2026-12-11 (Tom: "Continue with the testing gaps"): **the outdoor battlefields through the port**. Treasures - a save on
       its wilderness (the playsim's AREA=1 BLOCK=51), `hand_test fight`: a fight after 67 steps, its field grass, trees,
       bushes, a rock (as DOSBox showed in 2026-11-17's play-through). Darkness - the Moonsea overland (AREA=1 BLOCK=17),

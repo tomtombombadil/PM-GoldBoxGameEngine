@@ -3,6 +3,18 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.72.2] - 2026-12-12
+
+Built on the CYD engine 0.275.2 (was 0.275.1). A player's report (Secret on a Batlexp G350: "After I try to cast
+detect magic in the loot screen, I get moved to the encamp screen and the game locks itself when trying to leave
+that encamp screen").
+
+- **B on View Character's Spells list goes back to View.** It opened the camp's Magic menu instead (every game);
+  from a treasure the party then stood at the exploring menu unable to move. Seen by buttons in Secret: before, the
+  camp and a party that couldn't walk; now View, then the treasure menu.
+- **Secret's treasure menu has its Detect** (the original's): with Detect Magic memorized the selected member casts
+  it there, and magic items show "* " in Take - camp-cast Detect Magic now marks them too.
+
 ## [0.72.1] - 2026-12-11
 
 Built on the CYD engine 0.275.1. The Android app only: **the cluebook map sharp on a second screen** - the app is told
