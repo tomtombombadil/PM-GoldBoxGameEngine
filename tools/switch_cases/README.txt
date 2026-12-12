@@ -20,3 +20,13 @@ showed. They need real game files and are run by hand:
                           Items): the item given and readied by the port's Character Editor - its head lists the cases
   bundle.py <exe> <games> <n> <out>       Scroll Bundles - Join on two scrolls the editor gave
 <game n> counts from 1. Scratch-grown scripts: read before reuse.
+  (2026-12-11) - argument order for these: <binary> <games copy> <game n> <out dir>; saves made with the CYD playsim
+  (TELE, RECSET, MEMSET, VMSET, SETXP, SAVENOW) on a copy - the commands are in docs/TODO.md's switches item:
+  caster.py <who> [casts]  a spell cast in a fight by buttons (Magic Missile's dice); QUICK=1 hands the caster to Quick
+                          (Quick Actions); AFTER=n watches n more turns (Protection from Evil's to-hit)
+  edtrain.py              the editor sets the selected member's fields, then Cheats - Trainer (TRAIN=n rounds):
+                          Hit Points Past 255, Paladin's 15th Level
+  steps.py steps...       a loaded game's steps by buttons, screens printed (Age with Time: View, camp Rest)
+  bundlew.py              SCROLL= / SCROLLS= given, Join, View's Encumbrance (Bundle Weight)
+  loot.py                 a fight by Quick, its treasure's items, TAKE= one taken (Auto Join Items - needs a pile)
+

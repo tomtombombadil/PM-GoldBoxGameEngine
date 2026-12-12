@@ -97,7 +97,29 @@ a finished one moves to Done.
       Curse (19), Darkness (32), Champions (17), Gateway (22), Treasures (6); exports 8.7 - 21.7 KB (the relay's 3 MB
       is far off); one Export through the live relay ("SENT 1", the logs inbox). Knights' save opens mid-fight (Dev
       Mode rightly refuses there), Secret's at a temple's question - their stock saves, not faults.
-- [ ] **Switches' effects in a game, through the port** (Tom, 2026-11-18; `tools/switch_test.py`, `tools/switch_cases/`;
+- [ ] **Gateway's wilderness by buttons** (the one battlefield left - Done's 2026-12-11 line): a save past the Krakens'
+      capture (the play-through party's, or the playsim through script 2) walked out of a town by the port's buttons.
+- [ ] **Switches' effects in a game, through the port** - 2026-12-11 (Tom: "Continue with the testing gaps"), each by
+      the port's buttons on both sides, the save made with the CYD playsim on a copy (tools/switch_cases/README.txt):
+      **Magic Missile** (PoolRad, Darkstar at level 3 with Magic Missiles - TELE=7,0,0 RECSET=4:10e=3 MEMSET="4:f,f,f,f";
+      caster.py): Show Rolls' damage 8+2 on (two missiles) / 1+1 and 3+1 off (one); **Age with Time** (Treasures, an
+      hour before the year's end - VMSET=4BC9=23,4BCA=29,4BCB=11; steps.py: camp Rest 2 hours): Maxwell 30 -> 31 on, 30
+      off; **Quick Actions** (PoolRad, Darkstar's Spells ticked in QUICK.TXT, handed to Quick - caster.py QUICK=1): on he
+      casts Magic Missile, off he throws darts (11 -> 8); **Training Every Class** (Curse, SETXP=70000, Ledera's
+      Trainer offer): on "a level 5 Fighter and a level 5 Magic-User", off "a level 5 Magic-User"; **Hit Points Past 255**
+      (Darkness, Binky's most hit points 255 - RECSET=0:78=ff -, Multi-Class Hit Points off, edtrain.py TRAIN=2): on stays
+      255, off wraps to 0 (then 1/1) - with Multi-Class Hit Points on neither wraps (that rule's own sum stops at 255);
+      **Paladin's 15th Level** (Secret, Guy de Valois at 14th with 2,450,001): on trains to 15, off is offered nothing;
+      **Bundle Weight** (Secret, six Mage Scrolls joined - bundlew.py): Encumbrance 6 on / 36 off.
+      NOT SEEN, said why: **Protection from Evil** (two PoolRad fights with Brother Sean protected - "is protected" both
+      times - and no kobold attacked him); **Auto Join Items** (the kobolds' treasure has no item that piles - swords,
+      armour, bracers; a treasure with arrows / darts not set up); **Flasks of Oil** (needs a troll); **Power Word Kill**,
+      **Faerie Fire** (need a wounded big monster / an invisible one outlined - the engine's host test has Faerie Fire's
+      to-hit: 183 / 103 hits of 400); **Blink's Words** (Death Knights' stock save starts in a fight its party loses in the
+      playsim - no calm save made). The other Game Fixes: their effects only in situations not set up here (saves, thief
+      skills - neither on View -, monsters' specials, scripts); the engine's own toggle checks see each; the port's
+      `wiring` shows every line reaches the engine.
+      Before (Tom, 2026-11-18; `tools/switch_test.py`, `tools/switch_cases/`;
       v0.12.3's CHANGELOG has the table). SEEN on and off: Coin Exchange, Game Font, Savegame Info, More Characters,
       Icon Gallery, Icon Portrait (Curse only - PoolRad shows its own portrait first; Secret / Darkness / Champions /
       Treasures showed no change: right for those games, or the test's View? to check), Camp Fix, Show Rolls, Keep
@@ -112,13 +134,6 @@ a finished one moves to Done.
       darts, Dex 17: THAC0 18 / 20), Magic Items (PoolRad's Flame Tongue: +2 1d8+3 / +1 1d8+2 - it found the editor's
       Add Item skipping the fix, engine 0.264.5). The tour is unsteady in Knights, Queen
       and Gateway (their screens change by themselves between runs): those games' Enhancements not shown yet.
-- [ ] Battlefields: Secret's, Darkness's and Treasures' OUTDOOR fields not seen yet (their outdoor fights come from
-      overland encounters, which no script block starts), and Gateway's wilderness not reached by buttons (a jump to
-      its block 21 lands on no real map - the overland's region needs a town's exit). Seen 2026-12-05: the engine's
-      `fieldsurvey` on all nine games (every script block's first fight, 259 blocks; a sheet looked at): indoor fields
-      in every game; outdoor in PoolRad, Curse, Champions, Knights, the Dark Queen's overland (green grass) and
-      Gateway's block 21 - its wilderness script (area word 0): shrubs and trees. Through the port by buttons
-      (`hand_test fight`): PoolRad, Curse, the Dark Queen indoor; Champions, Knights, Gateway (a town fight) outdoor.
 - [ ] **GOG Secret's cluebook table** came from Tom's split upload (the parts rewritten 4:3 by the splitting site):
       a player's one-file GOG book may be refused by its page shape - the engine's TODO; the real GOG file (a chat
       attachment, over the Project's size) settles it.
@@ -143,6 +158,14 @@ a finished one moves to Done.
       from Tom's fork of PortsMaster/PortMaster-New, branch `goldbox`.
 
 ## Done
+- [x] 2026-12-11 (Tom: "Continue with the testing gaps"): **the outdoor battlefields through the port**. Treasures - a save on
+      its wilderness (the playsim's AREA=1 BLOCK=51), `hand_test fight`: a fight after 67 steps, its field grass, trees,
+      bushes, a rock (as DOSBox showed in 2026-11-17's play-through). Darkness - the Moonsea overland (AREA=1 BLOCK=17),
+      a fight after 38 steps: grass, bushes, rocks, a tree (not set beside DOSBox). **Secret has no outdoor fields at
+      all** - its GAME.OVR builds every fight from the 3D map (the CYD TODO, 2026-11-28): nothing to see. **Gateway's
+      wilderness by buttons: not reached** - Port Llast's gate is the story's (the guards stop a new party; with its
+      flags set the way out is the Krakens' capture, script 2); its outdoor field was seen in the engine's fieldsurvey
+      (block 21: shrubs and trees).
 - [x] v0.72.1: the Android app's second screen draws a cluebook map sharp - the comp line carries the cluebook
       picture's part, where it goes in the Map / Party picture and the arrow's box (`panel::ClueInfo` at / ar).
 - [x] v0.72.0 (engine 0.275.1; Tom, 2026-12-11: "take care of those as well as the ones you listed as yours"):
