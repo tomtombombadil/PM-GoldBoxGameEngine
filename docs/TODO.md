@@ -29,10 +29,9 @@ a finished one moves to Done.
       Y done), Add Item (X: Magic / All, Left / Right by letter), Items (Ready), then Back, Save, quit and load - are
       the changes there? Anything awkward on the buttons? (Checked here by script in Curse at 640 x 480 and 1280 x
       720 - not on a device.)
-- [ ] v0.11.0 on a handheld: Save Slot Info - Encamp - Save and the
-      party menu's Load: the highlighted slot's date (is the device's clock
-      right?), place and party; on the RGB10 MAX3 the party and (v0.11.1) the save's map in the
-      Enhanced Map/Party Display.
+- [ ] v0.72.3 on a handheld: Save Slot Info - Encamp - Save and the party menu's Load: the highlighted slot's date (is
+      the device's clock right?), place and party in the game screen; on the RGB10 MAX3 the Map / Party display beside
+      it keeps your party in play and the current map.
 - [ ] v0.12.12 on a handheld: PoolRad's wilderness (leave Phlan by boat) - walk all four ways, the Enhanced Map/Party Display's map there;
       Champions' overland - Move, then Left / Right (west / east) and L1 / R1 (the diagonals).
 - [ ] v0.12.1 on the RG40XX V (Knulli): does Quit come back to EmulationStation now? If it hangs again, Send Logs
