@@ -22,6 +22,12 @@ spell = os.environ.get("SPELL", "")
 os.makedirs(pt.OUT, exist_ok=True)
 r = pt.Run(games, n, "c"); p = r.p
 pt.start(r)
+for k in [k for k in os.environ.get("PRE", "").split(" ") if k]:     # (PRE: steps before the walk - word:Encamp a,wait:900 ...)
+    if k.startswith("word:"): pt.goto_word(p, k[5:].replace("_", " "))
+    else: r.do(k)
+for _ in range(6):
+    if r.exploring(): break
+    r.do("b,wait:500")
 for k in [k for k in os.environ.get("WALK", "").split(",") if k]:
     if p.st["fighting"] == "1": break
     r.do(k + ",wait:600")

@@ -111,12 +111,17 @@ a finished one moves to Done.
       255, off wraps to 0 (then 1/1) - with Multi-Class Hit Points on neither wraps (that rule's own sum stops at 255);
       **Paladin's 15th Level** (Secret, Guy de Valois at 14th with 2,450,001): on trains to 15, off is offered nothing;
       **Bundle Weight** (Secret, six Mage Scrolls joined - bundlew.py): Encumbrance 6 on / 36 off.
-      NOT SEEN, said why: **Protection from Evil** (two PoolRad fights with Brother Sean protected - "is protected" both
-      times - and no kobold attacked him); **Auto Join Items** (the kobolds' treasure has no item that piles - swords,
-      armour, bracers; a treasure with arrows / darts not set up); **Flasks of Oil** (needs a troll); **Power Word Kill**,
-      **Faerie Fire** (need a wounded big monster / an invisible one outlined - the engine's host test has Faerie Fire's
-      to-hit: 183 / 103 hits of 400); **Blink's Words** (Death Knights' stock save starts in a fight its party loses in the
-      playsim - no calm save made). The other Game Fixes: their effects only in situations not set up here (saves, thief
+      SEEN 2026-12-11 (Tom's three suggestions): **Protection from Evil** (PoolRad, the party cut to Sean, Darkstar and
+      Phineas, Sean protected at camp - Cast takes a, a, a, a - and saved; the slums' 0,0 fight, caster.py, Show Rolls):
+      kobolds on Sean "To Hit: 4-3=1", "9-3=6" on / "4-1=3", "5-1=4" off - the -2 seen); **Auto Join Items** (loot.py
+      EDGIVE="20 Arrows +1", the slums' 0,0 treasure's 20 Arrows +1 taken): on "40 Arrows +1", off "20 Arrows +1" and
+      "20 Arrows" apart. It joins only counted items (`same_pile`: a count, 0x3C under 2) - weapons and armour never,
+      as Tom wants. The editor's plain "10 Arrows" stay apart from a monster's (bytes 0x30 / 0x32 differ - the game's
+      own Join refuses them the same); **Blink's Words** (Knights, a calm save made at Kalaman - AREA=1 BLOCK=32,
+      Flavius given Blink): on "FLAVIUS is blinking", off nothing after "FLAVIUS casts".
+      NOT SEEN, said why: **Flasks of Oil** (needs a troll); **Power Word Kill**, **Faerie Fire** (need a wounded big
+      monster / an invisible one outlined - the engine's host test has Faerie Fire's to-hit: 183 / 103 hits of 400).
+      The other Game Fixes: their effects only in situations not set up here (saves, thief
       skills - neither on View -, monsters' specials, scripts); the engine's own toggle checks see each; the port's
       `wiring` shows every line reaches the engine.
       Before (Tom, 2026-11-18; `tools/switch_test.py`, `tools/switch_cases/`;
