@@ -162,6 +162,12 @@ a finished one moves to Done.
       from Tom's fork of PortsMaster/PortMaster-New, branch `goldbox`.
 
 ## Done
+- [x] v0.72.5 (engine 0.275.5; Tom, 2026-12-12: "review all of Secret's maps"): every map of both editions measured
+      against the game (the engine's TODO has how) - six grids corrected, the ten Mine levels' too; markers checked map
+      by map, the Mines' 120 placed (letters too), Mine Level 10's key added, GEO1:34 named. Seen through the port:
+      the Ruins' Map Markers by buttons after the rescan (stamp "28"); the letter match by a test of `label_has` (and
+      the app's `labelHas`). Not seen by buttons: a Mine level's Map Markers (no save in the Mines - the playsim's
+      wasn't a clean one).
 - [x] v0.72.4 (engine 0.275.4; Tom, 2026-12-12, Secret's Ruins of Old Verdigris: the arrow +1 north +1 west, the markers
       wrong or lighting nothing, the Map Markers map not zooming out): the big areas' arrow on the party's square (seen
       by buttons on a save at the Ruins' way in - the arrow on marker 1, 1280 x 720); the Map Markers view the whole

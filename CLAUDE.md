@@ -243,7 +243,8 @@ and maintains it; it is the primary output of the Claude Project
   map, Y on - everything away (Party > Map > Key > away kept). The drawn map (no cluebook picture): the key in the
   text viewer as before. **The view always shows the whole map** (Tom, 2026-12-12: "the map does not zoom out"):
   Secret's big areas show only a window round the party beside the game, the Map Markers view the whole picture
-  (`panel::clue_whole`, v0.72.4).
+  (`panel::clue_whole`, v0.72.4). **A marker may be a letter** (Secret's Mines' B, C, J, M, U - engine 0.275.5: the
+  number 1000 + the capital): `markview::label_has` and the app's `JournalView.labelHas` match a one-letter label.
 - **A mark that says "made, never again" carries a version** (v0.71.0: the engine's item list changed its format
   in 0.273.3 and PMPREP.TXT would have kept every updated install on the old, unreadable one): when the engine's
   made files change (`play::game_prepared` false after an engine move), bump `kPrepWord` in the version that moves

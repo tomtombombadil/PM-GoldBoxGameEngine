@@ -91,6 +91,12 @@ bool label_has(const std::string& label, int n)
         const std::string p = label.substr(i, end - i);
         const char* s = p.c_str();
         while (*s == ' ') ++s;
+        // (a letter alone - Secret's Mines' B, C, J, M, U: the engine's marks 1000 + the capital)
+        if (((*s >= 'A' && *s <= 'Z') || (*s >= 'a' && *s <= 'z')) && (!s[1] || s[1] == ' ')) {
+            if (n == cluebook::kLetterMark + (*s & ~0x20)) return true;
+            i = end + 1;
+            continue;
+        }
         if (*s >= '0' && *s <= '9') {
             char* e = nullptr;
             const long a = strtol(s, &e, 10);

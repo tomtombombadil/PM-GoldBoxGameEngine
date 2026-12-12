@@ -3,6 +3,23 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.72.5] - 2026-12-12
+
+Built on the CYD engine 0.275.5 (was 0.275.4). Tom, 2026-12-12: "review all of Secret's maps and make sure they are
+correct and working properly, including the markers." The cluebook maps are cut again at the next start (scan
+stamp "28").
+
+- **Secret's cluebook maps line up with the game** (both editions): the Castle Entrance was drawn about a third of a
+  square off, Dungeon Level 1 a quarter, the Black Circle Headquarters, the Drider Base and the Castle's Middle Level
+  slightly; the ten Mine levels up to half a square (their corridors off the grid). The party's arrow now sits in
+  the drawn square or corridor everywhere.
+- **Every Secret map's markers checked** - the Castle Entrance's lit the square beside each number too (fixed), the
+  Sanctum's 7 and the Frost Giant Village's second 29 room added; **the Mines' markers** - numbers and their letters
+  (B bags, C fumes, J diggings, M the lift, U umber hulks): an entry's letter lights every square it marks
+  (`label_has` matches a one-letter label; the engine stores a letter as 1000 + its capital).
+- **Secret's Map Markers lists**: Mine Level 10's own entries (101 - 106, 112) were missing; Mine Level 1's "18" was
+  part of entry 12-17. The Black Circle Headquarters now has its name.
+
 ## [0.72.4] - 2026-12-12
 
 Built on the CYD engine 0.275.4 (was 0.275.3). Tom, 2026-12-12: "In Secret, in the Ruins of Old Verdigris, the map
