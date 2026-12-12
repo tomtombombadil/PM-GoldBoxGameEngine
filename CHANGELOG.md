@@ -3,6 +3,15 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.72.3] - 2026-12-12
+
+Built on the CYD engine 0.275.3 (was 0.275.2). Tom, 2026-12-12: "the save slot and load slot preview does not show
+inside the game display as originally intended. It replaces the current party's display, which is not intended."
+
+- **Save Slot Info shows the slot inside the game screen**: its place, square and time at the left, its party at the
+  right, while Save / Load Which asks. **The Map / Party display keeps showing the party in play and the current
+  map** - beside or under the game it had switched to the highlighted save's party and map.
+
 ## [0.72.2] - 2026-12-12
 
 Built on the CYD engine 0.275.2 (was 0.275.1). A player's report (Secret on a Batlexp G350: "After I try to cast

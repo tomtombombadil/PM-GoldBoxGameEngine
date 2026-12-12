@@ -163,6 +163,10 @@ a finished one moves to Done.
       from Tom's fork of PortsMaster/PortMaster-New, branch `goldbox`.
 
 ## Done
+- [x] v0.72.3 (engine 0.275.3; Tom, 2026-12-12: the slot preview "replaces the current party's display, which is not
+      intended"): Save Slot Info's party always in the game screen's right half, its place at the left; the Map /
+      Party display keeps the party in play and the current map. Seen by buttons in PoolRad (Encamp - Save, slots A
+      and J) at 640 x 480, 1280 x 720 and 720 x 720.
 - [x] v0.72.2 (engine 0.275.2; a player's report via Tom, 2026-12-11, Secret on a Batlexp G350): B on View's Spells
   list opened the camp - from a treasure the party then couldn't move (reproduced by buttons on a Secret save one step
   before a fight, Detect Magic memorized: View - Spells - B); Secret's treasure Detect added. Both seen by buttons.

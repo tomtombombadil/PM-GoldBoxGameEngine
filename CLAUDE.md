@@ -318,20 +318,14 @@ and maintains it; it is the primary output of the Claude Project
   (the ECL blocks' strings), each ticked only when the engine fired it there
   ("JOURNAL J n"), and each present in the journal the scan made, GOG and
   Steam. A place isn't "done" with an entry unticked or unexplained.
-- **Save Slot Info** (Tom, 2026-11-17: "The CYD engine has created changes
-  to the save/load menu screens ... review them and update this repo";
-  v0.11.0, engine 0.207.x): the engine draws it; the port gives it three
-  things - the Settings line (`kOffSaveInfo`), `plat::file_time` (the
-  save's date from the file, the device's local time; 18 letters is the
-  4:3 column - `platform_sdl.cpp` closes "9:41 PM" up to "9:41PM" rather
-  than let it wrap badly), and `play::set_side_panel(panel::docked_on())`
-  each frame so an Enhanced Map/Party Display beside / under the game shows the slot's party
-  and the words get the whole game screen. Since v0.11.1 (engine 0.208.0;
-  Tom: "we may as well show fill in the map display too") the Enhanced Map/Party Display's map
-  is the highlighted save's meanwhile - the engine's `play::map()` / `pos_x` /
-  `pos_y` / `dir` give the save's; `panel.cpp`'s signature takes the map's
-  walls in so another slot redraws. Check it at 640 x 480, 1280 x
-  720 and 720 x 720 after an engine change there.
+- **Save Slot Info** (Tom, 2026-11-17; v0.11.0, engine 0.207.x): the engine draws it; the port gives it the Settings
+  line (`kOffSaveInfo`) and `plat::file_time` (the save's date from the file, the device's local time; 18 letters is
+  the 4:3 column - `platform_sdl.cpp` closes "9:41 PM" up to "9:41PM"). **The slot's place at the left of the game
+  screen, its party in the right half - always; the Map / Party display beside / under the game keeps the party in
+  play and the current map** (Tom, 2026-12-12: "It replaces the current party's display, which is not intended";
+  v0.72.3, engine 0.275.3 - v0.11.0 - v0.72.2 gave a docked display the slot's party and, from v0.11.1, its map, by
+  `play::set_side_panel`, which does nothing now). Check it at 640 x 480, 1280 x 720 and 720 x 720 after an engine
+  change there.
 - **What the CYD version has, this port must have** (Tom, 2026-11-14,
   after v0.3: the journals "a very big deal", the launcher's box art on
   the game chooser, the Darkness / Gateway / Treasures sound sets were all

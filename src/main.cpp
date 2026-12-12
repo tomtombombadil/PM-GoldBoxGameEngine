@@ -2546,9 +2546,8 @@ void draw_frame()
     } else {
         video::clear();
         panel::hold(in_title());           // (no Companion beside the title screens: Tom)
-        // (Save Slot Info: with the Companion beside or under the game its Party view shows the
-        // highlighted slot's party; without, the engine draws it in the game screen's right half)
-        play::set_side_panel(panel::docked_on());
+        // (Save Slot Info: the engine draws the slot's party in the game screen's right half; the Map / Party
+        // display keeps the party in play and its map - Tom, 2026-12-12, engine 0.275.3)
         panel::clue(cur_cache, cfg.clue_maps, cfg.clue_dark, cur_game);
 #ifdef __ANDROID__
         panel::has_key(key_entries(nullptr, nullptr) || key_book_page() > 0);
