@@ -3,6 +3,12 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.72.7] - 2026-12-12
+
+Built on the CYD engine 0.275.7 (was 0.275.6) - nothing of the port's own. Tom's next notes on Secret's Character
+Editor: Strength's > no longer shown at a member's top when their in-use Strength differs from their own (Demeltina at
+18/50); Most Hit Points goes by the rulebook alone (an 18-Constitution 8th-level cleric: 80, was 90).
+
 ## [0.72.6] - 2026-12-12
 
 Built on the CYD engine 0.275.6 (was 0.275.5). Tom's notes on Secret's Character Editor, 2026-12-12.

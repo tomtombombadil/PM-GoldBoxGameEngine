@@ -162,6 +162,7 @@ a finished one moves to Done.
       from Tom's fork of PortsMaster/PortMaster-New, branch `goldbox`.
 
 ## Done
+- [x] v0.72.7 (engine 0.275.7): the editor's Strength step at a member's top, Most Hit Points the rulebook's figure.
 - [x] v0.72.6 (engine 0.275.6; Tom, 2026-12-12, Secret's Character Editor): most hit points to the rulebook's figure,
       18/xx's step arrow by the engine's `can_up` / `can_down`, protection items' bonus, the spells' level at the right
       (the app: headings). Checked in the playsim (the engine's EDITTEST / EDITTYPES on GOG Secret's save B); the
