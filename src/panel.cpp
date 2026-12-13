@@ -108,9 +108,10 @@ const cluebook::Layout* layout_now()
 
 // The party's arrowhead in a square at (sx, sy), cw x ch: fitted between its walls a pixel clear of each (Tom,
 // 2026-11-27: balanced every way round) - its tip two pixels wide where the room across is even
-void party_arrow(int sx, int sy, int cw, int ch, uint32_t col)
+// (face: the facing to draw - the cluebook's picture gives play::map_dir(), the game's own map play::dir())
+void party_arrow(int sx, int sy, int cw, int ch, uint32_t col, int face = -1)
 {
-    const int dir = play::dir(), fx = geo::dx(dir), fy = geo::dy(dir);
+    const int dir = face >= 0 ? face : play::dir(), fx = geo::dx(dir), fy = geo::dy(dir);
     const int na = (fx ? cw : ch) - 1, np = (fx ? ch : cw) - 1, len = na - 2;
     const int base = np % 2 == 0 ? 2 : 1;
     for (int i = 0; i < len; ++i) {
@@ -270,11 +271,11 @@ bool draw_clue_map(int zx, int zy, int zw, int zh, bool square)
     const int ax = mx + static_cast<int>(off * sqx + pu * sqx), ay = my + static_cast<int>(off * sqy + pv * sqy);
     const int cw = static_cast<int>(sqx + 0.5) + 1, ch = static_cast<int>(sqy + 0.5) + 1;
     // (dark under the green so it shows on the paper)
-    party_arrow(ax - 1, ay, cw, ch, 0xFF004000u);
-    party_arrow(ax + 1, ay, cw, ch, 0xFF004000u);
-    party_arrow(ax, ay - 1, cw, ch, 0xFF004000u);
-    party_arrow(ax, ay + 1, cw, ch, 0xFF004000u);
-    party_arrow(ax, ay, cw, ch, 0xFF28FF28u);
+    party_arrow(ax - 1, ay, cw, ch, 0xFF004000u, play::map_dir());
+    party_arrow(ax + 1, ay, cw, ch, 0xFF004000u, play::map_dir());
+    party_arrow(ax, ay - 1, cw, ch, 0xFF004000u, play::map_dir());
+    party_arrow(ax, ay + 1, cw, ch, 0xFF004000u, play::map_dir());
+    party_arrow(ax, ay, cw, ch, 0xFF28FF28u, play::map_dir());
     map_rows = my + ph + (square ? 2 : 1);
     // The app's layout shows this picture two to three times its size: the cluebook's own pixels go over it there,
     // sharp (video's view 4), the arrow on top - the arrow alone drawn again on a clear sheet for it
@@ -289,11 +290,11 @@ bool draw_clue_map(int zx, int zy, int zw, int zh, bool square)
             for (int x = x0; x < x1; ++x) sheet[y * kW + x] = 0;
         uint32_t* const was = pixels;
         pixels = sheet;
-        party_arrow(ax - 1, ay, cw, ch, 0xFF004000u);
-        party_arrow(ax + 1, ay, cw, ch, 0xFF004000u);
-        party_arrow(ax, ay - 1, cw, ch, 0xFF004000u);
-        party_arrow(ax, ay + 1, cw, ch, 0xFF004000u);
-        party_arrow(ax, ay, cw, ch, 0xFF28FF28u);
+        party_arrow(ax - 1, ay, cw, ch, 0xFF004000u, play::map_dir());
+        party_arrow(ax + 1, ay, cw, ch, 0xFF004000u, play::map_dir());
+        party_arrow(ax, ay - 1, cw, ch, 0xFF004000u, play::map_dir());
+        party_arrow(ax, ay + 1, cw, ch, 0xFF004000u, play::map_dir());
+        party_arrow(ax, ay, cw, ch, 0xFF28FF28u, play::map_dir());
         pixels = was;
         video::Clue c;
         c.rgb = pic->rgb.data();
@@ -323,7 +324,8 @@ bool draw_clue_map(int zx, int zy, int zw, int zh, bool square)
         clue_now.wh = big ? pic->h : src_h;
         clue_now.wpx = big ? whole_px : clue_now.px;
         clue_now.wpy = big ? whole_py : clue_now.py;
-        clue_now.dir = (geo::dx(play::dir()) + 1) * 3 + geo::dy(play::dir()) + 1;      // (dx, dy as 0 - 2 each)
+        // (dx, dy as 0 - 2 each; Secret's big areas: the facing on the book's map - Tom, 2026-12-12, the Ruins)
+        clue_now.dir = (geo::dx(play::map_dir()) + 1) * 3 + geo::dy(play::map_dir()) + 1;
         clue_now.at_x = mx;
         clue_now.at_y = my;
         clue_now.at_w = pw;
@@ -834,7 +836,8 @@ uint32_t signature(View v, bool blink_on)
     if (v == View::Map) {
         const geo::Map* m = play::map();
         s ^= static_cast<uint32_t>(reinterpret_cast<uintptr_t>(m)) ^ static_cast<uint32_t>(play::pos_x() << 8) ^
-             static_cast<uint32_t>(play::pos_y() << 16) ^ static_cast<uint32_t>(play::dir() << 24) ^ (m ? 1u : 0u);
+             static_cast<uint32_t>(play::pos_y() << 16) ^ static_cast<uint32_t>(play::dir() << 24) ^ (m ? 1u : 0u) ^
+             static_cast<uint32_t>(play::map_dir()) * 0x01000193u;
         // (the cluebook's picture or the drawn map: Cluebook Maps, and which map it is)
         char file[16];
         s = s * 31 + (clue_on ? 7u : 3u) + (clue_dark ? 11u : 0u) + static_cast<uint32_t>(play::map_source(file, sizeof file)) * 131u +

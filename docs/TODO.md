@@ -162,6 +162,8 @@ a finished one moves to Done.
       from Tom's fork of PortsMaster/PortMaster-New, branch `goldbox`.
 
 ## Done
+- [x] v0.72.9 (engine 0.275.8): the cluebook arrow's facing in Secret's big areas (`play::map_dir`). Checked by the
+      engine's playsim walks (every step); not seen walking the Ruins by buttons.
 - [x] v0.72.8 (Tom, 2026-12-12 22:09): the handhelds' Map Markers view zooms its map - Right in, Left out (1, 1.5, 2,
       3 times), centred on the picked entry's squares; the shoulders page the key. Seen on the PC build at 1280 x 720
       and 640 x 480; not on a handheld.

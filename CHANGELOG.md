@@ -3,6 +3,16 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.72.9] - 2026-12-12
+
+Built on the CYD engine 0.275.8 (was 0.275.7). Tom, 2026-12-12 22:20: in the Ruins of Old Verdigris the map's arrow
+pointed the wrong way for a while, then right again.
+
+- **The cluebook map's arrow faces as the book's map does in Secret's big areas** (the Crevasses, the Ruins, the
+  Mines): their blocks are laid turned in the world the book draws, the game's facing the block's; the arrow (the
+  Map / Party picture, the Map Markers view, the app's "M" line) now takes the engine's `play::map_dir()`, the drawn
+  map keeps the game's own facing. The map view's signature takes it too.
+
 ## [0.72.8] - 2026-12-12
 
 Engine 0.275.7 as before. Tom, 2026-12-12: "the map when looking at the legend view needs a zoom ... lets use right
