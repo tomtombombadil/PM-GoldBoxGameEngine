@@ -2580,7 +2580,7 @@ void draw_frame()
     if (markview::active() && !menu_open) {
         // (the handhelds' Map Markers view - Tom, 2026-12-07: the map large, its key beside it)
         char hint[41];
-        snprintf(hint, sizeof hint, "Up/Down: Marker   %s: Back", back_name());
+        snprintf(hint, sizeof hint, "Up/Dn: Marker  Lt/Rt: Zoom  %s: Back", back_name());
         markview::draw(hint);
         if (notice.open) draw_notice();
         video::set_labels(nullptr, 0);
@@ -3644,7 +3644,8 @@ void jlist_press(int b)
     }
 }
 
-// The handhelds' Map Markers view: Up / Down an entry, the shoulders a page; Y (it was opened by Y from the map) puts
+// The handhelds' Map Markers view: Up / Down an entry, the shoulders a page, Left / Right the map's zoom out / in
+// (Tom, 2026-12-12); Y (it was opened by Y from the map) puts
 // it and the Enhanced Map/Party Display away - Party > Map > Key > away, as before; A / B back to the map
 void markview_press(int b)
 {
@@ -3652,11 +3653,11 @@ void markview_press(int b)
     case BUp: markview::step(-1); break;
     case BDown: markview::step(1); break;
     case BL1:
-    case BL2:
-    case BLeft: markview::page(-1); break;
+    case BL2: markview::page(-1); break;
     case BR1:
-    case BR2:
-    case BRight: markview::page(1); break;
+    case BR2: markview::page(1); break;
+    case BLeft: markview::zoom_by(-1); break;
+    case BRight: markview::zoom_by(1); break;
     case BY:
         markview::close();
         if (key_by_y) panel::hide();

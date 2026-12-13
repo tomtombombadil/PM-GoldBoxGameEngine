@@ -162,6 +162,9 @@ a finished one moves to Done.
       from Tom's fork of PortsMaster/PortMaster-New, branch `goldbox`.
 
 ## Done
+- [x] v0.72.8 (Tom, 2026-12-12 22:09): the handhelds' Map Markers view zooms its map - Right in, Left out (1, 1.5, 2,
+      3 times), centred on the picked entry's squares; the shoulders page the key. Seen on the PC build at 1280 x 720
+      and 640 x 480; not on a handheld.
 - [x] v0.72.7 (engine 0.275.7): the editor's Strength step at a member's top, Most Hit Points the rulebook's figure.
 - [x] v0.72.6 (engine 0.275.6; Tom, 2026-12-12, Secret's Character Editor): most hit points to the rulebook's figure,
       18/xx's step arrow by the engine's `can_up` / `can_down`, protection items' bonus, the spells' level at the right

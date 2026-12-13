@@ -3,6 +3,17 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.72.8] - 2026-12-12
+
+Engine 0.275.7 as before. Tom, 2026-12-12: "the map when looking at the legend view needs a zoom ... lets use right
+and left."
+
+- **The Map Markers view's map zooms**: Right in, Left out - the whole map, 1.5, 2 and 3 times (`markview::zoom_by`).
+  Zoomed, the view is centred on the picked marker's squares (none: the party), held inside the map, so Up / Down
+  carry the map along; the zoom shows at the title bar's right and is kept while the port runs. The shoulders still
+  page the key (Left / Right had paged it too). Seen on the PC build at 1280 x 720 and 640 x 480 (Secret's Ruins of
+  Old Verdigris).
+
 ## [0.72.7] - 2026-12-12
 
 Built on the CYD engine 0.275.7 (was 0.275.6) - nothing of the port's own. Tom's next notes on Secret's Character

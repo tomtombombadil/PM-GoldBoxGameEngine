@@ -239,7 +239,9 @@ and maintains it; it is the primary output of the Claude Project
   table, not even as flags). **The handhelds' view built** (v0.68.0, `markview.*`): Y from the map with the cluebook's
   picture of it - the whole panel (the wide layout), the map at the left (the room's height; three fifths of a 4:3
   panel's width at most, two thirds of a wider one's), the key at the right, the picked entry gold with its squares
-  lit yellow; Up / Down an entry (a long one scrolled first), the shoulders / Left / Right a page, A / B back to the
+  lit yellow; Up / Down an entry (a long one scrolled first), the shoulders a page, **Left / Right the map's zoom**
+  (Tom, 2026-12-12 - v0.72.8: the whole, 1.5, 2, 3 times, centred on the picked entry's squares - none: the party -
+  held inside the map, the zoom at the title bar's right, kept while the port runs), A / B back to the
   map, Y on - everything away (Party > Map > Key > away kept). The drawn map (no cluebook picture): the key in the
   text viewer as before. **The view always shows the whole map** (Tom, 2026-12-12: "the map does not zoom out"):
   Secret's big areas show only a window round the party beside the game, the Map Markers view the whole picture

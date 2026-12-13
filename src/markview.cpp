@@ -1,5 +1,6 @@
 #include "markview.h"
 
+#include <cstdio>
 #include <cstdlib>
 #include <cstring>
 
@@ -24,6 +25,12 @@ std::vector<cluemaps::Mark> spots;
 const cluemaps::Picture* map = nullptr;
 panel::ClueInfo part;
 int sel = 0, top = 0;
+// The map's zoom (Tom, 2026-12-12: "the map when looking at the legend view needs a zoom ... lets use right and
+// left"): 0 the whole map, then 1.5, 2 and 3 times - kept while the port runs; zoomed, the view is centred on the
+// picked entry's squares (none: the party), held inside the map
+constexpr int kZooms = 4;
+constexpr double kZoom[kZooms] = {1.0, 1.5, 2.0, 3.0};
+int zoom = 0;
 // (laid out for a width: made again when the panel's shape changes)
 int laid_cols = 0;
 std::vector<Line> lines;
@@ -140,6 +147,14 @@ bool open(const std::string& title, const std::vector<std::pair<std::string, std
 
 bool active() { return on; }
 int selected() { return on ? sel : -1; }
+int zoom_level() { return on ? zoom : -1; }
+void zoom_by(int d)
+{
+    if (!on) return;
+    zoom += d;
+    if (zoom < 0) zoom = 0;
+    if (zoom >= kZooms) zoom = kZooms - 1;
+}
 
 void close()
 {
@@ -204,7 +219,14 @@ void draw(const char* hint)
     const int m = video::margin(), bw = video::back_w(), rows_px = (video::kH - kHead) * 2, room_h = rows_px - kFoot * 2;
     video::clear(video::kClear);
     video::fill(-m, 0, video::kW + 2 * m, kHead, video::kNavy);
-    video::text_at(-m + 8, 6, head.substr(0, static_cast<size_t>((video::kW + 2 * m - 16) / 8)).c_str(), video::kGold);
+    {
+        // (the zoom at the bar's right, the title cut to leave it room)
+        char zt[16] = "";
+        if (zoom > 0) snprintf(zt, sizeof zt, "%gx", kZoom[zoom]);
+        const int zl = static_cast<int>(strlen(zt));
+        video::text_at(-m + 8, 6, head.substr(0, static_cast<size_t>((video::kW + 2 * m - 16) / 8 - (zl ? zl + 1 : 0))).c_str(), video::kGold);
+        if (zl) video::text_at(video::kW + m - 8 - zl * 8, 6, zt, video::kCream);
+    }
     video::fill(-m, video::kH - kFoot, video::kW + 2 * m, kFoot, video::kBlack);
     video::text_at((video::kW - static_cast<int>(strlen(hint)) * 8) / 2, video::kH - 11, hint, video::kMuted);
     page_px.assign(static_cast<size_t>(bw) * video::kBackH, 0xFF000000u);
@@ -221,14 +243,38 @@ void draw(const char* hint)
     }
     if (pw < 16 || ph < 16) return;
     const int mx = 4, my = 4 + (room_h - 8 - ph) / 2;
-    const double kx = static_cast<double>(part.w) / pw, ky = static_cast<double>(part.h) / ph;
+    // (the part of the picture in view: the whole at no zoom; zoomed, a window round the picked entry's squares)
+    const double z = kZoom[zoom];
+    const int vw = static_cast<int>(part.w / z), vh = static_cast<int>(part.h / z);
+    int vx = part.x, vy = part.y;
+    if (zoom > 0) {
+        const double gx0 = cluebook::kMargin * part.square, gy0 = cluebook::kMargin * part.square;
+        double cx = part.x + part.px, cy = part.y + part.py;      // (the party, in picture pixels)
+        int n = 0;
+        double sx = 0, sy = 0;
+        if (sel >= 0 && sel < static_cast<int>(items.size()))
+            for (const cluemaps::Mark& k : spots)
+                if (label_has(items[sel].first, k.number)) {
+                    sx += gx0 + (k.x + 0.5) * part.square;
+                    sy += gy0 + (k.y + 0.5) * part.square;
+                    ++n;
+                }
+        if (n) cx = sx / n, cy = sy / n;
+        vx = static_cast<int>(cx - vw / 2.0);
+        vy = static_cast<int>(cy - vh / 2.0);
+        if (vx > part.x + part.w - vw) vx = part.x + part.w - vw;
+        if (vy > part.y + part.h - vh) vy = part.y + part.h - vh;
+        if (vx < part.x) vx = part.x;
+        if (vy < part.y) vy = part.y;
+    }
+    const double kx = static_cast<double>(vw) / pw, ky = static_cast<double>(vh) / ph;
     auto at = [&](int x, int y) -> uint32_t* {
         return x >= 0 && y >= 0 && x < bw && y < room_h ? &page_px[static_cast<size_t>(y) * bw + x] : nullptr;
     };
     for (int y = 0; y < ph; ++y) {
-        const int y0 = part.y + static_cast<int>(y * ky), y1e = part.y + static_cast<int>((y + 1) * ky), y1 = y1e > y0 ? y1e : y0 + 1;
+        const int y0 = vy + static_cast<int>(y * ky), y1e = vy + static_cast<int>((y + 1) * ky), y1 = y1e > y0 ? y1e : y0 + 1;
         for (int x = 0; x < pw; ++x) {
-            const int x0 = part.x + static_cast<int>(x * kx), x1e = part.x + static_cast<int>((x + 1) * kx), x1 = x1e > x0 ? x1e : x0 + 1;
+            const int x0 = vx + static_cast<int>(x * kx), x1e = vx + static_cast<int>((x + 1) * kx), x1 = x1e > x0 ? x1e : x0 + 1;
             uint32_t r = 0, g = 0, b = 0, n = 0;
             for (int j = y0; j < y1 && j < map->h; ++j)
                 for (int i = x0; i < x1 && i < map->w; ++i) {
@@ -254,7 +300,7 @@ void draw(const char* hint)
     const double sqx = part.square / kx, sqy = part.square / ky;
     // The picked entry's squares, yellow (Tom, 2026-12-07: "highlighting that square in yellow would be easiest"):
     // a thin wash - the number still read - and an edge
-    const double gx = cluebook::kMargin * part.square - part.x, gy = cluebook::kMargin * part.square - part.y;
+    const double gx = cluebook::kMargin * part.square - vx, gy = cluebook::kMargin * part.square - vy;
     if (sel >= 0 && sel < static_cast<int>(items.size())) {
         // (squares side by side - a number printed mid-room lights all it touches - are one shape: the edge round
         // the whole, none between them, so the number in their middle stays clear)
@@ -281,7 +327,7 @@ void draw(const char* hint)
     // The party: an arrowhead on its square, dark round the green so it shows on the paper
     {
         const int dx = part.dir / 3 - 1, dy = part.dir % 3 - 1;
-        const double cx = mx + part.px / kx, cy = my + part.py / ky, hx = sqx * 0.42, hy = sqy * 0.42;
+        const double cx = mx + (part.px + part.x - vx) / kx, cy = my + (part.py + part.y - vy) / ky, hx = sqx * 0.42, hy = sqy * 0.42;
         for (int pass = 0; pass < 2; ++pass) {
             const double grow = pass ? 0.0 : 1.5;
             const uint32_t col = pass ? 0xFF28FF28u : 0xFF003000u;
@@ -294,6 +340,7 @@ void draw(const char* hint)
                     if (along < -1 - ga || along > 1 + ga) continue;
                     const double half = (1 - along) / 2 + gc;
                     if (across < -half || across > half) continue;
+                    if (x < mx || y < my || x >= mx + pw || y >= my + ph) continue;      // (zoomed: kept to the map)
                     if (uint32_t* p = at(x, y)) *p = col;
                 }
         }
