@@ -2419,8 +2419,8 @@ void draw_editor()
             // (the value; when chosen, < > where a step can go)
             snprintf(line, sizeof line, "%.14s", f.shown);
             video::text_at(176, y, line, sel ? video::kGold : video::kCream);
-            if (sel && f.value > f.lo) video::text_at(166, y, "<", video::kCream);
-            if (sel && f.value < f.hi) video::text_at(176 + static_cast<int>(strlen(line)) * 8 + 2, y, ">", video::kCream);
+            if (sel && f.can_down) video::text_at(166, y, "<", video::kCream);
+            if (sel && f.can_up) video::text_at(176 + static_cast<int>(strlen(line)) * 8 + 2, y, ">", video::kCream);
             break;
         }
         case ETItems: {
@@ -2436,7 +2436,22 @@ void draw_editor()
             if (play::edit_catalogue_name(i, line, sizeof line)) line[36] = 0, video::text_at(16, y, line, ink);
             break;
         case ETSpells:
-            if (play::edit_spell_name(ed_m, false, i, line, sizeof line)) line[36] = 0, video::text_at(16, y, line, ink);
+            // (its level at the right - Tom, 2026-12-12, "nothing to tell you what level the spell is"; the Android
+            // app's list has a heading a level, this list keeps a row a spell so the cursor goes spell to spell)
+            if (play::edit_spell_name(ed_m, false, i, line, sizeof line)) line[30] = 0, video::text_at(16, y, line, ink);
+            {
+                char hd[32];
+                int lv = 0;
+                for (int k = i; k >= 0 && !lv; --k)
+                    if (play::edit_spell_heading(ed_m, false, k, hd, sizeof hd) && hd[0]) {
+                        const char* q = strstr(hd, "Level ");
+                        lv = q ? atoi(q + 6) : 0;
+                    }
+                if (lv) {
+                    snprintf(hd, sizeof hd, "L%d", lv);
+                    video::text_at(280, y, hd, video::kCream);
+                }
+            }
             break;
         default:
             if (play::edit_effect_name(ed_m, i, line, sizeof line)) line[36] = 0, video::text_at(16, y, line, ink);
@@ -4994,6 +5009,8 @@ std::string android_editor_text()
                     if (!play::edit_choice_word(ed_m, f, v, line, sizeof line)) line[0] = 0;
                     t += (v > e.lo ? "\x1f" : "") + clean(line);
                 }
+            // (whether - and + can step: 1 down, 2 up - the game's own step, Strength's 18/xx)
+            t += "\t" + std::to_string((e.can_down ? 1 : 0) | (e.can_up ? 2 : 0));
             t += "\n";
         }
         break;
@@ -5016,13 +5033,17 @@ std::string android_editor_text()
     case ETSpells:
         for (int k = 0; k < n; ++k) {
             if (!play::edit_spell_name(ed_m, false, k, line, sizeof line)) line[0] = 0;
-            t += "s\t" + clean(line) + "\n";
+            char hd[40];
+            if (!play::edit_spell_heading(ed_m, false, k, hd, sizeof hd)) hd[0] = 0;
+            t += "s\t" + clean(line) + "\t" + clean(hd) + "\n";
         }
         // (and the spell book as it is - a spell learnt shows there: Tom, 2026-11-30, "the Spells tab doesn't appear
         // to do anything")
         for (int k = 0, nb = play::edit_spells(ed_m, true); k < nb; ++k) {
             if (!play::edit_spell_name(ed_m, true, k, line, sizeof line)) line[0] = 0;
-            t += "b\t" + clean(line) + "\n";
+            char hd[40];
+            if (!play::edit_spell_heading(ed_m, true, k, hd, sizeof hd)) hd[0] = 0;
+            t += "b\t" + clean(line) + "\t" + clean(hd) + "\n";
         }
         break;
     default:

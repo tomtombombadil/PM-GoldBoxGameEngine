@@ -3,6 +3,18 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.72.6] - 2026-12-12
+
+Built on the CYD engine 0.275.6 (was 0.275.5). Tom's notes on Secret's Character Editor, 2026-12-12.
+
+- **Most Hit Points** goes up to the rulebook's figure when that is more than the game's own training's (an
+  18-Constitution Fighter 6 / Magic-User 7 / Thief 7: 60, was 55).
+- **Strength 18/xx**: the > is shown while the xx can go up (the editor had judged by the 18).
+- **Rings and cloaks of protection**: their magic bonus can be changed.
+- **Spells**: in level order with each spell's level at the right ("L3"); the Android app's list has a heading a
+  level (channel 6's "s" / "b" lines carry it; its "f" lines whether - and + can step).
+- Holding Left / Right repeats a step as before (the D-pad's repeat); the app's - / + buttons repeat while held.
+
 ## [0.72.5] - 2026-12-12
 
 Built on the CYD engine 0.275.5 (was 0.275.4). Tom, 2026-12-12: "review all of Secret's maps and make sure they are
