@@ -3,6 +3,19 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.73.0] - 2026-12-14
+
+Built on the CYD engine 0.276.0 (was 0.275.8). Tom, 2026-12-14: a Game Fix for each of Pool of Radiance's mistakes
+we had copied (from the poolrad-decomp audit); "As Original" goes back only to those - the twelve places the engine
+already did right stay right.
+
+- **New Game Fixes** (on unless turned off; Original Games turns them off): Magic Resistance, Mirror Image Blows,
+  Giants vs Dwarves, Gnomes, Training's Experience, Haste / Slow on the Sheet, Selling a Stack, Random Treasure,
+  Extra Healing's Name, Bracers AC 2, Script Dice, Script Damage Flags; Race Adjustments now covers Pool of
+  Radiance too. Each switch's help says what it changes.
+- **More than 64 fixes**: settings.cfg keeps the rest in `fixes_off2` (and `saved_fixes_off2`); a file without it:
+  those fixes on, or off under Original Games. The state line's `fix=` is one hex number.
+
 ## [0.72.9] - 2026-12-12
 
 Built on the CYD engine 0.275.8 (was 0.275.7). Tom, 2026-12-12 22:20: in the Ruins of Old Verdigris the map's arrow

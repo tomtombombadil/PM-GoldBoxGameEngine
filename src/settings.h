@@ -4,6 +4,8 @@
 #include <cstdint>
 #include <string>
 
+#include "engine/rules.h"
+
 struct Settings {
     uint8_t fit = 0;            // video::Fit
     uint8_t sound = 1;          // 1 Tandy, 2 PC Speaker, 3 Off, 4 Darkness, 5 Gateway, 6 Treasures (their recordings)
@@ -47,11 +49,12 @@ struct Settings {
     bool    reply_asked = false; // Send Logs asked for it once (the player may have said No Thanks)
     // ---- the menus by Tom's tree (v0.12.0, engine 0.209.0)
     uint16_t rules_off = 0;     // the AD&D 1E Rules switched off (rules::Adnd bits; 0: all on)
-    uint64_t fixes_off = 0;     // the Game Fixes switched off one by one (bit = rules::Fix; 0: all on)
+    rules::FixSet fixes_off;    // the Game Fixes switched off one by one (bit = rules::Fix; none: all on) - fixes_off,
+                                // fixes_off2 in the file (the 65th on, engine 0.276.0)
     bool    original = false;   // Original Games on: everything above off, the player's own set kept below
     uint32_t saved_comforts_off = 0;
     uint16_t saved_rules_off = 0;
-    uint64_t saved_fixes_off = 0;
+    rules::FixSet saved_fixes_off;
     bool    saved_max_hp = false;
     bool    saved_no_race_limits = false;
     bool    saved_auto_identify = false;

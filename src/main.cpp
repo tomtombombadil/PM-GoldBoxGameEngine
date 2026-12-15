@@ -1376,7 +1376,7 @@ void menu_label(const MItem& it, char* out, size_t cap)
     case MOriginal: snprintf(out, cap, "Original Games: %s", cfg.original ? "On" : "Off"); break;
     case MRule: snprintf(out, cap, "%s: %s", rules::adnd_info(it.arg).name, adnd_on() & rules::adnd_info(it.arg).bit ? "On" : "Off"); break;
     case MFixGame: snprintf(out, cap, "%s...", fix_game_name(it.arg)); break;
-    case MFix: snprintf(out, cap, "%s: %s", rules::fix_info(it.arg).name, cfg.fixes_off >> it.arg & 1 ? "Off" : "On"); break;
+    case MFix: snprintf(out, cap, "%s: %s", rules::fix_info(it.arg).name, cfg.fixes_off.has(it.arg) ? "Off" : "On"); break;
     case MQuick: snprintf(out, cap, "Quick Actions"); break;
     case MControls: snprintf(out, cap, "Button Guide"); break;
     case MDisplay:
@@ -3836,7 +3836,7 @@ void toggle_original()
         cfg.saved_font = cfg.font;
         cfg.comforts_off = kOffSwitches;
         cfg.rules_off = rules::kAdndAll;
-        cfg.fixes_off = ~0ull;
+        cfg.fixes_off = rules::FixSet::all();
         cfg.max_hp = false;
         cfg.no_race_limits = false;
         cfg.auto_identify = false;
@@ -4362,7 +4362,7 @@ void menu_change(int step)
         if (playing) apply_options();
         break;
     case MFix:
-        cfg.fixes_off ^= 1ull << it.arg;
+        cfg.fixes_off.flip(it.arg);
         if (playing) apply_options();
         break;
     case MOriginal:
@@ -7026,15 +7026,19 @@ void drive_answer()
     {
         // (what the ENGINE has switched on now - asked of the engine, not of the port's settings:
         // tools/switch_test.py flips a menu line in a game and reads these)
-        unsigned long long fx = 0;
+        rules::FixSet fs;
         for (int k = 0; k < rules::kFixCount; ++k)
-            if (rules::fix(static_cast<rules::Fix>(k))) fx |= 1ull << k;
+            if (rules::fix(static_cast<rules::Fix>(k))) fs.set(k, true);
+        // (one hex number: the second word's digits before the first's)
+        char fx[40];
+        if (fs.w[1]) snprintf(fx, sizeof fx, "%llx%016llx", static_cast<unsigned long long>(fs.w[1]), static_cast<unsigned long long>(fs.w[0]));
+        else snprintf(fx, sizeof fx, "%llx", static_cast<unsigned long long>(fs.w[0]));
         unsigned ad = 0, en = 0;
         for (int k = 0; k < 16; ++k)
             if (rules::adnd(static_cast<uint16_t>(1u << k))) ad |= 1u << k;
         for (int k = 0; k < 8; ++k)
             if (rules::enh(static_cast<uint8_t>(1u << k))) en |= 1u << k;
-        printf("[engine] fix=%llx adnd=%x enh=%x\n", fx, ad, en);
+        printf("[engine] fix=%s adnd=%x enh=%x\n", fx, ad, en);
     }
     for (size_t i = 0; menu_open && i < menu_items.size(); ++i) {
         char label[40];

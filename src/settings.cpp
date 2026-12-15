@@ -17,6 +17,7 @@ bool settings_load(const std::string& dir, Settings& s)
     if (!f) return false;
     char line[256];
     int menus = 1;              // (a file from before v0.12.0 has no "menus" line)
+    bool fixes2_seen = false;      // (a file from before engine 0.276.0: no Game Fix past the 64th)
     bool music_vol_seen = false;   // (a file from before v0.46.0: one volume - the music starts at it)
     int switches = 1;           // (a file from before v0.62.0 knew no Spell Areas / Cloud Placement)
     while (fgets(line, sizeof line, f)) {
@@ -29,8 +30,14 @@ bool settings_load(const std::string& dir, Settings& s)
                 s.reply_email.pop_back();
             continue;
         }
-        if (!strcmp(line, "fixes_off")) { s.fixes_off = strtoull(eq + 1, nullptr, 10); continue; }
-        if (!strcmp(line, "saved_fixes_off")) { s.saved_fixes_off = strtoull(eq + 1, nullptr, 10); continue; }
+        if (!strcmp(line, "fixes_off")) { s.fixes_off.w[0] = strtoull(eq + 1, nullptr, 10); continue; }
+        if (!strcmp(line, "saved_fixes_off")) { s.saved_fixes_off.w[0] = strtoull(eq + 1, nullptr, 10); continue; }
+        if (!strcmp(line, "fixes_off2")) {
+            s.fixes_off.w[1] = strtoull(eq + 1, nullptr, 10);
+            fixes2_seen = true;
+            continue;
+        }
+        if (!strcmp(line, "saved_fixes_off2")) { s.saved_fixes_off.w[1] = strtoull(eq + 1, nullptr, 10); continue; }
         const int v = atoi(eq + 1);
 #ifdef __ANDROID__
         if (!strcmp(line, "fit")) s.fit = static_cast<uint8_t>(v < 0 || v > 4 ? 0 : v);
@@ -89,7 +96,7 @@ bool settings_load(const std::string& dir, Settings& s)
     if (!music_vol_seen) s.music_volume = s.volume;
     // A file from before the menus by Tom's tree: its one Game Fixes switch off = every fix off (as
     // the CYD reads its older file); the switches that are gone read as on
-    if (menus < 2 && (s.comforts_off & kOffFixes)) s.fixes_off = ~0ull;
+    if (menus < 2 && (s.comforts_off & kOffFixes)) s.fixes_off = rules::FixSet::all();
     s.comforts_off &= kOffSwitches;
     s.saved_comforts_off &= kOffSwitches;
     // Switches newer than the file (on by default): off where Original Games was on when it was written - it means
@@ -100,6 +107,8 @@ bool settings_load(const std::string& dir, Settings& s)
     if (s.saved_rules_off & 0x20) { s.saved_comforts_off |= kOffCoins; s.saved_rules_off &= ~0x20; }
     // An AD&D 1E Rule newer than the file (Faerie Fire, engine 0.275.0) is off under Original Games - every rule is
     if (s.original) s.rules_off |= rules::kAdndAll;
+    // (a Game Fix newer than the file - past the 64th, engine 0.276.0 - too)
+    if (s.original && !fixes2_seen) s.fixes_off.w[1] = ~0ull;
     return true;
 }
 
@@ -120,10 +129,12 @@ bool settings_save(const std::string& dir, const Settings& s)
     fprintf(f, "battle_zoom=%d\n", s.battle_zoom);
     fprintf(f, "music=%d\nmusic_volume=%d\ncomforts_off=%d\nmax_hp=%d\nreply_asked=%d\nab_set=%d\nreply_email=%s\n", s.music, s.music_volume, static_cast<int>(s.comforts_off),
             s.max_hp ? 1 : 0, s.reply_asked ? 1 : 0, s.ab_set ? 1 : 0, s.reply_email.c_str());
-    fprintf(f, "menus=2\nswitches=2\nrules_off=%d\nfixes_off=%llu\noriginal=%d\nsaved_comforts_off=%d\nsaved_rules_off=%d\n"
-               "saved_fixes_off=%llu\nsaved_max_hp=%d\nsaved_font=%d\n",
-            s.rules_off, static_cast<unsigned long long>(s.fixes_off), s.original ? 1 : 0, static_cast<int>(s.saved_comforts_off), s.saved_rules_off,
-            static_cast<unsigned long long>(s.saved_fixes_off), s.saved_max_hp ? 1 : 0, s.saved_font);
+    fprintf(f, "menus=2\nswitches=2\nrules_off=%d\nfixes_off=%llu\nfixes_off2=%llu\noriginal=%d\nsaved_comforts_off=%d\nsaved_rules_off=%d\n"
+               "saved_fixes_off=%llu\nsaved_fixes_off2=%llu\nsaved_max_hp=%d\nsaved_font=%d\n",
+            s.rules_off, static_cast<unsigned long long>(s.fixes_off.w[0]), static_cast<unsigned long long>(s.fixes_off.w[1]),
+            s.original ? 1 : 0, static_cast<int>(s.saved_comforts_off), s.saved_rules_off,
+            static_cast<unsigned long long>(s.saved_fixes_off.w[0]), static_cast<unsigned long long>(s.saved_fixes_off.w[1]),
+            s.saved_max_hp ? 1 : 0, s.saved_font);
     fprintf(f, "no_race_limits=%d\nsaved_no_race_limits=%d\n", s.no_race_limits ? 1 : 0, s.saved_no_race_limits ? 1 : 0);
     fprintf(f, "auto_identify=%d\nsaved_auto_identify=%d\nweak_enemies=%d\nsaved_weak_enemies=%d\n", s.auto_identify ? 1 : 0,
             s.saved_auto_identify ? 1 : 0, s.weak_enemies ? 1 : 0, s.saved_weak_enemies ? 1 : 0);
