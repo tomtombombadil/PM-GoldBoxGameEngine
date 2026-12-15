@@ -162,6 +162,8 @@ a finished one moves to Done.
       from Tom's fork of PortsMaster/PortMaster-New, branch `goldbox`.
 
 ## Done
+- [x] v0.73.1 (engine 0.277.0): the PoolRad audit's fixes checked in every game (the engine's TODO has each game's
+  finding) - in the engine's sweep on the game files; the port's smoke test. Not through the port's buttons.
 - [x] v0.73.0 (engine 0.276.0): PoolRad's copied mistakes each a Game Fix (Tom, 2026-12-14); settings.cfg's
   `fixes_off2` for the fixes past 64. Checked: the smoke test; play_test.py on PoolRad (Steam) with every fix on -
   party, walking, a fight, its treasure.

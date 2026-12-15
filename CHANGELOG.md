@@ -3,6 +3,20 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.73.1] - 2026-12-15
+
+Built on the CYD engine 0.277.0 (was 0.276.0). Tom, 2026-12-15: check each new Game Fix's effect in the games, and
+every game for the same mistakes. Nothing of the port's own.
+
+- **Race Adjustments** now in Curse, Gateway and Secret too (their originals never add them; the engine had always
+  added Secret's - now the switch decides).
+- **Magic Resistance**: Darkness, Treasures and the Dark Queen work it out as their programs do (no switch there).
+- **Mirror Image** takes weapon blows in Champions and Death Knights as their originals do; the Mirror Image Blows fix
+  covers Curse as well as PoolRad.
+- **The character sheet's Haste / Slow** is right in every game but PoolRad, Curse and Gateway, whose originals had
+  it backwards (their switch).
+- **Selling a Stack** covers Champions too; no longer listed for the Dark Queen.
+
 ## [0.73.0] - 2026-12-14
 
 Built on the CYD engine 0.276.0 (was 0.275.8). Tom, 2026-12-14: a Game Fix for each of Pool of Radiance's mistakes
