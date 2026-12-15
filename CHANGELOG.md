@@ -3,6 +3,18 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.74.0] - 2026-12-15
+
+Built on the CYD engine 0.278.0 (was 0.277.0). Tom, 2026-12-15: magic resistance tested every way, then the rest of
+the open items. Nothing of the port's own.
+
+- **Magic resistance**: a creature's own resistance (Secret, Pools of Darkness, Treasures, the Krynn games) now stops
+  damage spells such as Fireball, as their originals do - before, it stopped only spells' other effects.
+- **Mirror Image**: the Dark Queen's images now take weapon blows, as its original's do. New Game Fix **Mirror Image's
+  Count** (Curse, Champions, Death Knights): each blow costs one image - their originals take it off the caster's
+  level kept beside the count, so three images lasted 42 blows.
+- **Script Dice** covers the Dark Queen too (its scripts roll 0 to 255 in four places; the original stops at 254).
+
 ## [0.73.1] - 2026-12-15
 
 Built on the CYD engine 0.277.0 (was 0.276.0). Tom, 2026-12-15: check each new Game Fix's effect in the games, and

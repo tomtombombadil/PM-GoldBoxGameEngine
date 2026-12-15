@@ -162,6 +162,10 @@ a finished one moves to Done.
       from Tom's fork of PortsMaster/PortMaster-New, branch `goldbox`.
 
 ## Done
+- [x] v0.74.0 (engine 0.278.0): magic resistance on every path (a creature's own figure now stops damage spells),
+  the Dark Queen's Mirror Image takes blows, Game Fix Mirror Image's Count, Script Dice for the Queen; Training's
+  Experience read in every original (all cut before the Yes - no change). Checked in the engine's sweep on the game
+  files (every toggle check, all nine) and the port's smoke test. Not through the port's buttons.
 - [x] v0.73.1 (engine 0.277.0): the PoolRad audit's fixes checked in every game (the engine's TODO has each game's
   finding) - in the engine's sweep on the game files; the port's smoke test. Not through the port's buttons.
 - [x] v0.73.0 (engine 0.276.0): PoolRad's copied mistakes each a Game Fix (Tom, 2026-12-14); settings.cfg's
