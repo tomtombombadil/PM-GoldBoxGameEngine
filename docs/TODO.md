@@ -162,6 +162,9 @@ a finished one moves to Done.
       from Tom's fork of PortsMaster/PortMaster-New, branch `goldbox`.
 
 ## Done
+- [x] v0.76.0 (engine 0.280.0): Tom's answers - magic resistance per target, Fire Shield's zap resisted, Game Fix Area
+  Spells Hit Images. Checked in the engine's sweep (matrix, all nine) and the port's smoke test. Not through the
+  port's buttons.
 - [x] v0.75.0 (engine 0.279.0): Game Fix Resist Confusion/Cloudkill. Checked in the engine's sweep (matrix, all nine)
   and the port's smoke test. Not through the port's buttons.
 - [x] v0.74.0 (engine 0.278.0): magic resistance on every path (a creature's own figure now stops damage spells),

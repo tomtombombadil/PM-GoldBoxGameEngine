@@ -3,6 +3,16 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.76.0] - 2026-12-16
+
+Built on the CYD engine 0.280.0 (was 0.279.0). Nothing of the port's own.
+
+- **Magic resistance** is rolled for each target of a spell on its own, against every spell's damage and any other
+  magic damage - never decided by an earlier spell, as the originals' could be.
+- **Fire Shield**: an attacker with magic resistance can resist the shield's damage, at the caster's level.
+- New Game Fix **Area Spells Hit Images** (every game): an area spell such as Fireball destroys all of a target's
+  mirror images and still harms it.
+
 ## [0.75.0] - 2026-12-16
 
 Built on the CYD engine 0.279.0 (was 0.278.0). Nothing of the port's own.
