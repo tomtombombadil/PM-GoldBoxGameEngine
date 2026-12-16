@@ -162,6 +162,11 @@ a finished one moves to Done.
       from Tom's fork of PortsMaster/PortMaster-New, branch `goldbox`.
 
 ## Done
+- [x] v0.76.1 (engine 0.280.1; a player's report via Tom, 2026-12-16, PoolRad on Android): the keep's no-magic word
+  never cleared (now cleared as each script starts, as the originals' programs do); the mummy's rot shown as Diseased
+  on the panel - the "gone" member was the original's rot. Seen in the CYD playsim on the player's save (Cast refused
+  before, the spell list now; the keep still forbids, also after a load there); by the port's buttons on that save: SOLOMON's Cast opens,
+  Cure Disease - "SOLOMON is Cured".
 - [x] v0.76.0 (engine 0.280.0): Tom's answers - magic resistance per target, Fire Shield's zap resisted, Game Fix Area
   Spells Hit Images. Checked in the engine's sweep (matrix, all nine) and the port's smoke test. Not through the
   port's buttons.

@@ -3,6 +3,17 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.76.1] - 2026-12-16
+
+Built on the CYD engine 0.280.1 (was 0.280.0). A player's report (PoolRad, the Android app: "Anti magic shell from
+lizard men catacombs still affecting my party. Also one character appears fine but will change to gone").
+
+- **The lizard men's keep's "no spells here" no longer follows the party out.** The originals clear it as each area
+  starts; the engine never did, so after the keep no one could cast or Use an item anywhere. The keep itself still
+  forbids magic. A save made after the keep is put right as it loads.
+- **The mummy's rot shows as Diseased** on the Map / Party panel - it said OK until the member died of it ("Rots...",
+  then "Dies rots away", as the original game does). Cure Disease cures it.
+
 ## [0.76.0] - 2026-12-16
 
 Built on the CYD engine 0.280.0 (was 0.279.0). Nothing of the port's own.
