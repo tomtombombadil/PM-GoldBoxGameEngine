@@ -3,6 +3,13 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.75.0] - 2026-12-16
+
+Built on the CYD engine 0.279.0 (was 0.278.0). Nothing of the port's own.
+
+- New Game Fix **Resist Confusion/Cloudkill** (Secret, Pools of Darkness, Treasures, the Krynn games): a creature's
+  own magic resistance stops Confusion and Cloudkill as it stops other spells - the originals let both through it.
+
 ## [0.74.0] - 2026-12-15
 
 Built on the CYD engine 0.278.0 (was 0.277.0). Tom, 2026-12-15: magic resistance tested every way, then the rest of
