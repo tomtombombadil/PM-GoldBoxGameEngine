@@ -162,6 +162,11 @@ a finished one moves to Done.
       from Tom's fork of PortsMaster/PortMaster-New, branch `goldbox`.
 
 ## Done
+- [x] v0.76.2 (engine 0.280.2; a player's Send Logs via Tom, 2026-12-21, Champions on an RG351MP / AmberELEC): the
+  log's "[ecl 16:8798] opcode 41 passed over" - Champions' 34 experience awards had never been given (the engine's
+  docs/TODO.md v0.280.2). Seen in the same report, not changed (Tom not asked yet): Send Logs stops at 12 files, so
+  its engine notes beyond the first game's (alphabetical - Champions' here) never go; log.prev.txt holds this run
+  too when the updater restarted the port inside one launch.
 - [x] v0.76.1 (engine 0.280.1; a player's report via Tom, 2026-12-16, PoolRad on Android): the keep's no-magic word
   never cleared (now cleared as each script starts, as the originals' programs do); the mummy's rot shown as Diseased
   on the panel - the "gone" member was the original's rot. Seen in the CYD playsim on the player's save (Cast refused

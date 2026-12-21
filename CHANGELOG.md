@@ -3,6 +3,16 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.76.2] - 2026-12-21
+
+Built on the CYD engine 0.280.2 (was 0.280.1). Nothing of the port's own. A player's Send Logs (Champions of Krynn,
+RG351MP).
+
+- **Champions of Krynn gives its story experience again.** The game's scripts award experience 34 times (300 to
+  30,000 points each, shared by each member's classes - a knight's too); the engine had passed every one of them over.
+  "Congratulations the party gains experience!" now shows and the points are given, as in the original. Awards missed
+  in a game saved before this version stay missed.
+
 ## [0.76.1] - 2026-12-16
 
 Built on the CYD engine 0.280.1 (was 0.280.0). A player's report (PoolRad, the Android app: "Anti magic shell from
