@@ -21,9 +21,6 @@ a finished one moves to Done.
 - [ ] **Developer Mode (0.41.0)** on a handheld: System › Device Info, press Select seven times, then System ›
       Developer - Developer Mode on (in a game, exploring), Jump to Map, Jump Here, a save (it should refuse),
       Developer Mode off (the game as it was).
-- [ ] v0.44.0 on a handheld: Y - Party, Map, the map's key a page at a time (where the cluebook gives one), then all
-      away; Start - Cheats - Stacked AC Bonuses on, a member with magic armour and a ring of protection (View: the
-      AC better by the ring's plus).
 - [ ] v0.35.0 **The Character Editor** on a handheld: Start - Cheats - Character Editor (Save First), at the
       exploring menu. Try L1 / R1 (member), L2 / R2 (tab), Left / Right on a stat, A on Experience (type a number,
       Y done), Add Item (X: Magic / All, Left / Right by letter), Items (Ready), then Back, Save, quit and load - are
@@ -32,16 +29,6 @@ a finished one moves to Done.
 - [ ] v0.72.3 on a handheld: Save Slot Info - Encamp - Save and the party menu's Load: the highlighted slot's date (is
       the device's clock right?), place and party in the game screen; on the RGB10 MAX3 the Map / Party display beside
       it keeps your party in play and the current map.
-- [ ] v0.12.12 on a handheld: PoolRad's wilderness (leave Phlan by boat) - walk all four ways, the Enhanced Map/Party Display's map there;
-      Champions' overland - Move, then Left / Right (west / east) and L1 / R1 (the diagonals).
-- [ ] v0.12.1 on the RG40XX V (Knulli): does Quit come back to EmulationStation now? If it hangs again, Send Logs
-      after the next start (the log's last lines say what the launch script did). Also the new menus: anything hard to
-      find or read?
-- [ ] v0.10.0, if you know someone with a 1:1 handheld (RG CubeXX,
-      RGB30): the Enhanced Map/Party Display under the game - readable? (Checked here in a
-      720 x 720 window: PoolRad's play test with a fight, Curse walking.
-      Its letters are 9.6 device pixels there - smaller than the 14 of the
-      RGB10 MAX3's Enhanced Map/Party Display.)
 - [ ] **Buck Rogers - SET ASIDE** (Tom, 2026-11-16: "disregard the Buck
       Rogers games for now"; don't raise it until he does). Notes kept: (Tom, 2026-11-16: "Consider the impact of adding the
       two Buck Rogers games (Countdown to Doomsday & Matrix Cubed)" - no
@@ -70,13 +57,8 @@ a finished one moves to Done.
       download links; keep the Buck Rogers name out of the port's title.
 
 ## Claude
-- [ ] v0.71.0 (engine 0.274.0) **The keys and markers** - done: every book's keys checked (0.70.0); the map pieces'
-      markers by the game's own squares (Champions' Shadowpeople's Tunnel 14 - 18 and Duerghast's 17s, Death Knights'
-      Vingaard inn 6 / 7 with its piece, Pools' Manshoon's Tower 11 - 16). Open (the engine's TODO has each):
-      Manshoon's 17 - 20, the Flying Citadel's tower levels (a marker there needs the level - an engine call),
-      Secret's mines' and Ruins' markers, the Dark Queen's from Tom's matrix when it comes. Not seen in play: the
-      key of a big area (Secret's mines / Crevasses) opened from the map - only that the scan's list holds it.
-      Also 0.71.0: the item list made again once after engine 0.273.3 (`kPrepWord`).
+- [ ] **The cluebook maps' open work** (markers not placed, the Dark Queen's maps, exits / stairs, the books' layouts)
+      is the engine's - its docs/TODO.md "The cluebook maps"; here the pin moves and the handhelds' view takes it.
 - [x] v0.71.2 (engine 0.274.2; Tom, 2026-12-08): Treasures' magic-user training offered no spell - a new magic-user
       had been given every spell of levels 1 - 3 (Darkness's rule); now it chooses them as the original (four for every
       three slots, at the save and at Modify's Keep). By buttons here: the choosing, the save, the Trainer's Modify.
@@ -162,6 +144,10 @@ a finished one moves to Done.
       from Tom's fork of PortsMaster/PortMaster-New, branch `goldbox`.
 
 ## Done
+- [x] 2026-12-21 (Tom: "Prune the stale entries"): taken off - the handheld checks of v0.10.0 (a 1:1 screen), v0.12.1
+      (Knulli's Quit), v0.12.12 (PoolRad's wilderness pad) and v0.44.0 (the key a page at a time - replaced by v0.68.0's
+      Map Markers view), the keys-and-markers line (the engine's TODO holds what is left), the Map Markers view's
+      build notes (built); the git history has them.
 - [x] v0.76.2 (engine 0.280.2; a player's Send Logs via Tom, 2026-12-21, Champions on an RG351MP / AmberELEC): the
   log's "[ecl 16:8798] opcode 41 passed over" - Champions' 34 experience awards had never been given (the engine's
   docs/TODO.md v0.280.2). Seen in the same report, not changed (Tom not asked yet): Send Logs stops at 12 files, so
@@ -605,17 +591,6 @@ a finished one moves to Done.
       Android app's view 4 draws the cluebook's own pixels over the map picture, sharp (`video::set_clue`).
 - [x] v0.64.8 (Tom, 2026-12-07): the cluebook map closer under its name (the strip outside the numbers cut, one row between).
 - [x] v0.67.1: the pin at engine 0.271.10 (the marker table filled in by eye; the Dark Queen's partly).
-- [ ] **The Map Markers view** (Tom, 2026-12-07; mock-up https://claude.ai/artifact/GdgC3etQmzTu5DUxRpjM9z): the map
-      large beside the key. v0.65.0: the app's "M" line (the map's picture for its split view). v0.66.0: (2) done - the
-      "B" line (engine 0.271.7's key columns). v0.67.0: (1) begun - the "N" lines (engine 0.271.9's table, its gaps in
-      the engine's TODO), the app's taps. To do: (1) the
-      marker-to-square table (the engine's - never built; tools/cluebook/markers.py's digits were 4 in 5 right) and
-      with it the linking - a tap on a marker scrolls the key, a tap on an entry lights its square yellow; (2) a book
-      with no text (GOG Secret / Gateway): the key's page beside the map, opened one column wide at the key's start;
-      (3) done v0.68.0 - the handhelds' split view (`markview.*`; Tom's device check in his section); (4) the app's
-      (0.55.0): two screens, the map on the screen that shows it larger. Left: the marker table's gaps (the engine's
-      TODO) and Tom's word on the GameBanshee report (nothing from it goes in until he says).
-      Tom, 2026-12-07 18:07, for the table: read the numbers off the maps **at the highest resolution there is, and
-      sharpened**; **check the result against GameBanshee's maps and other walkthroughs** (they note most of what the
-      cluebooks mark); "you might even want to include extra marks from gamebanshee and other walkthroughs" - places
-      the cluebook doesn't number (positions and our own short words: nothing copied).
+- [x] **The Map Markers view** (Tom, 2026-12-07): built v0.65.0 - v0.68.0 (the app's split view, the no-text books'
+      key page, the marker table's taps, the handhelds' `markview.*`); GameBanshee and the walkthroughs left alone (Tom,
+      2026-12-11). What is left of the markers is the engine's (its docs/TODO.md "The cluebook maps").
