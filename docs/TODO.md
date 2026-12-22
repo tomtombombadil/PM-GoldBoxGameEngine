@@ -73,11 +73,6 @@ a finished one moves to Done.
       and under it (720 x 720), the figures read at the middle zoom. Not yet seen: a 1 x 2 troll, an ally, a mark.
 - [x] v0.58.0 (engine 0.264.4, the other session's, with the pin): **Restoration and No Race Limits** - the cheat
       takes Restoration's own race limits away too.
-- [ ] **Developer Mode**: the Dark Queen lists no maps (the engine's `dev_maps` has no HLIB yet - the CYD's TODO "Open:
-      the Dark Queen's maps (HLIB) in dev_maps"). Done 2026-12-05: on by buttons and Jump to Map in PoolRad (21 maps),
-      Curse (19), Darkness (32), Champions (17), Gateway (22), Treasures (6); exports 8.7 - 21.7 KB (the relay's 3 MB
-      is far off); one Export through the live relay ("SENT 1", the logs inbox). Knights' save opens mid-fight (Dev
-      Mode rightly refuses there), Secret's at a temple's question - their stock saves, not faults.
 - [ ] **Gateway's wilderness by buttons** (the one battlefield left - Done's 2026-12-11 line): a save past the Krakens'
       capture (the play-through party's, or the playsim through script 2) walked out of a town by the port's buttons.
 - [ ] **Switches' effects in a game, through the port** - 2026-12-11 (Tom: "Continue with the testing gaps"), each by
@@ -144,6 +139,9 @@ a finished one moves to Done.
       from Tom's fork of PortsMaster/PortMaster-New, branch `goldbox`.
 
 ## Done
+- [x] v0.77.0 (engine 0.281.1; Tom, 2026-12-21: "complete all those map functions"): the Flying Citadel's tower levels each
+  its own map (its drawing, marker and key), Manshoon's markers 17 - 20; `kStamp` 29. The Developer Mode line ("the Dark
+  Queen lists no maps") taken off: engine 0.275.0 reads its maps (`dev_maps`' HLIB branch).
 - [x] 2026-12-21 (Tom: "Prune the stale entries"): taken off - the handheld checks of v0.10.0 (a 1:1 screen), v0.12.1
       (Knulli's Quit), v0.12.12 (PoolRad's wilderness pad) and v0.44.0 (the key a page at a time - replaced by v0.68.0's
       Map Markers view), the keys-and-markers line (the engine's TODO holds what is left), the Map Markers view's

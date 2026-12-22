@@ -3,6 +3,17 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.77.0] - 2026-12-21
+
+Built on the CYD engine 0.281.1 (was 0.280.2). Tom: "complete all those map functions".
+
+- **Champions' Flying Citadel: every tower level its own map.** The game plays all seventeen levels of its three
+  towers in two small rooms of one map; the Map / Party display now shows the level the party is on - the cluebook's
+  own drawing of that level, its marker and its key - and changes as the party climbs.
+- **Pools of Darkness, Manshoon's Tower: markers 17 - 20** (the Gelt's gaze, the Lower Chamber, the passage, the
+  Palatial Chamber) are on the map where the game runs them.
+- The cluebook maps are made again once at the next start (`kStamp` 29).
+
 ## [0.76.2] - 2026-12-21
 
 Built on the CYD engine 0.280.2 (was 0.280.1). Nothing of the port's own. A player's Send Logs (Champions of Krynn,

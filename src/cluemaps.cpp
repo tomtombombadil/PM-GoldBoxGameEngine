@@ -50,7 +50,9 @@ constexpr char kList[] = "CLUEMAPS.TXT";
 // and Kernen Base, Pools' Upper Tower and Ruined City, Pool of Radiance's levels each their own.
 // "25" (0.71.0, engine 0.274.0): Vingaard Keep's inn in its picture, Manshoon's Tower's upper rooms no longer under
 // blank paper - the pictures made again.
-constexpr char kStamp[] = "28";
+// "29" (0.77.0, engine 0.281.1): the Flying Citadel's tower levels each a map of its own (GEO3 202 - 219), Manshoon's
+// Tower's markers 17 - 20.
+constexpr char kStamp[] = "29";
 std::string names_key, names_text;      // (CLUEMAPS.TXT as last read: name())
 
 // A PDF on the device's own disc (jour::documents gives the host's paths)
