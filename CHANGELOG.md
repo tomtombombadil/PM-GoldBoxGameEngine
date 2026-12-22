@@ -3,6 +3,20 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.80.0] - 2026-12-22
+
+Built on the CYD engine 0.284.0 (was 0.283.0) - the rest of the cluebook key sections that had no map, each looked at
+on its page. The cluebook maps are made again at the next start (the stamp "32").
+
+- **Pools of Darkness: the Cave of the Beholder** (its six drawings - the Outer Chambers, the Hall of the Dead, the
+  Labyrinth, Arcam's Antechambers, the Sentinel Halls, Arcam's Chamber - each where it lies in the game's map) and
+  **Descent to the Depths**, with their keys and markers.
+- **Pool of Radiance: Sorcerer's Island Level 1** (its two halves and the corridor between), key and markers.
+- **Keys with no grid map in the book**, now shown by the star: the Dark Queen's Hulderfolk Wood and the Abyss,
+  Gateway's Final Combat. Secret's Temple of Tyr key no longer listed twice.
+- Still not placed (the engine's docs/TODO.md): Pools' Web Dimension and Moander minis, Dark Phlan, Hulderfolk Wood's
+  picture.
+
 ## [0.79.0] - 2026-12-22
 
 Built on the CYD engine 0.283.0 (was 0.282.0). Tom: "Why do you seem to think there are map keys without maps? ...

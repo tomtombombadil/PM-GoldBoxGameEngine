@@ -55,7 +55,9 @@ constexpr char kList[] = "CLUEMAPS.TXT";
 // "30" (0.78.0, engine 0.282.0): the Dark Queen's Tower of Flame Level 0 its own map (GLB 162).
 // "31" (0.79.0, engine 0.283.0): Death Knights' Graveyard, Voice Wood, Dulcimer, Shipwreck, Father of Trees, Cursed
 // Village; Pools' Huts, Way House, Moander's Heart.
-constexpr char kStamp[] = "31";
+// "32" (0.80.0, engine 0.284.0): Pools' Cave of the Beholder and Descent to the Depths, PoolRad's Sorcerer's Island
+// Level 1; keys joined for the Dark Queen's Hulderfolk Wood / the Abyss and Gateway's Final Combat.
+constexpr char kStamp[] = "32";
 std::string names_key, names_text;      // (CLUEMAPS.TXT as last read: name())
 
 // A PDF on the device's own disc (jour::documents gives the host's paths)
