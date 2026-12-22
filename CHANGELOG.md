@@ -3,6 +3,23 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.79.0] - 2026-12-22
+
+Built on the CYD engine 0.283.0 (was 0.282.0). Tom: "Why do you seem to think there are map keys without maps? ...
+The Death Knights Graveyard map is on page 27, the map key for it starts right below the map". He was right: the maps
+were in the book; the search had scored them low (fences drawn dotted, arches, a mini drawn apart) and nobody looked.
+
+- **Death Knights: every map in the cluebook now shown** - the Graveyard, Voice Wood, Dulcimer (Cerberus's streets in
+  the game, its own drawing and key in the book), the Shipwreck, Father of Trees and the Cursed Village, each with its
+  map key and markers.
+- **Pools of Darkness**: the Small Set of Huts, the Way House and Moander's Heart, with their keys and markers (the
+  heart's entry 10 had been joined to 9).
+- The cluebook maps are made again at the next start (`kStamp` "31").
+- Still to do (the engine's docs/TODO.md): the Cave of the Beholder (six pieces), the Web Dimension and Moander minis,
+  Descent to the Depths, Dark Phlan; the Dark Queen's Hulderfolk Wood and Abyss; Gateway's Final Combat; PoolRad's
+  Sorcerer's Island Level 1; Secret's Temple of Tyr D.
+- Checked: the engine's host tests and map checks; the new pictures with the game's walls over them; the smoke test.
+
 ## [0.78.0] - 2026-12-21
 
 Built on the CYD engine 0.282.0 (was 0.281.1). Tom: "continue on and complete as many of them as you can".

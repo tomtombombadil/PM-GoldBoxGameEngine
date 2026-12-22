@@ -53,7 +53,9 @@ constexpr char kList[] = "CLUEMAPS.TXT";
 // "29" (0.77.0, engine 0.281.1): the Flying Citadel's tower levels each a map of its own (GEO3 202 - 219), Manshoon's
 // Tower's markers 17 - 20.
 // "30" (0.78.0, engine 0.282.0): the Dark Queen's Tower of Flame Level 0 its own map (GLB 162).
-constexpr char kStamp[] = "30";
+// "31" (0.79.0, engine 0.283.0): Death Knights' Graveyard, Voice Wood, Dulcimer, Shipwreck, Father of Trees, Cursed
+// Village; Pools' Huts, Way House, Moander's Heart.
+constexpr char kStamp[] = "31";
 std::string names_key, names_text;      // (CLUEMAPS.TXT as last read: name())
 
 // A PDF on the device's own disc (jour::documents gives the host's paths)
