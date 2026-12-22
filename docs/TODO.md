@@ -57,7 +57,7 @@ a finished one moves to Done.
       download links; keep the Buck Rogers name out of the port's title.
 
 ## Claude
-- [ ] **The cluebook maps' open work** (markers not placed, the Dark Queen's maps, exits / stairs, the books' layouts)
+- [ ] **The cluebook maps' open work** (markers not placed, the Dark Queen's maps, exits, the books' layouts; stairs drawn 0.78.0)
       is the engine's - its docs/TODO.md "The cluebook maps"; here the pin moves and the handhelds' view takes it.
 - [x] v0.71.2 (engine 0.274.2; Tom, 2026-12-08): Treasures' magic-user training offered no spell - a new magic-user
       had been given every spell of levels 1 - 3 (Darkness's rule); now it chooses them as the original (four for every

@@ -425,6 +425,43 @@ void draw_map(int zx, int zy, int zw, int zh, bool square)
                         }
                         continue;
                     }
+                    // Stairs (Tom, 2026-11-30: "option A's rungs", up / down; no portal symbol unless the game's story
+                    // calls it a portal): a side whose step the game turns into a move elsewhere on the map
+                    // (play::map_portal - the Flying Citadel's stairs, Curse's Teshwave ruins' doors). Said "up",
+                    // "down" or "stair": the wall opened and rungs stepping into the square (1 - 3 by its size), and
+                    // where a square is 11 pixels or more a chevron for up / down - in place of the door; a move that
+                    // says neither (a door between a packed map's parts): a plain door, never one-way
+                    int ptx = 0, pty = 0, said = 0;
+                    const bool portal = !lay && play::map_portal(x, y, d, &ptx, &pty, &said);
+                    if (portal && (said & 7)) {
+                        // (an opening in the wall, as an archway's; the rungs gold - every door's colour - across the
+                        // opening's width, stepping into the square; with room, a chevron past them: its tip toward the
+                        // wall for up, away from it for down)
+                        if (across) put(lx + q, ly, n, 1, video::kBlack);
+                        else put(lx, ly + q, 1, n, video::kBlack);
+                        const int in = d == 0 || d == 6 ? 1 : -1;   // (into this square from the line)
+                        const int gap = P >= 10 ? 2 : P >= 6 ? 2 : 1, rungs = P >= 10 ? 3 : P >= 5 ? 2 : 1;
+                        for (int k = 1; k <= rungs; ++k) {
+                            const int t = in * (k * gap - (gap - 1));
+                            if (across) put(lx + q, ly + t, n, 1, video::kGold);
+                            else put(lx + t, ly + q, 1, n, video::kGold);
+                        }
+                        if (P >= 11 && (said & 3)) {
+                            const int base = rungs * gap + 2, mid = L / 2;
+                            for (int k = 0; k <= 2; ++k) {
+                                // (up: the tip at the row nearest the wall; down: the farthest)
+                                const int row = (said & 1) ? base + k : base + 2 - k, t = in * row;
+                                if (across) {
+                                    put(lx + mid - k, ly + t, 1, 1, video::kGold);
+                                    put(lx + mid + k, ly + t, 1, 1, video::kGold);
+                                } else {
+                                    put(lx + t, ly + mid - k, 1, 1, video::kGold);
+                                    put(lx + t, ly + mid + k, 1, 1, video::kGold);
+                                }
+                            }
+                        }
+                        continue;
+                    }
                     // A one-way door (Tom, 2026-11-27): passable from this square, the same wall solid from the
                     // next - half a door on this side, an arrow into the next square pointing away from the wall
                     const int nx = x + geo::dx(d), ny = y + geo::dy(d), back = (d + 4) & 7;
@@ -433,8 +470,8 @@ void draw_map(int zx, int zy, int zw, int zh, bool square)
                     int nsx = 0, nsy = 0;
                     const bool beside = !lay || (spot(nx, ny, &nsx, &nsy) && nsx == sx + geo::dx(d) * cw &&
                                                  nsy == sy + geo::dy(d) * ch);
-                    const bool oneway = beside && nx >= 0 && ny >= 0 && nx < m->w && ny < m->h && geo::wall(*m, nx, ny, back) &&
-                                        !geo::door(*m, nx, ny, back);
+                    const bool oneway = !portal && beside && nx >= 0 && ny >= 0 && nx < m->w && ny < m->h &&
+                                        geo::wall(*m, nx, ny, back) && !geo::door(*m, nx, ny, back);
                     // (which side of the line this square is: +1 below / right of it, -1 above / left)
                     const int here = d == 0 || d == 6 ? 1 : -1;
                     auto arrow = [&]() {

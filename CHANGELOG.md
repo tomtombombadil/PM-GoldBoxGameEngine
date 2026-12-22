@@ -3,6 +3,22 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.78.0] - 2026-12-21
+
+Built on the CYD engine 0.282.0 (was 0.281.1). Tom: "continue on and complete as many of them as you can".
+
+- **Stairs drawn on the map.** Where a step takes the party up or down stairs to another part of the same map (the
+  Flying Citadel's towers, and the like in other games), the drawn map shows the wall opened with a ladder's rungs in
+  place of a door, and where the squares are large enough a chevron for up or down (Tom's "option A's rungs",
+  2026-11-30). A step that moves the party elsewhere without stairs is drawn as a plain door - never a one-way door.
+  (`src/panel.cpp` draw_map, from the engine's `play::map_portal`.)
+- **The Flying Citadel's ground stairs found** (the engine): its two towers' ground stairs and a box's up stair had
+  been drawn as one-way doors.
+- **The Dark Queen's Tower of Flame, Level 0** shown as the cluebook draws it, with its key and markers, before the
+  Abyss (the same squares are Level 4 after it). The cluebook maps are made again at the next start (`kStamp` "30").
+- Checked: the port's drawn map in the Flying Citadel (a save there), at 1280 x 720 and 1920 x 1080; the engine's
+  checks (EVPART citadel, queentower).
+
 ## [0.77.0] - 2026-12-21
 
 Built on the CYD engine 0.281.1 (was 0.280.2). Tom: "complete all those map functions".

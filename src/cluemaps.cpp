@@ -52,7 +52,8 @@ constexpr char kList[] = "CLUEMAPS.TXT";
 // blank paper - the pictures made again.
 // "29" (0.77.0, engine 0.281.1): the Flying Citadel's tower levels each a map of its own (GEO3 202 - 219), Manshoon's
 // Tower's markers 17 - 20.
-constexpr char kStamp[] = "29";
+// "30" (0.78.0, engine 0.282.0): the Dark Queen's Tower of Flame Level 0 its own map (GLB 162).
+constexpr char kStamp[] = "30";
 std::string names_key, names_text;      // (CLUEMAPS.TXT as last read: name())
 
 // A PDF on the device's own disc (jour::documents gives the host's paths)
