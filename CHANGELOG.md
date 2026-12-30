@@ -3,6 +3,18 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.81.2] - 2026-12-30
+
+Built on the CYD engine 0.285.1 (was 0.285.0).
+
+- **Pools of Darkness's overland map can be walked.** The D-Pad goes the way you press: Up is north, Down south, Left west,
+  Right east. It used to turn the party instead, so Up went whichever way it faced.
+- **Move stays on** on the overland maps of Pools of Darkness, Champions of Krynn and Death Knights of Krynn until you
+  press B, as in the original games - through steps, "Do you enter?", fights and towns. It used to end after every square.
+- On those maps and The Dark Queen of Krynn's, L2 / R2 are south-west / south-east (L1 / R1 were north-west /
+  north-east already).
+- The Healer and Merchant cheats opened on an overland map: the picture has its frame again.
+
 ## [0.81.1] - 2026-12-30
 
 - **X closes the Enhanced Map/Party Display** where it slides out over the game (4:3 screens): from the party, the map, a

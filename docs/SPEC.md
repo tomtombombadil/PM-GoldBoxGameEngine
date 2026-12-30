@@ -86,8 +86,12 @@ direction keys (`play::fight_dir`, `fight_select`), typed keys
   The Dark Queen's and PoolRad's / Gateway's overland: the D-pad steps at
   once. Where the engine's keys step instead of turning (`play::move_keys`,
   v0.12.12): PoolRad's wilderness - Up / Down / Left / Right = north /
-  south / west / east; Champions' and the Dark Queen's maps the same, and
-  L1 / R1 = north-west / north-east.
+  south / west / east; Champions', Death Knights', the Dark Queen's and
+  (v0.81.2) Darkness's maps the same, L1 / R1 = north-west / north-east,
+  L2 / R2 = south-west / south-east. **Move stays on until B** - through
+  steps, questions, fights and towns (engine 0.285.1, as the originals).
+  Gateway's and Treasures' overlands turn and step as a 3D map does (their
+  originals too). `tools/overland_test.py` checks each.
 - **L2 / R2** (Tom, 2026-11-14): no side-steps on the buttons - L2 / R2
   move the list's line while L1 / R1 move the menu's word, so both of a
   screen's highlights are at hand and the D-pad keeps walking. Look is on

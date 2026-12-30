@@ -80,8 +80,8 @@ and maintains it; it is the primary output of the Claude Project
   follows this; the engine's own music lines are put into it by `scan_music` (main.cpp), the journal's by
   `progress` (jour.cpp).
 - **Overlands where the keys step** (v0.12.12; the engine's `play::move_keys()`): PoolRad's wilderness (Steps4) and
-  Champions' / the Dark Queen's maps (Steps6) - the D-pad's Left / Right are StepLeft / StepRight there (west /
-  east), on Steps6 L1 / R1 the diagonals; `game_dir` / `BL1` in main.cpp. A new overland kind in the engine gets
+  Champions' / Knights' / the Dark Queen's / Darkness's maps (Steps6) - the D-pad's Left / Right are StepLeft / StepRight there (west /
+  east), on Steps6 L1 / R1 / L2 / R2 the four diagonals; `game_dir` / `BL1` in main.cpp. A new overland kind in the engine gets
   its D-pad here in the version that moves the pin - try all four directions by buttons.
 - **The Enhanced Map/Party Display's map asks the engine** for what isn't in the map's bytes: `play::map_secret` (the S), `play::map_place`
   (an overland's places, orange; the legend reads "Place" then) - `panel.cpp` `draw_map`, both in its signature.
@@ -536,6 +536,13 @@ and maintains it; it is the primary output of the Claude Project
   false is a place this port can't move (v0.9.1: the Krynn / Darkness
   overland). The ARM program can be run here too: qemu-user plus an arm64
   SDL2 sysroot unpacked from Ubuntu's ports debs (`qemu-aarch64 -L <root>`).
+- **`tools/overland_test.py <binary> <games copy> <n> <out> [WxH] [marker|compass|turns]`** (Tom, 2026-12-30: "The
+  game is unplayable with the overland map like this. How did you playtest this game" - Darkness's D-pad turned the
+  party, Up went west, and Move had to be picked for every square, unseen since v0.9.1): each overland by a player's
+  buttons - the marker must go **the way pressed**, square after square on one Move, through questions and a fight,
+  then B, Encamp, back. Run it for every game with an overland before a release that moves the engine near a step, a
+  menu or a script's end. **"The party moved" is never the check: which way, and how many presses a player needs.**
+  A play-through driven by a script is never reported as "played" - say it checked the events, not the controls.
 - `tools/save_test.py <binary> <games copy> <n> <out>` (v0.10.2): save,
   quit the port, start anew, load - the same place? The binary may be the
   ARM program's qemu wrapper. `tools/monkey_test.py <sanitizer build>

@@ -118,7 +118,9 @@ Start, Select. Sticks and touch screens are optional extras.
 | Select + Start | Quit (PortMaster's usual) |
 
 On an overland map with a marker (Champions of Krynn, Death Knights of
-Krynn, Pools of Darkness): choose **Move**, then the D-Pad steps; B ends it.
+Krynn, Pools of Darkness): choose **Move**, then the D-Pad steps north, south,
+east and west, and L1 / R1 / L2 / R2 the four diagonals, until B ends it (then
+Encamp). The Dark Queen of Krynn steps the same way without choosing Move.
 
 In a fight, while a fighter moves or aims: the D-Pad steps (two directions
 together = a diagonal), L1 / R1 / L2 / R2 are the four diagonals, A ends the

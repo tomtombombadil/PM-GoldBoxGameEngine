@@ -1983,7 +1983,7 @@ std::vector<HelpLine> help_lines()
         {"Select", "Pointer: D-Pad moves it,"},
         {"", "Confirm taps, Back ends"},
         {"Start", "This menu"},
-        {"In a fight:", ""},
+        {"In a fight, on an overland:", ""},
         {"D-Pad", "Move / aim (two = diagonal)"},
         {"L1 R1", "Up-left / up-right"},
         {"L2 R2", "Down-left / down-right"},
@@ -6252,7 +6252,8 @@ void press(int b)
             else panel::next();
         }
         break;
-    // (Champions' / the Dark Queen's overland, walking: north-west / north-east, as in a fight)
+    // (the Krynn games' / Darkness's overland, walking: L1 / R1 north-west / north-east, L2 / R2 south-west /
+    // south-east, as in a fight)
     case BL1:
         if (fight) play::fight_dir(7, cv);
         else if (cfg.pad_moves && play::walking() && play::move_keys() == play::MoveKeys::Steps6) play::act(play::Act::TurnLeft, cv);
@@ -6267,10 +6268,12 @@ void press(int b)
     // and the list's line - are both at hand while the D-pad walks)
     case BL2:
         if (fight) play::fight_dir(5, cv);
+        else if (cfg.pad_moves && play::walking() && play::move_keys() == play::MoveKeys::Steps6) play::overland_dir(5, cv);
         else play::nav(play::Nav::Up, cv);
         break;
     case BR2:
         if (fight) play::fight_dir(3, cv);
+        else if (cfg.pad_moves && play::walking() && play::move_keys() == play::MoveKeys::Steps6) play::overland_dir(3, cv);
         else play::nav(play::Nav::Down, cv);
         break;
     default: break;
@@ -7052,6 +7055,18 @@ void drive_answer()
            playing && play::fight_pad() ? 1 : 0, playing ? static_cast<int>(play::input()) : 0, jour::active() ? 1 : 0,
            jlist_open ? 1 : 0, menu_open ? 1 : 0, quick_open ? 1 : 0, notice.open ? 1 : 0, panel::open() ? 1 : 0, panel::docked_on() ? 1 : 0, in_title() ? 1 : 0, markview::selected(), canvas_sum(),
            playing ? play::pos_x() : 0, playing ? play::pos_y() : 0, playing ? play::dir() : 0, l1, l2);
+    // (the picture's 8 x 8 cells above the text box, a byte's sum each: where did an overland's marker go -
+    // tools/overland_test.py)
+    if (playing) {
+        printf("[cells] ");
+        for (int r = 0; r < 17; ++r)
+            for (int c = 0; c < 40; ++c) {
+                uint32_t h = 2166136261u;
+                for (int i = 0; i < 64; ++i) h = (h ^ cv.get(c * 8 + i % 8, r * 8 + i / 8)) * 16777619u;
+                printf("%02x", (h ^ (h >> 13)) & 0xFF);
+            }
+        printf("\n");
+    }
     {
         // (what the ENGINE has switched on now - asked of the engine, not of the port's settings:
         // tools/switch_test.py flips a menu line in a game and reads these)

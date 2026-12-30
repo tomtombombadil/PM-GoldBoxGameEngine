@@ -47,6 +47,7 @@ class Port:
                 head, _, desc = line[8:].partition(" desc=")
                 self.st = dict(kv.split("=", 1) for kv in head.split(" ") if "=" in kv)
                 self.st["desc"] = desc
+            elif line.startswith("[cells]"): self.cells = line[8:]
             elif line.startswith("[engine]"): self.eng = {k: int(v, 16) for k, v in (kv.split("=") for kv in line[9:].split())}
             elif line.startswith("M|"): menu.append(line[2:])
             elif line.startswith("T|"): text.append(line[2:42])

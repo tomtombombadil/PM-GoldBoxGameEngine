@@ -139,6 +139,10 @@ a finished one moves to Done.
       from Tom's fork of PortsMaster/PortMaster-New, branch `goldbox`.
 
 ## Done
+- [x] v0.81.2 (engine 0.285.1; Tom, 2026-12-30: Darkness's overland "unplayable", "the d-pad up moves west"): the D-pad's
+      ways and Move staying on. By `tools/overland_test.py`'s buttons at 640 x 480: Darkness, Champions, Knights and
+      the Queen 24 of 24 presses the way pressed; Gateway, Treasures (turn and step) and PoolRad's wilderness (four
+      ways) as they should. 0.81.1 fails the same test. DOSBox beside it: Darkness, Champions, Gateway, Treasures.
 - [x] v0.81.1 (Tom, 2026-12-30, issue #3): X closes the slide-out (4:3) from any view, the next Y at Party; X alone at 16:9 /
   1:1; v0.81.0's changes to Y taken back. Seen by buttons in Darkness: at 640 x 480 from Party, Map, the Map Markers
   view, the text key and in a fight from Party and Battle; at 1280 x 720 and 720 x 720 X only switches 3D / Area.
