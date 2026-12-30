@@ -1013,6 +1013,7 @@ void battle_new() { bfollow = true; bcx = bcy = -1; }
 
 bool open() { return view != View::None; }
 bool docked_on() { return side_shown; }
+bool slides() { return !docked(); }
 void close() { view = View::None; }
 
 void leave()

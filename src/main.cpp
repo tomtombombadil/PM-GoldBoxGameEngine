@@ -79,6 +79,11 @@ namespace {
 
 // ---- Buttons ---------------------------------------------------------------
 enum Btn : uint8_t { BUp, BDown, BLeft, BRight, BA, BB, BX, BY, BL1, BR1, BL2, BR2, BStart, BSelect, BCount };
+// The map's key was opened by Y from the map (its Y pages it, then puts everything away; X does at once)
+bool key_by_y = false;
+// X puts the key away with the display behind it - only where that slides out over the game (Tom, 2026-12-30; open()
+// is the slide-out alone, and stays so under the Map Markers view, whose own wide layout has no room beside it)
+bool x_closes() { return key_by_y && panel::open(); }
 const char* const kBtnNames[BCount] = {"up", "down", "left", "right", "a", "b", "x", "y",
                                        "l1", "r1", "l2", "r2", "start", "select"};
 
@@ -1010,7 +1015,7 @@ enum MenuItem : uint8_t {
     MFix,                                   // a game's fixes (arg: rules::Fix)
     MHealer, MMerchant, MSanctuary, MTrainer, MEditor, MMaxHp, MNoRace, MAutoId, MWeak, MStackAc,   // Cheats (MEditor: the Character Editor)
     MQuickOn, MQuick,                       // Quick Actions
-    MControls, MPadMoves, MYKey, MSwap, MTouchPad, MPadSize, MPadAlpha,   // Controls (the last three: a touch screen's)
+    MControls, MPadMoves, MSwap, MTouchPad, MPadSize, MPadAlpha,   // Controls (the last three: a touch screen's)
     MRescan, MClean, MDevice, MUpdate, MSendLogs, MReplyAddr, MFolder, MAbout, MChangeLog,   // System (MFolder, MAbout, MChangeLog: Android's)
     MDevPg, MDevOn, MDevRestore, MDevJump, MDevHere, MDevDoors, MDevWhere, MDevFights, MDevWalls, MDevExport,
     MDevImport, MDevMap, MDevDoor,          // Developer Mode (System's, once unlocked; MDevMap / MDevDoor: arg the row)
@@ -1262,8 +1267,6 @@ void menu_build()
             add(MPadSize);
             if (!shell::on()) add(MPadAlpha);
         }
-        // (the handhelds' Y button alone: the Android app has its star button for the key)
-        if (!shell::on()) add(MYKey);
         break;
     case Page::System:
 #ifdef __ANDROID__
@@ -1402,7 +1405,6 @@ void menu_label(const MItem& it, char* out, size_t cap)
     case MMusicVol: snprintf(out, cap, "Music Volume: %d%%", cfg.music_volume); break;
     case MFont: snprintf(out, cap, "Game Font: %s", kFont[cfg.font]); break;
     case MPadMoves: snprintf(out, cap, "D-Pad Walks: %s", cfg.pad_moves ? "On" : "Off"); break;
-    case MYKey: snprintf(out, cap, "Map Key on Y: %s", cfg.y_key ? "On" : "Off"); break;
     case MSwap: snprintf(out, cap, "Confirm Button: %s", confirm_name()); break;
     case MTouchPad: snprintf(out, cap, "On-Screen Buttons: %s", kTouchPad[cfg.touch_pad % 3]); break;
     case MPadSize: snprintf(out, cap, "Button Size: %s", kPadSize[cfg.pad_size % 4]); break;
@@ -1586,9 +1588,6 @@ const char* menu_help(const MItem& it)
         return words.c_str();
     }
     case MControls: return "What each button does.";
-    case MYKey:
-        return "On: Y shows the party, the map, the map's key from your cluebook, then puts them away. Off: Y leaves "
-               "the key out.";
     case MRolls: return "Fights show the dice behind each message: to hit, needed, damage, saves.";
     case MAutoJoin: return "An item taken from a treasure joins the same thing its taker already carries. Off: Join by hand.";
     case MSaveInfo: return "Save / Load Which Game shows the highlighted slot's save: when, where, the party, its map. Empty slots grey.";
@@ -1979,7 +1978,7 @@ std::vector<HelpLine> help_lines()
         {b, "Back / the menu's Exit"},
         {"L1 R1", "Menu word left / right"},
         {"L2 R2", "List line up / down"},
-        {"X", "Area map"},
+        {"X", !shell::on() && playing && panel::slides() ? "Area (closes Map / Party)" : "Area map"},
         {"Y", "Map / Party"},
         {"Select", "Pointer: D-Pad moves it,"},
         {"", "Confirm taps, Back ends"},
@@ -2586,7 +2585,7 @@ void draw_frame()
     if (markview::active() && !menu_open) {
         // (the handhelds' Map Markers view - Tom, 2026-12-07: the map large, its key beside it)
         char hint[41];
-        snprintf(hint, sizeof hint, "Up/Dn: Marker  Lt/Rt: Zoom  %s: Back", back_name());
+        snprintf(hint, sizeof hint, x_closes() ? "Up/Dn:Marker Lt/Rt:Zoom X:Close %s:Back" : "Up/Dn: Marker  Lt/Rt: Zoom  %s: Back", back_name());
         markview::draw(hint);
         if (notice.open) draw_notice();
         video::set_labels(nullptr, 0);
@@ -2596,7 +2595,7 @@ void draw_frame()
     if (jour::active() && !menu_open) {
         // (an entry: the viewer's own frame - the game's text screen or a page; the Android app's viewer is over the
         // game, which stays as it was)
-        const bool canvas = shell::on() ? true : jour::draw(cv);
+        const bool canvas = shell::on() ? true : jour::draw(cv, x_closes());
         if (notice.open && !app) draw_notice();
         video::set_labels(nullptr, 0);
         video::present(canvas ? &cv : nullptr);
@@ -3282,16 +3281,10 @@ void continue_note()
 }
 
 
-// The key was opened by Y from the map (its Y pages it, then puts everything away)
-bool key_by_y = false;
-// The key was just left by Back for the map: the next Y puts the panel away, not the key up again (issue #3 - paging
-// a long key to its end was the only way out of Y's round); any other button in between, and Y opens the key again
-bool key_left = false;
 
 void leave_game()
 {
     if (!playing) return;
-    key_left = false;
     continue_note();
     dev_game_left();
     if (jour::active()) {
@@ -3654,6 +3647,19 @@ void jlist_press(int b)
     }
 }
 
+// X in the map's key that Y opened: the key and the Enhanced Map/Party Display behind it away at once, however long
+// the key (Tom, 2026-12-30, issue #3)
+void key_away()
+{
+    if (markview::active()) markview::close();
+    if (jour::active()) {
+        jour::close(cv);
+        shell::text(shell::ChJournal, "");
+    }
+    if (key_by_y) panel::hide();
+    key_by_y = false;
+}
+
 // The handhelds' Map Markers view: Up / Down an entry, the shoulders a page, Left / Right the map's zoom out / in
 // (Tom, 2026-12-12); Y (it was opened by Y from the map) puts
 // it and the Enhanced Map/Party Display away - Party > Map > Key > away, as before; A / B back to the map
@@ -3673,10 +3679,12 @@ void markview_press(int b)
         if (key_by_y) panel::hide();
         key_by_y = false;
         break;
+    case BX:
+        if (x_closes()) key_away();
+        break;
     case BA:
     case BB:
         markview::close();
-        key_left = key_by_y;
         key_by_y = false;
         break;
     default: break;
@@ -3708,8 +3716,12 @@ void journal_press(int b)
             panel::hide();
             break;
         }
-        // fall through
-    case BX: jour::zoom(); break;
+        jour::zoom();
+        break;
+    case BX:
+        if (x_closes()) key_away();
+        else jour::zoom();
+        break;
     case BA:
         if (!jour::at_end()) {
             jour::page(1);
@@ -3717,8 +3729,7 @@ void journal_press(int b)
         }
         // fall through
     case BB:
-        key_left = key_by_y;        // (B: the key closed, the map back - the panel stays on it; Y then puts it away)
-        key_by_y = false;
+        key_by_y = false;           // (B: the key closed, the map back - the panel stays on it)
         jour::close(cv);
         shell::text(shell::ChJournal, "");
         journal_next();         // (the next one mentioned, if there was one)
@@ -4432,7 +4443,6 @@ void menu_change(int step)
         if (playing && !menu_dry) apply_options();
         break;
     case MPadMoves: cfg.pad_moves = !cfg.pad_moves; break;
-    case MYKey: cfg.y_key = !cfg.y_key; break;
     case MRotation:
         cfg.rotation = static_cast<uint8_t>((cfg.rotation + (step < 0 ? 2 : 1)) % 3);
         if (!menu_dry) rotation_apply();
@@ -6162,7 +6172,6 @@ void press(int b)
         menu_press(b);
         return;
     }
-    if (b != BY) key_left = false;
     if (markview::active() && b != BStart) {
         markview_press(b);
         return;
@@ -6227,15 +6236,19 @@ void press(int b)
         if (!play::back(cv) && play::exit_point(&x, &y)) canvas_tap(x, y);
         break;
     }
-    case BX: play::act(play::Act::Area, cv); break;
+    case BX:
+        // (Tom, 2026-12-30, issue #3: the Enhanced Map/Party Display slid out over the game - X puts it away; the
+        // game's Area map otherwise, and always where the display stands beside or under the game. The Android
+        // app's display is its own)
+        if (!shell::on() && panel::open()) panel::hide();
+        else play::act(play::Act::Area, cv);
+        break;
     case BY:
         if (shell::on()) shell::companion();        // (the Android app's Companion: out / away)
         else {
             // (Tom, 2026-11-30: Party > Map > Key - the map's key in the journal's viewer, when it has one, the
             // map left behind it; Y pages the key, and past its end puts the key and the panel away: journal_press)
-            const bool past = key_left;
-            key_left = false;
-            if (cfg.y_key && !past && panel::at_map() && !play::fighting() && key_open()) key_by_y = true;
+            if (panel::at_map() && !play::fighting() && key_open()) key_by_y = true;
             else panel::next();
         }
         break;

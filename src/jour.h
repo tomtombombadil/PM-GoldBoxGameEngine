@@ -56,7 +56,7 @@ bool at_end();
 // Draws the viewer (the overlay's hint line; the picture page as the
 // backdrop). True: the game canvas is to be shown under the overlay (a
 // text entry in the game's look); false: the backdrop.
-bool draw(pic::Canvas& game);
+bool draw(pic::Canvas& game, bool x_closes = false);     // (x_closes: the map's key Y opened - X puts it away)
 
 // The Android app's own viewer (Tom, 2026-11-25: the journal "Android-ified" - its pictures pinched and panned,
 // its text in Android's type): the open entry for the app - its title, then each piece, a text ("T", its words,

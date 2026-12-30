@@ -36,6 +36,8 @@ void hide();
 bool open();
 // It stands beside the game (a wide panel) or under it (a square one) now
 bool docked_on();
+// It slides out over the game here (4:3 panels) - no room beside or under the game for it to stand in
+bool slides();
 // The game screen is left: nothing beside it either
 void leave();
 // Each frame: slides, redraws when what it shows changed, and puts itself

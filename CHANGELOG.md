@@ -3,6 +3,14 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.81.1] - 2026-12-30
+
+- **X closes the Enhanced Map/Party Display** where it slides out over the game (4:3 screens): from the party, the map, a
+  fight's battle map or the map's key, however long the key is. The next Y starts again at the party (#3). With the
+  display closed, X switches between the 3D view and the game's Area map as always.
+- Where the display always stands beside or under the game (16:9, 1:1), X is unchanged.
+- Y is back as it was before 0.81.0; that version's Map Key on Y setting is gone.
+
 ## [0.81.0] - 2026-12-30
 
 Built on the CYD engine 0.285.0 (was 0.284.0). The nine reports in this repo's Issues, each looked for in every game.

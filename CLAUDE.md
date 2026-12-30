@@ -36,9 +36,14 @@ and maintains it; it is the primary output of the Claude Project
   buttons; Y = the Enhanced Map/Party Display slide-out; no Look button (SPEC 4).
 - **Y's order** (Tom, 2026-11-30, v0.44.0): Party, then the map (a fight: Battle), then the map's key when it has
   one, Y paging it, and past its last page the Enhanced Map/Party Display and the key away - never round to the
-  key's top again (`key_by_y`, `journal_press`; `panel::next` / `hide`). B in the key: the map back - and the next
-  Y puts the panel away, not the key up again (v0.81.0, issue #3; `key_left`); Start - Controls - Map Key on Y: Off
-  leaves the key out. Tom calls the panel "EMPD" for short.
+  key's top again (`key_by_y`, `journal_press`; `panel::next` / `hide`). B in the key: the map back. Tom calls the
+  panel "EMPD" for short.
+- **X closes the panel where it slides out over the game** (Tom, 2026-12-30, issue #3; v0.81.1): the slide-out up (4:3) -
+  X puts it away, from Party, Map, Battle or the key (`x_closes`, `key_away`), and the next Y starts again at Party, never
+  back in the long key; closed - X is the game's Area map. **Where the panel always stands beside / under the game (16:9,
+  1:1) X is left alone**: always the 3D view / Area switch. The point of the panel is that the game plays on under it (the
+  D-pad, A, B go to the game), so Y's own order stays; v0.81.0's changes to Y (B then Y, a Map Key on Y setting) were
+  the wrong answer and are gone - don't bring them back.
 - **The Enhanced Map/Party Display slides in from the RIGHT** (Tom, 2026-11-14: he had
   said left and meant right - the 3D view / fight field stay in sight).
   On wide panels (16:9 and the like) it stands beside the game instead

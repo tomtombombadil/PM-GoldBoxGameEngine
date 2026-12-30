@@ -111,7 +111,7 @@ Start, Select. Sticks and touch screens are optional extras.
 | B | Back: out of a screen or question, or the menu's Exit / delete a letter |
 | L1 / R1 | Menu word left / right while walking |
 | L2 / R2 | List line up / down (the party list while walking) |
-| X | Area map |
+| X | Area map; where the Enhanced Map/Party Display slides out over the game (4:3 screens), X closes it while it is open |
 | Y | The Enhanced Map/Party Display, from the right: auto-map, party, a fight's battlefield (press again for the next, then away; on a wide screen it stands beside the game - Y hides it) |
 | Select | Pointer Mode: the D-Pad moves a pointer, A taps there, B ends it |
 | Start | The port's menu: display, sound, font, controls, updates, logs, exit game |

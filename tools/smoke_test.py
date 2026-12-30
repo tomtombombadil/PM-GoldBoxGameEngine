@@ -39,7 +39,7 @@ MENU_TOUR = ("menu:Display,a,menu:Picture,right,left,b,"
              "menu:AD&D,a,menu:Magic_Missile,right,left,menu:Thrown,a,a,b,"
              "menu:Game_Fixes,a,menu:Every_Game,a,a,a,b,menu:PoolRad,a,a,a,b,menu:Queen,a,a,a,l2,r2,b,b,b,"
              "menu:Cheats,a,menu:Max_Hit,right,left,b,"
-             "menu:Controls,a,menu:Button_Guide,a,b,menu:D-Pad,right,left,menu:Map_Key_on_Y,a,a,menu:Confirm_Button,a,a,"     # (A and B turned round: now B confirms, A is Back)
+             "menu:Controls,a,menu:Button_Guide,a,b,menu:D-Pad,right,left,menu:Confirm_Button,a,a,"     # (A and B turned round: now B confirms, A is Back)
              "menu:System,b,menu:Device,b,a,l2,r2,menu:Back,b,")
 MENU_UPDATE = "start,menu:Check_for_Updates,"   # the Start menu's line
 

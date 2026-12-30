@@ -54,7 +54,6 @@ bool settings_load(const std::string& dir, Settings& s)
         else if (!strcmp(line, "swap_ab")) s.swap_ab = v != 0;
         else if (!strcmp(line, "ab_set")) s.ab_set = v != 0;
         else if (!strcmp(line, "pad_moves")) s.pad_moves = v != 0;
-        else if (!strcmp(line, "y_key")) s.y_key = v != 0;
         else if (!strcmp(line, "journal_font")) s.journal_font = static_cast<uint8_t>(v < 0 || v > 3 ? 0 : v);
         else if (!strcmp(line, "chooser")) s.chooser = static_cast<uint8_t>(v < 0 || v > 2 ? 0 : v);
         else if (!strcmp(line, "rotation")) s.rotation = static_cast<uint8_t>(v < 0 || v > 2 ? 0 : v);
@@ -141,7 +140,6 @@ bool settings_save(const std::string& dir, const Settings& s)
             s.saved_auto_identify ? 1 : 0, s.weak_enemies ? 1 : 0, s.saved_weak_enemies ? 1 : 0);
     fprintf(f, "stacked_ac=%d\nsaved_stacked_ac=%d\n", s.stacked_ac ? 1 : 0, s.saved_stacked_ac ? 1 : 0);
     fprintf(f, "pool_classes=%d\nsaved_pool_classes=%d\n", s.pool_classes ? 1 : 0, s.saved_pool_classes ? 1 : 0);
-    fprintf(f, "y_key=%d\n", s.y_key ? 1 : 0);
     fprintf(f, "clue_maps=%d\nclue_dark=%d\n", s.clue_maps ? 1 : 0, s.clue_dark ? 1 : 0);
     fprintf(f, "developer=%d\ndev_where=%d\ndev_no_fights=%d\ndev_walls=%d\n", s.developer ? 1 : 0, s.dev_where ? 1 : 0,
             s.dev_no_fights ? 1 : 0, s.dev_walls ? 1 : 0);

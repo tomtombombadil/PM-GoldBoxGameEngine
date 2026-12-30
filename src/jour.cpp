@@ -1391,7 +1391,7 @@ void zoom()
     clamp();
 }
 
-bool draw(pic::Canvas& game)
+bool draw(pic::Canvas& game, bool x_closes)
 {
     video::clear();
     char hint[41];
@@ -1409,7 +1409,7 @@ bool draw(pic::Canvas& game)
         snprintf(hint, sizeof hint, "%.20s  %d of %d", title, at % 1000, pages % 1000);
         video::fill(0, video::kH - 8, video::kW, 8, video::kBlack);
         video::text(0, 24, hint, video::kGold);
-        video::text(26, 24, "X Page  B Back", video::kMuted);
+        video::text(26, 24, x_closes ? "X Close B Back" : "X Page  B Back", video::kMuted);
         return true;
     }
     // The picture page: the part of it in view, the backdrop
