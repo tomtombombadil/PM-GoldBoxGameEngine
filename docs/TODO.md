@@ -143,9 +143,8 @@ a finished one moves to Done.
   1:1; v0.81.0's changes to Y taken back. Seen by buttons in Darkness: at 640 x 480 from Party, Map, the Map Markers
   view, the text key and in a fight from Party and Battle; at 1280 x 720 and 720 x 720 X only switches 3D / Area.
 - [x] v0.81.0 (engine 0.285.0; Tom, 2026-12-30: "Review the PM-GoldBoxGameEngine repo Issues and fix them"): #1 - #9, the
-  engine's TODO has eight of them. #3's changes to Y here (taken back in v0.81.1):
-  Map Key on Y. Seen by buttons at 640 x 480 in Darkness with its Steam cluebook: the Map Markers view and the text key
-  (Cluebook Maps off), the switch off and on; the fire elementals moving in the event itself after a load.
+  engine's TODO has eight of them. #3's changes to Y here were taken back in v0.81.1.
+  Seen by buttons at 640 x 480 in Darkness: the fire elementals moving in the event itself after a load.
 - [x] v0.77.0 (engine 0.281.1; Tom, 2026-12-21: "complete all those map functions"): the Flying Citadel's tower levels each
   its own map (its drawing, marker and key), Manshoon's markers 17 - 20; `kStamp` 29. The Developer Mode line ("the Dark
   Queen lists no maps") taken off: engine 0.275.0 reads its maps (`dev_maps`' HLIB branch).
