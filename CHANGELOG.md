@@ -3,6 +3,11 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.81.3] - 2026-12-30
+
+- The Button Guide's new line about the overland maps fits its box.
+- With 0.81.2: Pools of Darkness's overland map can be walked, and Move stays on until B on the overland maps.
+
 ## [0.81.2] - 2026-12-30
 
 Built on the CYD engine 0.285.1 (was 0.285.0).

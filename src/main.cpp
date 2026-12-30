@@ -1988,7 +1988,7 @@ std::vector<HelpLine> help_lines()
         {"L1 R1", "Up-left / up-right"},
         {"L2 R2", "Down-left / down-right"},
         {a, "End the move / Target"},
-        {"On an overland: L1 R1 L2 R2 diagonal", ""},
+        {"Overland: L1 R1 L2 R2 diagonals", ""},
     };
 }
 
