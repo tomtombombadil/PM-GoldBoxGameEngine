@@ -1983,11 +1983,12 @@ std::vector<HelpLine> help_lines()
         {"Select", "Pointer: D-Pad moves it,"},
         {"", "Confirm taps, Back ends"},
         {"Start", "This menu"},
-        {"In a fight, on an overland:", ""},
+        {"In a fight:", ""},
         {"D-Pad", "Move / aim (two = diagonal)"},
         {"L1 R1", "Up-left / up-right"},
         {"L2 R2", "Down-left / down-right"},
         {a, "End the move / Target"},
+        {"On an overland: L1 R1 L2 R2 diagonal", ""},
     };
 }
 
