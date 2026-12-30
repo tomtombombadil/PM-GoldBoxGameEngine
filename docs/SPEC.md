@@ -99,7 +99,8 @@ direction keys (`play::fight_dir`, `fight_select`), typed keys
   under it - the D-pad still walks and the map follows. **Y: Party, then the map (in a fight: Battle), then the
   map's key when the cluebook gives the map one (the journal's viewer, the map behind it), Y a page at a time,
   and past the key's last page everything away** - no going round (Tom, 2026-11-30, v0.44.0; B in the key: back
-  to the map). Beside the game on a wide panel: Y puts the key up, pages it, past its end the panel away; the
+  to the map - and Y pressed next puts everything away, not the key up again: v0.81.0, issue #3; `key_left`).
+  **Map Key on Y: Off** (Start - Controls, `y_key`, on) leaves the key out of Y's round. Beside the game on a wide panel: Y puts the key up, pages it, past its end the panel away; the
   next Y brings it back. Exploring: Map (walls, doors gold short of the corners, locked red, secret
   doors S - the engine's `play::map_secret`, turned on an up-and-down wall - archways an opening with serifs
   (`play::map_arch`), one-way doors half a door on their side and an arrow out the other (the map's bytes;
@@ -501,7 +502,7 @@ game (menu, Quick Actions, editor, journal list, a notice).
     the switches; L1 / R1 or Left / Right a member; A flips (a switch is
     kept at once in `_CYD/QUICK.TXT` by the engine); B back.
   - **Controls** (the port's own): Button Guide, D-Pad Walks, Confirm
-    Button.
+    Button, Map Key on Y (the handhelds').
   - **Rescan Game Files** (top page; in a game: leaves it first).
   - **Clean Up Game Files** (v0.13.0, Tom 2026-11-24; top page, beside
     Rescan; in a game: leaves it first): the engine's `game/tidy.*` on each

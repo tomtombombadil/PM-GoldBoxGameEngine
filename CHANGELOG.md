@@ -3,6 +3,28 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.81.0] - 2026-12-30
+
+Built on the CYD engine 0.285.0 (was 0.284.0). The nine reports in this repo's Issues, each looked for in every game.
+
+- **The hoopak** (Champions, Death Knights, the Dark Queen) is no longer lost when it is shot, and it strikes at a foe
+  next to its holder, as the original's does (#1).
+- **White Mage / Red Mage**: View names the mage's robe in the Krynn games, "Fighter/White Mage" (#2). The Dark Queen's
+  View names the cleric's god too.
+- **Out of Y's round early** (#3): in the map's key, B goes back to the map and the next Y puts it all away. **Map Key on
+  Y: On / Off** (Start - Controls) leaves the key out altogether.
+- **The loot screen shows the treasure** in Champions and Death Knights (#4), and Darkness's on its overland no longer
+  stands over the map.
+- **Fighters who couldn't attack** (#5): a free attack on a foe moving away used up the fighter's own attacks, so nothing
+  happened on its turn. A new Game Fix, **Free Attacks**, leaves them alone. A fighter with none left (slowed) is
+  told so.
+- **Darkness's and Treasures' moving pictures** move again after a saved game is loaded - the earth elemental rises (#6).
+- **Darkness's camp on its overland** has its own screen, as the original; picking a member there no longer prints the
+  names over the map (#7).
+- **Thorne** in Darkness, and the red dragon and Freezfire in Treasures, take up all six of their squares (#8).
+- **The Gelt in Manshoon's tower** (#9): only Traned's silver shield turns its gaze - the party's own mirrors were never
+  meant to, by the cluebook. Her shield never worked in the original either; a new Game Fix, **Traned's Shield**.
+
 ## [0.80.0] - 2026-12-22
 
 Built on the CYD engine 0.284.0 (was 0.283.0) - the rest of the cluebook key sections that had no map, each looked at

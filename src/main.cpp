@@ -1010,7 +1010,7 @@ enum MenuItem : uint8_t {
     MFix,                                   // a game's fixes (arg: rules::Fix)
     MHealer, MMerchant, MSanctuary, MTrainer, MEditor, MMaxHp, MNoRace, MAutoId, MWeak, MStackAc,   // Cheats (MEditor: the Character Editor)
     MQuickOn, MQuick,                       // Quick Actions
-    MControls, MPadMoves, MSwap, MTouchPad, MPadSize, MPadAlpha,   // Controls (the last three: a touch screen's)
+    MControls, MPadMoves, MYKey, MSwap, MTouchPad, MPadSize, MPadAlpha,   // Controls (the last three: a touch screen's)
     MRescan, MClean, MDevice, MUpdate, MSendLogs, MReplyAddr, MFolder, MAbout, MChangeLog,   // System (MFolder, MAbout, MChangeLog: Android's)
     MDevPg, MDevOn, MDevRestore, MDevJump, MDevHere, MDevDoors, MDevWhere, MDevFights, MDevWalls, MDevExport,
     MDevImport, MDevMap, MDevDoor,          // Developer Mode (System's, once unlocked; MDevMap / MDevDoor: arg the row)
@@ -1262,6 +1262,8 @@ void menu_build()
             add(MPadSize);
             if (!shell::on()) add(MPadAlpha);
         }
+        // (the handhelds' Y button alone: the Android app has its star button for the key)
+        if (!shell::on()) add(MYKey);
         break;
     case Page::System:
 #ifdef __ANDROID__
@@ -1400,6 +1402,7 @@ void menu_label(const MItem& it, char* out, size_t cap)
     case MMusicVol: snprintf(out, cap, "Music Volume: %d%%", cfg.music_volume); break;
     case MFont: snprintf(out, cap, "Game Font: %s", kFont[cfg.font]); break;
     case MPadMoves: snprintf(out, cap, "D-Pad Walks: %s", cfg.pad_moves ? "On" : "Off"); break;
+    case MYKey: snprintf(out, cap, "Map Key on Y: %s", cfg.y_key ? "On" : "Off"); break;
     case MSwap: snprintf(out, cap, "Confirm Button: %s", confirm_name()); break;
     case MTouchPad: snprintf(out, cap, "On-Screen Buttons: %s", kTouchPad[cfg.touch_pad % 3]); break;
     case MPadSize: snprintf(out, cap, "Button Size: %s", kPadSize[cfg.pad_size % 4]); break;
@@ -1583,6 +1586,9 @@ const char* menu_help(const MItem& it)
         return words.c_str();
     }
     case MControls: return "What each button does.";
+    case MYKey:
+        return "On: Y shows the party, the map, the map's key from your cluebook, then puts them away. Off: Y leaves "
+               "the key out.";
     case MRolls: return "Fights show the dice behind each message: to hit, needed, damage, saves.";
     case MAutoJoin: return "An item taken from a treasure joins the same thing its taker already carries. Off: Join by hand.";
     case MSaveInfo: return "Save / Load Which Game shows the highlighted slot's save: when, where, the party, its map. Empty slots grey.";
@@ -3278,10 +3284,14 @@ void continue_note()
 
 // The key was opened by Y from the map (its Y pages it, then puts everything away)
 bool key_by_y = false;
+// The key was just left by Back for the map: the next Y puts the panel away, not the key up again (issue #3 - paging
+// a long key to its end was the only way out of Y's round); any other button in between, and Y opens the key again
+bool key_left = false;
 
 void leave_game()
 {
     if (!playing) return;
+    key_left = false;
     continue_note();
     dev_game_left();
     if (jour::active()) {
@@ -3666,6 +3676,7 @@ void markview_press(int b)
     case BA:
     case BB:
         markview::close();
+        key_left = key_by_y;
         key_by_y = false;
         break;
     default: break;
@@ -3706,7 +3717,8 @@ void journal_press(int b)
         }
         // fall through
     case BB:
-        key_by_y = false;           // (B: the key closed, the map back - the panel stays on it)
+        key_left = key_by_y;        // (B: the key closed, the map back - the panel stays on it; Y then puts it away)
+        key_by_y = false;
         jour::close(cv);
         shell::text(shell::ChJournal, "");
         journal_next();         // (the next one mentioned, if there was one)
@@ -4420,6 +4432,7 @@ void menu_change(int step)
         if (playing && !menu_dry) apply_options();
         break;
     case MPadMoves: cfg.pad_moves = !cfg.pad_moves; break;
+    case MYKey: cfg.y_key = !cfg.y_key; break;
     case MRotation:
         cfg.rotation = static_cast<uint8_t>((cfg.rotation + (step < 0 ? 2 : 1)) % 3);
         if (!menu_dry) rotation_apply();
@@ -6149,6 +6162,7 @@ void press(int b)
         menu_press(b);
         return;
     }
+    if (b != BY) key_left = false;
     if (markview::active() && b != BStart) {
         markview_press(b);
         return;
@@ -6219,7 +6233,9 @@ void press(int b)
         else {
             // (Tom, 2026-11-30: Party > Map > Key - the map's key in the journal's viewer, when it has one, the
             // map left behind it; Y pages the key, and past its end puts the key and the panel away: journal_press)
-            if (panel::at_map() && !play::fighting() && key_open()) key_by_y = true;
+            const bool past = key_left;
+            key_left = false;
+            if (cfg.y_key && !past && panel::at_map() && !play::fighting() && key_open()) key_by_y = true;
             else panel::next();
         }
         break;

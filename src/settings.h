@@ -18,6 +18,7 @@ struct Settings {
     uint8_t battle_zoom = 1;    // the battle map's zoom (Tom, 2026-12-05): 0 most of the field, 1 numbers, 2 close
     uint8_t music_volume = 70;  // percent - Music Volume (the effects' is `volume`: Sound Effects Volume)
     bool    pad_moves = true;
+    bool    y_key = true;             // Y's round: Party, map, the map's key (issue #3: off leaves the key out)
     uint8_t chooser = 0;
     uint8_t map_screen = 1;     // Android, two screens (the app keeps them): the map - 0 the game's screen, 1 the other
     uint8_t party_screen = 0;   //   the party - 0 the game's, 1 the other, 2 on a tap of the map
