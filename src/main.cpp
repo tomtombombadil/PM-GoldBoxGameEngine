@@ -7468,7 +7468,9 @@ int main(int argc, char** argv)
         shell::state(!playing ? shell::State::Pages
                      : in_title() ? shell::State::Titles
                      : (screen == Screen::Play && !menu_open && keys.empty() && play::fight_pad()) ? shell::State::Fight
-                                                                                                 : shell::State::Play);
+                     : (screen == Screen::Play && !menu_open && keys.empty() && cfg.pad_moves && play::walking() &&
+                        play::move_keys() == play::MoveKeys::Steps6) ? shell::State::Overland
+                                                                     : shell::State::Play);
         pointer_tick(dt > 0.1f ? 0.1f : dt);
         if (ptr_on && now - ptr_seen > 6000) ptr_on = false;        // (left alone: out of the way)
         script_tick(now);

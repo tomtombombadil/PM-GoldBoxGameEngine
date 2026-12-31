@@ -139,6 +139,9 @@ a finished one moves to Done.
       from Tom's fork of PortsMaster/PortMaster-New, branch `goldbox`.
 
 ## Done
+- [x] v0.81.4 (engine 0.286.1; Tom, 2026-12-30): Continue from the Android chooser past Darkness's intro movie - checked
+      on the PC build, GOG and Steam (the newest save loaded, its script running); the app told of a Krynn / Darkness
+      overland (`State::Overland`) for its pad's diagonals.
 - [x] v0.81.2 (engine 0.285.1; Tom, 2026-12-30: Darkness's overland "unplayable", "the d-pad up moves west"): the D-pad's
       ways and Move staying on. By `tools/overland_test.py`'s buttons at 640 x 480: Darkness, Champions, Knights and
       the Queen 24 of 24 presses the way pressed; Gateway, Treasures (turn and step) and PoolRad's wilderness (four

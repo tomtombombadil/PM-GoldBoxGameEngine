@@ -31,7 +31,9 @@ void begin();
 bool take(const SDL_Event& e, void (*press)(int button, bool down));
 
 // What is on screen (told to the app when it changes)
-enum class State : int { Pages = 0, Titles = 1, Play = 2, Fight = 3 };
+// (Overland: a Krynn / Darkness overland map walked by the D-pad - the app's pad has its corners there, sent as
+// L1 / R1 / L2 / R2, the overland's diagonals: Tom, 2026-12-30)
+enum class State : int { Pages = 0, Titles = 1, Play = 2, Fight = 3, Overland = 4 };
 void state(State s);
 
 // Y on a controller: the app's Companion out / away

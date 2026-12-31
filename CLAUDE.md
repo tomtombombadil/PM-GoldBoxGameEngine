@@ -405,6 +405,8 @@ and maintains it; it is the primary output of the Claude Project
   displaying great. Why would you change it?!?"). **Android work never changes what a handheld shows or does**:
   anything new for the app is `__ANDROID__` (or touch-only); a change that would reach the handhelds is asked
   first.
+- **The Android app's pad has the overland's diagonals** (Tom, 2026-12-30): `shell::State::Overland` (4) while the party
+  walks a Steps6 overland by the D-pad (Krynn, Darkness) - the app's corners send L1 / R1 / L2 / R2 there.
 - **The on-screen D-Pad has diagonals in a fight** (Tom, 2026-11-23: "there's no real d-pad ... we need to add
   diagonal movement buttons during combat"): its corners, while `play::fight_pad()`. **Start is labelled MENU,
   Select MOUSE** on the on-screen buttons (Tom).

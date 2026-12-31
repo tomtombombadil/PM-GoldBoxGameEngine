@@ -3,6 +3,16 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.81.4] - 2026-12-30
+
+Built on the CYD engine 0.286.1 (was 0.285.1).
+
+- **Continue from the Android app's chooser works in Pools of Darkness**: it stopped at "Continue works from the game's
+  start only" and started the game as usual - Darkness's intro movie comes before its titles, and only the titles were
+  ended (the engine's `continue_game`, 0.286.1).
+- The Android app: the party walking a Krynn / Darkness overland map is told to the app (`shell::State::Overland`), so its
+  on-screen pad gets the overland's diagonals. The handhelds are unchanged.
+
 ## [0.81.3] - 2026-12-30
 
 - The Button Guide's new line about the overland maps fits its box.
