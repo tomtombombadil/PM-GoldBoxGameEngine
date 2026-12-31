@@ -3,6 +3,15 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.83.0] - 2026-12-31
+
+Built on the CYD engine 0.288.0 (was 0.287.0).
+
+- **Breaking Off Melee**, a new AD&D 1E Rule in every game (Start - Game Play - AD&D 1E Rules, on): stepping away from a foe
+  gives it a free attack from behind, and that attack is now +4 to hit, as the 1st edition Dungeon Masters Guide has it
+  (p.70). It goes both ways: monsters that step away from your party take it too. The original games give +2.
+- With the Free Attacks Game Fix (0.81.0), a free attack still costs the one striking none of its own attacks.
+
 ## [0.82.0] - 2026-12-30
 
 Built on the CYD engine 0.287.0 (was 0.286.1).

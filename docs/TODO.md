@@ -139,6 +139,9 @@ a finished one moves to Done.
       from Tom's fork of PortsMaster/PortMaster-New, branch `goldbox`.
 
 ## Done
+- [x] v0.83.0 (engine 0.288.0; Tom, 2026-12-31): the AD&D 1E Rule **Breaking Off Melee** (DMG p.70, +4 on a free attack) -
+      its line comes from the engine's table. Its effect seen in the engine's checks on every game's files; here the menu
+      line and its help at 640 x 480, and the smoke test. Not through the port's buttons in a fight.
 - [x] v0.82.0 (engine 0.287.0; Tom, 2026-12-30): **Reflected Attacks** (Enhancements, on; `MReflect`, `kOffReflect`,
       `switches=3`), the Game Fix **Ring of Gaze Resistance** (Darkness), the Dark Queen's umber hulk / vampire gazes, gaze-proof
       against stone and confusion. Checked in the engine on every game's files (its tools/devkit/gaze); here the menu
