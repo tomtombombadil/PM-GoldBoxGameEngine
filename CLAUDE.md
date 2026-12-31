@@ -279,6 +279,9 @@ and maintains it; it is the primary output of the Claude Project
   anew) or "Updating <game>" (found before, something made again - 0.61.0 and earlier wrote each step's "Preparing
   ... for <game>" at the left, white), every step indented under it; `scan_heading` says which (the handhelds' gold;
   the app's ScanView the same two words). A new scan step keeps to it.
+- **Reflected Attacks** (Tom, 2026-12-30, v0.82.0): the engine's Enhancement - a readied mirror or silver shield sends every
+  gaze back; what is a gaze and what comes of each: the CYD repo's CLAUDE.md. **A menu line's help fits the page at 640 x
+  480** - look at it there (this one's first text ran off the foot).
 - **Curse's travel map names its places** (Tom, 2026-12-05 21:46 / 22:34: "Can we add place names to the locations
   on the map displayed in game?" - **on the game's own map, not the Map / Party display, and all of them shown**):
   the engine's `play::map_labels` (engine 0.268.0 - the fourteen marks, the program's place table, the travel

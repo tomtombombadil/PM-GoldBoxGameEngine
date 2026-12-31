@@ -3,6 +3,21 @@
 Every version of Gold Box Game Engine for PortMaster. A release's notes are
 its part of this file.
 
+## [0.82.0] - 2026-12-30
+
+Built on the CYD engine 0.287.0 (was 0.286.1).
+
+- **Reflected Attacks**, a new Enhancement in every game (Start - Game Play - Enhancements, on): a mirror or a silver shield,
+  readied, sends every gaze back at the monster. Flesh to stone turns it to stone and the gaze spider's paralysis paralyzes
+  it, unless it makes its saving throw. Umber hulks' confusion and vampires' charm do nothing to them, but their target is
+  safe. In Manshoon's tower anyone's mirror or silver shield destroys the Gelt. Beholders' rays aren't gazes. Off: as the
+  original games.
+- A new Game Fix, **Ring of Gaze Resistance** (Pools of Darkness): the ring among Elminster's gifts in Limbo is the one the
+  cluebook lists. The game's own file gives a plain ring with no power. A plain ring already taken from him becomes it too.
+- The Ring of Gaze Resistance stops flesh to stone and confusion as well, as in the original.
+- **The Dark Queen of Krynn's umber hulks and vampires use their gazes**, as in the original; they never did here.
+- The Character Editor's item list is made again at the first start.
+
 ## [0.81.4] - 2026-12-30
 
 Built on the CYD engine 0.286.1 (was 0.285.1).

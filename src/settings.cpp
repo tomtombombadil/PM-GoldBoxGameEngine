@@ -102,6 +102,7 @@ bool settings_load(const std::string& dir, Settings& s)
     // Switches newer than the file (on by default): off where Original Games was on when it was written - it means
     // every Enhancement off; the player's own set (given back when it goes off) keeps them on
     if (switches < 2 && s.original) s.comforts_off |= kOffAreas | kOffCloud;
+    if (switches < 3 && s.original) s.comforts_off |= kOffReflect;     // (Reflected Attacks, v0.82.0)
     // Coin Exchange was an AD&D 1E Rule (bit 0x20) until engine 0.210.0: an Enhancement since
     if (s.rules_off & 0x20) { s.comforts_off |= kOffCoins; s.rules_off &= ~0x20; }
     if (s.saved_rules_off & 0x20) { s.saved_comforts_off |= kOffCoins; s.saved_rules_off &= ~0x20; }
@@ -129,7 +130,7 @@ bool settings_save(const std::string& dir, const Settings& s)
     fprintf(f, "battle_zoom=%d\n", s.battle_zoom);
     fprintf(f, "music=%d\nmusic_volume=%d\ncomforts_off=%d\nmax_hp=%d\nreply_asked=%d\nab_set=%d\nreply_email=%s\n", s.music, s.music_volume, static_cast<int>(s.comforts_off),
             s.max_hp ? 1 : 0, s.reply_asked ? 1 : 0, s.ab_set ? 1 : 0, s.reply_email.c_str());
-    fprintf(f, "menus=2\nswitches=2\nrules_off=%d\nfixes_off=%llu\nfixes_off2=%llu\noriginal=%d\nsaved_comforts_off=%d\nsaved_rules_off=%d\n"
+    fprintf(f, "menus=2\nswitches=3\nrules_off=%d\nfixes_off=%llu\nfixes_off2=%llu\noriginal=%d\nsaved_comforts_off=%d\nsaved_rules_off=%d\n"
                "saved_fixes_off=%llu\nsaved_fixes_off2=%llu\nsaved_max_hp=%d\nsaved_font=%d\n",
             s.rules_off, static_cast<unsigned long long>(s.fixes_off.w[0]), static_cast<unsigned long long>(s.fixes_off.w[1]),
             s.original ? 1 : 0, static_cast<int>(s.saved_comforts_off), s.saved_rules_off,

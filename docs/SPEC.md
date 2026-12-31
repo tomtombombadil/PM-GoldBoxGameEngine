@@ -462,7 +462,9 @@ game (menu, Quick Actions, editor, journal list, a notice).
     Rangers (v0.64.0: `pool_classes`, off unless turned on - its own setting, a notice about the saves when it
     goes on), Cloud Placement
     (v0.62.0: `cloud_near` - a 2 x 2 cloud spreads away from its caster; settings.cfg's `switches=2`: a file
-    without it written under Original Games reads both new switches off), Character Info
+    without it written under Original Games reads both new switches off), Reflected Attacks
+    (v0.82.0: `reflect_gaze`, engine 0.287.0 - a readied mirror or silver shield sends every gaze back; `switches=3`
+    likewise), Character Info
     (0.211.0: `add_info`), More
     Characters, Icon Portrait, Icon Gallery. (Not here: the CYD's
     Enhanced Map/Party Display Views and Large Icon - the boards'.)

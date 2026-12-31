@@ -1009,7 +1009,7 @@ enum MenuItem : uint8_t {
     MSound, MMusic, MVolume, MMusicVol, MGbcCheck,      // Audio
     MNowPg, MMusInfo, MMusPause, MMusNext, MMusPrev,    // Audio - Now Playing (GBC Music in a game)
     MOriginal, MEnhancePg, MRulesPg, MFixGamesPg,       // Game Play
-    MFont, MClueMaps, MRolls, MAreas, MSaveInfo, MAutoJoin, MKeepMem, MCampFix, MCoins, MOil, MThrownStr, MBundles, MCloud, MPoolCls, MAddInfo, MMoreGuys, MPortrait, MGallery,    // Enhancements
+    MFont, MClueMaps, MRolls, MAreas, MSaveInfo, MAutoJoin, MKeepMem, MCampFix, MCoins, MOil, MThrownStr, MBundles, MCloud, MReflect, MPoolCls, MAddInfo, MMoreGuys, MPortrait, MGallery,    // Enhancements
     MRule,                                  // AD&D 1E Rules (arg: rules::adnd_info's row)
     MFixGame,                               // Game Fixes (arg: games::Game; 0 Every Game)
     MFix,                                   // a game's fixes (arg: rules::Fix)
@@ -1144,6 +1144,7 @@ uint32_t comfort_bit(MenuItem m)
     case MBundles: return kOffBundles;
     case MAreas: return kOffAreas;
     case MCloud: return kOffCloud;
+    case MReflect: return kOffReflect;
     case MAddInfo: return kOffAddInfo;
     case MCampFix: return kOffCampFix;
     case MGallery: return kOffGallery;
@@ -1227,7 +1228,7 @@ void menu_build()
         add(MFixGamesPg);
         break;
     case Page::Enhance:
-        for (MenuItem m : {MFont, MClueMaps, MRolls, MAreas, MSaveInfo, MAutoJoin, MKeepMem, MCampFix, MCoins, MOil, MThrownStr, MBundles, MCloud, MPoolCls, MAddInfo, MMoreGuys, MPortrait, MGallery}) add(m);
+        for (MenuItem m : {MFont, MClueMaps, MRolls, MAreas, MSaveInfo, MAutoJoin, MKeepMem, MCampFix, MCoins, MOil, MThrownStr, MBundles, MCloud, MReflect, MPoolCls, MAddInfo, MMoreGuys, MPortrait, MGallery}) add(m);
         break;
     case Page::Rules:
         for (int k = 0; k < rules::kAdndCount; ++k) add(MRule, k);
@@ -1356,6 +1357,7 @@ void menu_label(const MItem& it, char* out, size_t cap)
                          : m == MBundles   ? "Scroll Bundles"
                          : m == MAreas     ? "Spell Areas"
                          : m == MCloud     ? "Cloud Placement"
+                         : m == MReflect   ? "Reflected Attacks"
                          : m == MAddInfo   ? "Character Info"
                          : m == MCampFix   ? "Camp Fix"
                          : m == MGallery   ? "Icon Gallery"
@@ -1612,6 +1614,11 @@ const char* menu_help(const MItem& it)
                "the cloud's square nearest the caster, and it spreads away from them - aim at the front row of foes and it "
                "covers the rows behind, not your own line. Monsters' clouds the same. Off: as the originals - the aimed "
                "square is always the cloud's top-left, spreading east and south.";
+    case MReflect:
+        return "A mirror or silver shield, readied, sends any gaze back. Flesh to stone and paralysis take the monster, "
+               "unless it saves; confusion and charm do nothing to it. In Manshoon's tower anyone's destroys the Gelt. "
+               "Beholders' rays aren't gazes. Off: as the originals - only flesh to stone goes back, only Traned faces "
+               "the Gelt.";
     case MPoolCls:
         return "Pool of Radiance: Create New Character also offers humans the Paladin and the Ranger (half-elves the "
                "Ranger and Cleric/Ranger), played as in Curse, to 8th level. Saves with them will likely NOT work in the original game, "
@@ -2779,6 +2786,7 @@ void apply_options()
     o.scroll_bundles = !(off & kOffBundles);
     o.area_preview = !(off & kOffAreas);
     o.cloud_near = !(off & kOffCloud);
+    o.reflect_gaze = !(off & kOffReflect);
     o.add_info = !(off & kOffAddInfo);
     o.max_hp = cfg.max_hp;
     o.no_race_limits = cfg.no_race_limits;
@@ -2798,7 +2806,7 @@ void apply_options()
 // lists what it does and stays until Continue.
 unsigned shape_seen = ~0u;      // (the picture shape the game list's pictures were last checked for: pictures_follow)
 constexpr char kScanMark[] = "PMSCAN.TXT";      // in the game's _CYD folder: found and its files made
-constexpr char kPrepWord[] = "prepared 2\n";   // (2: engine 0.273.3 - the item list made anew)
+constexpr char kPrepWord[] = "prepared 3\n";   // (2: engine 0.273.3 - the item list made anew; 3: 0.287.0 - "ICT4")
 constexpr char kPrepMark[] = "PMPREP.TXT";      // ... and the engine's prepare_game run (made or not: never again at a start)
 
 // The engine's own made files for a game (play::prepare_game: the Character Editor's item list, GOG Secret's

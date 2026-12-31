@@ -73,9 +73,10 @@ enum : uint32_t {
     kOffKeepMem = 4096, kOffCoins = 8192, kOffOil = 16384, kOffAddInfo = 32768,
     kOffThrownStr = 65536, kOffBundles = 131072,   // (v0.53.2: the engine's Thrown Strength / Scroll Bundles)
     kOffAreas = 262144, kOffCloud = 524288,         // (v0.62.0: the engine's Spell Areas / Cloud Placement, 0.269.0)
+    kOffReflect = 1048576,                          // (v0.82.0: the engine's Reflected Attacks, 0.287.0)
     kOffSwitches = kOffGallery | kOffMoreGuys | kOffPortrait | kOffRolls | kOffCampFix | kOffQuick | kOffAutoJoin |
                    kOffSaveInfo | kOffKeepMem | kOffCoins | kOffOil | kOffAddInfo | kOffThrownStr | kOffBundles |
-                   kOffAreas | kOffCloud
+                   kOffAreas | kOffCloud | kOffReflect
 };
 
 bool settings_load(const std::string& dir, Settings& s);

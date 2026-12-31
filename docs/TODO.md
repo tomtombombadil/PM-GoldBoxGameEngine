@@ -139,6 +139,10 @@ a finished one moves to Done.
       from Tom's fork of PortsMaster/PortMaster-New, branch `goldbox`.
 
 ## Done
+- [x] v0.82.0 (engine 0.287.0; Tom, 2026-12-30): **Reflected Attacks** (Enhancements, on; `MReflect`, `kOffReflect`,
+      `switches=3`), the Game Fix **Ring of Gaze Resistance** (Darkness), the Dark Queen's umber hulk / vampire gazes, gaze-proof
+      against stone and confusion. Checked in the engine on every game's files (its tools/devkit/gaze); here the menu
+      line, its help and a settings file from before under Original Games (off there). `kPrepWord` 3: the item list anew.
 - [x] v0.81.4 (engine 0.286.1; Tom, 2026-12-30): Continue from the Android chooser past Darkness's intro movie - checked
       on the PC build, GOG and Steam (the newest save loaded, its script running); the app told of a Krynn / Darkness
       overland (`State::Overland`) for its pad's diagonals.
